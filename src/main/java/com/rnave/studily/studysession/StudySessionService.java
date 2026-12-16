@@ -59,7 +59,7 @@ public class StudySessionService {
     static final int MAX_TIMER_MINUTES = 1440;
     static final int MAX_TASKS = 10;
     static final int MAX_TASK_LENGTH = 200;
-    static final Duration CHECKIN_EARLY = Duration.ofSeconds(60);
+    static final Duration CHECKIN_EARLY = Duration.ofMinutes(2);
     static final Duration CHECKIN_LATE = Duration.ofMinutes(10);
     static final Duration CHECKIN_LATE_FOCUSED = Duration.ofMinutes(3);
     static final Duration FOCUS_STALE = Duration.ofSeconds(75);

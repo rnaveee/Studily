@@ -20,7 +20,7 @@ export function sessionClock(session: ClockSession, now: number, skew: number) {
   const running = session.status === "ACTIVE" && current?.status === "RUNNING" ? current : null;
   const startMs = running ? Date.parse(running.startedAt) : 0;
   const dueMs = running ? Date.parse(running.dueAt) : 0;
-  const opensMs = session.checkinOpensAt ? Date.parse(session.checkinOpensAt) : dueMs - 60_000;
+  const opensMs = session.checkinOpensAt ? Date.parse(session.checkinOpensAt) : dueMs - 2 * 60_000;
   const closesMs = session.checkinClosesAt ? Date.parse(session.checkinClosesAt) : dueMs + 10 * 60_000;
   const heldMs = running && session.userPausedAt ? Date.parse(session.userPausedAt) : null;
 

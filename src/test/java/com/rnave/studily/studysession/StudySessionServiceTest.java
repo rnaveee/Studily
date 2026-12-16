@@ -358,7 +358,7 @@ class StudySessionServiceTest {
             assertThat(b.startedAt()).isEqualTo(T0);
             assertThat(b.dueAt()).isEqualTo(T0.plus(min(25)));
         });
-        assertThat(dto.checkinOpensAt()).isEqualTo(T0.plus(min(25)).minusSeconds(60));
+        assertThat(dto.checkinOpensAt()).isEqualTo(T0.plus(min(23)));
         assertThat(dto.checkinClosesAt()).isEqualTo(T0.plus(min(35)));
     }
 
@@ -505,7 +505,7 @@ class StudySessionServiceTest {
     @Test
     void checkin_beforeWindowOpens_throwsConflict() {
         StudySession s = startPomodoro(5);
-        at(min(25).minusSeconds(61));
+        at(min(23).minusSeconds(1));
 
         assertThatThrownBy(() -> service.checkin(s.getId()))
                 .isInstanceOf(ConflictException.class)
@@ -517,7 +517,7 @@ class StudySessionServiceTest {
     @Test
     void checkin_atWindowOpen_creditsBlock() {
         StudySession s = startPomodoro(5);
-        at(min(25).minusSeconds(60));
+        at(min(23));
 
         service.checkin(s.getId());
 
@@ -648,7 +648,7 @@ class StudySessionServiceTest {
         assertThat(second.getDueAt()).isEqualTo(T0.plus(min(55)));
         assertThat(result.delta().xpGained()).isEqualTo(60);
         assertThat(result.session().status()).isEqualTo(StudySessionStatus.ACTIVE);
-        assertThat(result.session().checkinOpensAt()).isEqualTo(T0.plus(min(55)).minusSeconds(60));
+        assertThat(result.session().checkinOpensAt()).isEqualTo(T0.plus(min(53)));
     }
 
     @Test
@@ -1757,7 +1757,7 @@ class StudySessionServiceTest {
         assertThat(resumed.status()).isEqualTo(StudySessionStatus.ACTIVE);
         assertThat(first.getStartedAt()).isEqualTo(T0.plus(min(15)));
         assertThat(first.getDueAt()).isEqualTo(T0.plus(min(40)));
-        assertThat(resumed.checkinOpensAt()).isEqualTo(T0.plus(min(40)).minusSeconds(60));
+        assertThat(resumed.checkinOpensAt()).isEqualTo(T0.plus(min(38)));
     }
 
     @Test
@@ -1775,7 +1775,7 @@ class StudySessionServiceTest {
     @Test
     void pause_insideCheckinWindow_throwsConflict() {
         StudySession s = startPomodoro(3);
-        at(min(24));
+        at(min(23));
 
         assertThatThrownBy(() -> service.pause(s.getId()))
                 .isInstanceOf(ConflictException.class)
