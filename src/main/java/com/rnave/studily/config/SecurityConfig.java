@@ -77,13 +77,14 @@ public class SecurityConfig {
                                 new StaticHeadersWriter("X-Robots-Tag", "noindex")))
                         .referrerPolicy(rp -> rp.policy(ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
                         .permissionsPolicyHeader(pp -> pp.policy(
-                                "accelerometer=(), camera=(), geolocation=(), gyroscope=(), "
+                                "accelerometer=(), camera=(self), geolocation=(), gyroscope=(), "
                                         + "magnetometer=(), microphone=(), payment=(), usb=()"))
                         .contentSecurityPolicy(csp -> csp.policyDirectives(
                                 "default-src 'self'; "
                                         + "script-src 'self'; "
                                         + "style-src 'self' 'unsafe-inline'; "
                                         + "img-src 'self' data: blob: https://badges.studily.ca; "
+                                        + "media-src 'self' blob:; "
                                         + "connect-src 'self' wss: https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io; "
                                         + "base-uri 'self'; "
                                         + "frame-ancestors 'none'")))
