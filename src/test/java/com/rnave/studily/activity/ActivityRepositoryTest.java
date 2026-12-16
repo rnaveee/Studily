@@ -203,6 +203,17 @@ class ActivityRepositoryTest {
     }
 
     @Test
+    void findFriends_yieldsOneRowWhenBothDirectionsAreAccepted() {
+        User me = newUser("me");
+        User friend = newUser("friend");
+        befriend(me, friend);
+        befriend(friend, me);
+
+        assertThat(activityRepository.findFriends(me.getId(), NOW)).hasSize(1);
+        assertThat(activityRepository.findFriend(me.getId(), friend.getId(), NOW)).isPresent();
+    }
+
+    @Test
     void findFriends_carriesTheSharingSettingsAndDefaultsThemToOn() {
         User me = newUser("me");
         User defaults = newUser("defaults");

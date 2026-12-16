@@ -12,7 +12,7 @@ import java.util.Optional;
 public interface ActivityRepository extends Repository<User, Long> {
 
     String VISIBLE_FRIENDS = """
-            select new com.rnave.studily.activity.ActivityRepository$FriendRow(
+            select distinct new com.rnave.studily.activity.ActivityRepository$FriendRow(
                 u.id, u.username, u.name,
                 case when u.avatarImage is not null then u.avatarKey else null end,
                 u.equippedFlairCode, u.shareOnlineStatus, u.shareSessionStatus, u.shareSessionView,
@@ -20,13 +20,12 @@ public interface ActivityRepository extends Repository<User, Long> {
                     select s.id from StudySession s
                     where s.user = u and s.status = com.rnave.studily.studysession.StudySessionStatus.ACTIVE
                 ) then true else false end)
-            from User u
-            where u.banned = false
+            from FriendRequest f, User u
+            where f.status = com.rnave.studily.friend.FriendRequestStatus.ACCEPTED
+              and (f.requester.id = :me or f.addressee.id = :me)
+              and u.id = case when f.requester.id = :me then f.addressee.id else f.requester.id end
+              and u.banned = false
               and (u.suspendedUntil is null or u.suspendedUntil <= :now)
-              and exists (
-                select f.id from FriendRequest f
-                where f.status = com.rnave.studily.friend.FriendRequestStatus.ACCEPTED
-                  and ((f.requester.id = :me and f.addressee = u) or (f.addressee.id = :me and f.requester = u)))
             """;
 
     @Query(VISIBLE_FRIENDS)
