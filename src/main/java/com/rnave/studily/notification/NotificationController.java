@@ -26,7 +26,7 @@ public class NotificationController {
     static final List<NotificationType> CENTER_TYPES = List.of(
             NotificationType.ANNOUNCEMENT, NotificationType.FRIEND_REQUEST, NotificationType.FEED_REVIEW,
             NotificationType.FEED_UPDATE, NotificationType.REFERRAL_REWARD,
-            NotificationType.DONATION_THANKS);
+            NotificationType.DONATION_THANKS, NotificationType.POST_LIKE, NotificationType.POST_COMMENT);
 
     private final NotificationRepository notificationRepository;
     private final CurrentUser currentUser;

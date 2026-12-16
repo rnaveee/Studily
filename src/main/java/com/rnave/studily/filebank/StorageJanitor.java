@@ -28,7 +28,8 @@ public class StorageJanitor {
             return;
         }
         List<String> keys = jdbc.queryForList(
-                "SELECT storage_key FROM storage_trash ORDER BY created_at LIMIT ?", String.class, BATCH);
+                "SELECT storage_key FROM storage_trash WHERE delete_after <= now() ORDER BY delete_after LIMIT ?",
+                String.class, BATCH);
         for (String key : keys) {
             try {
                 storage.delete(key);

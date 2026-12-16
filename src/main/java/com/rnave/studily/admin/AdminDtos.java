@@ -1,5 +1,6 @@
 package com.rnave.studily.admin;
 
+import com.rnave.studily.feed.FeedPost;
 import com.rnave.studily.moderation.ModerationActionType;
 import com.rnave.studily.moderation.ReportReason;
 import jakarta.validation.constraints.NotEmpty;
@@ -165,7 +166,25 @@ public final class AdminDtos {
             String targetBioSnapshot,
             Instant resolvedAt,
             String resolvedBy,
-            Long actionId) {
+            Long actionId,
+            ReportedPost post) {
+    }
+
+    public record ReportedPost(
+            Long id,
+            Instant startedAt,
+            int studiedMinutes,
+            Instant createdAt,
+            boolean hasVideo,
+            boolean hasPoster,
+            boolean hasPhoto,
+            boolean inFeed) {
+
+        static ReportedPost from(FeedPost p) {
+            return new ReportedPost(p.getId(), p.getStartedAt(), p.getStudiedMinutes(), p.getCreatedAt(),
+                    p.getVideoKey() != null, p.getPosterKey() != null, p.getPhotoKey() != null,
+                    p.getDeletedAt() == null && p.getUserId() != null);
+        }
     }
 
     public record ModerationActionRow(
