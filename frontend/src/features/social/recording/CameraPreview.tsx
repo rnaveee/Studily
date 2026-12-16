@@ -5,7 +5,17 @@ import { FramePainter } from "./frame";
 const PREVIEW_SIZE = { short: 270, long: 480 };
 const PREVIEW_MS = 60;
 
-export default function CameraPreview({ stream, lens, label }: { stream: MediaStream; lens: Lens; label: string }) {
+export default function CameraPreview({
+  stream,
+  lens,
+  label,
+  badge = true,
+}: {
+  stream: MediaStream;
+  lens: Lens;
+  label: string;
+  badge?: boolean;
+}) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const bent = lens === "fisheye";
@@ -55,10 +65,12 @@ export default function CameraPreview({ stream, lens, label }: { stream: MediaSt
           style={{ transform: flip }}
         />
       )}
-      <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-[11.5px] font-semibold text-white">
-        <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: "var(--red-vivid)" }} />
-        Camera on
-      </span>
+      {badge && (
+        <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-[11.5px] font-semibold text-white">
+          <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: "var(--red-vivid)" }} />
+          Camera on
+        </span>
+      )}
     </>
   );
 }

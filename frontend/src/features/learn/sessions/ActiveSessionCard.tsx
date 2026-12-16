@@ -6,6 +6,7 @@ import { LogOut, Maximize2, Minimize2, Settings, Square, Users, Zap } from "luci
 import { api } from "../../../lib/api";
 import { useFullscreen } from "../../../lib/fullscreen";
 import { progressKeys } from "../../progress/useProgress";
+import SelfView from "../../social/recording/SelfView";
 import SessionSettingsModal from "./SessionSettingsModal";
 import { BlockRow, PrimaryAction, Ring, TaskList } from "./SessionParts";
 import { formatMultiplier, MODE_LABEL } from "./sessionFormat";
@@ -75,6 +76,8 @@ export default function ActiveSessionCard({
         </div>
       </div>
 
+      <SelfView session={session} covered={expanded} />
+
       <div className="mt-4 border-t border-line pt-3">{tasks}</div>
 
       {expanded && (
@@ -90,11 +93,14 @@ export default function ActiveSessionCard({
                 {actions}
               </div>
             </div>
-            <div
-              className="w-full rounded-2xl border p-4 sm:p-5"
-              style={{ borderColor: "var(--line)", background: "var(--surface)" }}
-            >
-              {tasks}
+            <div className="w-full min-w-0 space-y-5">
+              <SelfView session={session} large />
+              <div
+                className="w-full rounded-2xl border p-4 sm:p-5"
+                style={{ borderColor: "var(--line)", background: "var(--surface)" }}
+              >
+                {tasks}
+              </div>
             </div>
           </div>
         </FullscreenSession>
