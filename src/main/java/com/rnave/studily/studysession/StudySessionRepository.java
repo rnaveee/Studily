@@ -20,6 +20,9 @@ public interface StudySessionRepository extends JpaRepository<StudySession, Long
 
     Slice<StudySession> findByUserIdOrderByStartedAtDesc(Long userId, Pageable p);
 
+    Slice<StudySession> findByUserIdAndStatusInAndCreditedMinutesGreaterThanOrderByStartedAtDescIdDesc(
+            Long userId, Collection<StudySessionStatus> s, int minutes, Pageable p);
+
     @Query("""
             select coalesce(sum(s.creditedMinutes), 0) from StudySession s
             where s.user.id = :userId and s.localDate = :d
@@ -48,4 +51,10 @@ public interface StudySessionRepository extends JpaRepository<StudySession, Long
                                    @Param("minMinutes") int minMinutes);
 
     boolean existsByUserIdAndStatus(Long userId, StudySessionStatus status);
+
+    long countByRoomIdAndStatusIn(Long roomId, Collection<StudySessionStatus> s);
+
+    List<StudySession> findByRoomIdAndStatusIn(Long roomId, Collection<StudySessionStatus> s);
+
+    List<StudySession> findByRoomId(Long roomId);
 }

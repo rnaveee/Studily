@@ -13,6 +13,7 @@ import {
   demoWeights,
 } from "./demo";
 import { SUSPENDED_EVENT } from "./moderation";
+import { rememberRoom } from "./next";
 
 const TOKEN_KEY = "studily.token";
 const GUEST_KEY = "studily.guest";
@@ -73,7 +74,7 @@ const GUEST_EMPTY_LISTS = new Set([
   "/flashcard-folders",
 ]);
 
-const GUEST_EMPTY_PAGES = new Set(["/friends/schoolmates", "/friends/search"]);
+const GUEST_EMPTY_PAGES = new Set(["/friends/schoolmates", "/friends/search", "/feed/posts"]);
 
 function guestStub(path: string): unknown {
   const p = path.split("?")[0];
@@ -98,7 +99,7 @@ function guestStub(path: string): unknown {
   if (p === "/settings/gpa-scale") return { scale: "FOUR_POINT", defaultScale: "FOUR_POINT", explicit: false, custom: null };
   if (p === "/settings/privacy") return { readReceipts: true, scheduleVisibility: "FRIENDS" };
   if (p === "/settings/notifications")
-    return { messages: true, classReminders: true, eventDayOf: true, itemWeekAhead: true, examDayOf: true, examCountdown: true };
+    return { messages: true, classReminders: true, eventDayOf: true, itemWeekAhead: true, examDayOf: true, examCountdown: true, socialFeed: true };
 
   const feedImport = p.match(/^\/imports\/(\d+)$/);
   if (feedImport) {
@@ -152,6 +153,33 @@ export class ApiError extends Error {
   }
 }
 
+function failure(status: number, statusText: string, data: unknown): ApiError {
+  const body = data as { message?: string; code?: string } | null;
+  const message = body?.message || statusText;
+  const code = body?.code || undefined;
+
+  if (status === 401 && code === "ADMIN_LOCKED") {
+    setAdminToken(null);
+    return new ApiError(status, message, code);
+  }
+
+  if (status === 403 && code === "ACCOUNT_SUSPENDED") {
+    window.dispatchEvent(new Event(SUSPENDED_EVENT));
+    return new ApiError(status, message, code);
+  }
+
+  if (status === 401 && code === "SESSION_EXPIRED" && getToken()) {
+    setToken(null);
+    setAdminToken(null);
+    setGuestMode(false);
+    rememberRoom(window.location.pathname);
+    if (window.location.pathname !== "/login") window.location.replace("/login?expired=1");
+    return new ApiError(401, "Session expired");
+  }
+
+  return new ApiError(status, message, code);
+}
+
 async function request<T>(method: string, path: string, body?: unknown, keepalive?: boolean): Promise<T> {
   const headers: Record<string, string> = {};
   const token = getToken();
@@ -181,36 +209,7 @@ async function request<T>(method: string, path: string, body?: unknown, keepaliv
     keepalive,
   });
 
-  if (!res.ok) {
-    let message = res.statusText;
-    let code: string | undefined;
-    try {
-      const data = await res.json();
-      if (data?.message) message = data.message;
-      if (data?.code) code = data.code;
-    } catch {
-    }
-
-    if (res.status === 401 && code === "ADMIN_LOCKED") {
-      setAdminToken(null);
-      throw new ApiError(res.status, message, code);
-    }
-
-    if (res.status === 403 && code === "ACCOUNT_SUSPENDED") {
-      window.dispatchEvent(new Event(SUSPENDED_EVENT));
-      throw new ApiError(res.status, message, code);
-    }
-
-    if (res.status === 401 && code === "SESSION_EXPIRED" && getToken()) {
-      setToken(null);
-      setAdminToken(null);
-      setGuestMode(false);
-      if (window.location.pathname !== "/login") window.location.replace("/login?expired=1");
-      throw new ApiError(401, "Session expired");
-    }
-
-    throw new ApiError(res.status, message, code);
-  }
+  if (!res.ok) throw failure(res.status, res.statusText, await res.json().catch(() => null));
 
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
@@ -229,6 +228,43 @@ async function requestBlob(path: string): Promise<Blob> {
   return res.blob();
 }
 
+function upload<T>(
+  path: string,
+  form: FormData,
+  { onProgress, signal }: { onProgress: (fraction: number) => void; signal: AbortSignal },
+): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    const parsed = () => {
+      try {
+        return JSON.parse(xhr.responseText);
+      } catch {
+        return null;
+      }
+    };
+    const abort = () => xhr.abort();
+    xhr.open("POST", `/api${path}`);
+    const token = getToken();
+    if (token) xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable && e.total > 0) onProgress(e.loaded / e.total);
+    };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) resolve(parsed() as T);
+      else reject(failure(xhr.status, xhr.statusText, parsed()));
+    };
+    xhr.onerror = () => reject(new Error("The upload didn't go through. Check your connection and try again."));
+    xhr.onabort = () => reject(new DOMException("Upload cancelled", "AbortError"));
+    xhr.onloadend = () => signal.removeEventListener("abort", abort);
+    if (signal.aborted) {
+      reject(new DOMException("Upload cancelled", "AbortError"));
+      return;
+    }
+    signal.addEventListener("abort", abort);
+    xhr.send(form);
+  });
+}
+
 export const api = {
   get: <T>(path: string) => request<T>("GET", path),
   post: <T>(path: string, body?: unknown, opts?: { keepalive?: boolean }) =>
@@ -237,4 +273,5 @@ export const api = {
   patch: <T>(path: string, body?: unknown) => request<T>("PATCH", path, body),
   del: <T>(path: string) => request<T>("DELETE", path),
   getBlob: (path: string) => requestBlob(path),
+  upload,
 };

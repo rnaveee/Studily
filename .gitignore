@@ -72,3 +72,7 @@ frontend/tsconfig.tsbuildinfo
 
 # Python
 __pycache__/
+
+# Marketing/design exports (not shipped)
+design/showcase/
+design/student-app-logo/export/social/

@@ -70,7 +70,8 @@ public class StudySessionDtos {
             List<StudySessionTaskDto> tasks,
             List<StudySessionBlockDto> blocks,
             Instant userPausedAt,
-            Instant serverNow) {
+            Instant serverNow,
+            String roomCode) {
     }
 
     public record StudySessionSummaryDto(

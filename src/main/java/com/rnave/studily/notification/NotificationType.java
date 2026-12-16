@@ -12,7 +12,9 @@ public enum NotificationType {
     FEED_REVIEW(86_400),
     FEED_UPDATE(86_400),
     REFERRAL_REWARD(86_400),
-    DONATION_THANKS(86_400);
+    DONATION_THANKS(86_400),
+    POST_LIKE(86_400),
+    POST_COMMENT(86_400);
 
     private final int pushTtlSeconds;
 

@@ -7,6 +7,10 @@ import com.rnave.studily.conversation.ConversationMemberRepository;
 import com.rnave.studily.conversation.Message;
 import com.rnave.studily.conversation.MessageAttachmentRepository;
 import com.rnave.studily.conversation.MessageRepository;
+import com.rnave.studily.feed.FeedAccess;
+import com.rnave.studily.feed.FeedComment;
+import com.rnave.studily.feed.FeedCommentRepository;
+import com.rnave.studily.feed.FeedPost;
 import com.rnave.studily.moderation.ReportController.CreateReportRequest;
 import com.rnave.studily.user.User;
 import com.rnave.studily.user.UserRepository;
@@ -24,18 +28,23 @@ public class ReportService {
     private final MessageRepository messageRepository;
     private final MessageAttachmentRepository attachmentRepository;
     private final ConversationMemberRepository memberRepository;
+    private final FeedAccess feedAccess;
+    private final FeedCommentRepository commentRepository;
     private final CurrentUser currentUser;
 
     public ReportService(ReportRepository reportRepository, ReportEvidenceRepository evidenceRepository,
                          UserRepository userRepository, MessageRepository messageRepository,
                          MessageAttachmentRepository attachmentRepository,
-                         ConversationMemberRepository memberRepository, CurrentUser currentUser) {
+                         ConversationMemberRepository memberRepository, FeedAccess feedAccess,
+                         FeedCommentRepository commentRepository, CurrentUser currentUser) {
         this.reportRepository = reportRepository;
         this.evidenceRepository = evidenceRepository;
         this.userRepository = userRepository;
         this.messageRepository = messageRepository;
         this.attachmentRepository = attachmentRepository;
         this.memberRepository = memberRepository;
+        this.feedAccess = feedAccess;
+        this.commentRepository = commentRepository;
         this.currentUser = currentUser;
     }
 
@@ -54,10 +63,11 @@ public class ReportService {
         if (reason == ReportReason.OTHER && details == null) {
             throw new BadRequestException("Tell us what's wrong");
         }
-        if (kind == ReportKind.USER) {
-            createUserReport(me, req, reason, details);
-        } else {
-            createMessageReport(me, req, reason, details);
+        switch (kind) {
+            case USER -> createUserReport(me, req, reason, details);
+            case MESSAGE -> createMessageReport(me, req, reason, details);
+            case POST -> createPostReport(me, req, reason, details);
+            case COMMENT -> createCommentReport(me, req, reason, details);
         }
     }
 
@@ -113,6 +123,48 @@ public class ReportService {
             attachmentRepository.findById(message.getId())
                     .ifPresent(blob -> saveEvidence(reportId, type, blob.getData()));
         }
+    }
+
+    private void createPostReport(User me, CreateReportRequest req, ReportReason reason, String details) {
+        if (req.postId() == null) {
+            throw new BadRequestException("Pick a post to report");
+        }
+        FeedPost post = feedAccess.visiblePost(req.postId(), me.getId())
+                .orElseThrow(() -> new NotFoundException("Post not found"));
+        if (post.getUserId().equals(me.getId())) {
+            throw new BadRequestException("You can't report your own post");
+        }
+        User target = userRepository.findById(post.getUserId())
+                .orElseThrow(() -> new NotFoundException("Post not found"));
+        if (reportRepository.existsByReporterIdAndPostIdAndStatus(me.getId(), post.getId(), ReportStatus.OPEN)) {
+            return;
+        }
+        Report report = base(me, target, ReportKind.POST, reason, details);
+        report.setPostId(post.getId());
+        reportRepository.save(report);
+    }
+
+    private void createCommentReport(User me, CreateReportRequest req, ReportReason reason, String details) {
+        if (req.commentId() == null) {
+            throw new BadRequestException("Pick a comment to report");
+        }
+        FeedComment comment = commentRepository.findById(req.commentId())
+                .filter(c -> feedAccess.visiblePost(c.getPostId(), me.getId()).isPresent())
+                .orElseThrow(() -> new NotFoundException("Comment not found"));
+        if (comment.getUserId().equals(me.getId())) {
+            throw new BadRequestException("You can't report your own comment");
+        }
+        User target = userRepository.findById(comment.getUserId())
+                .orElseThrow(() -> new NotFoundException("Comment not found"));
+        if (reportRepository.existsByReporterIdAndCommentIdAndStatus(
+                me.getId(), comment.getId(), ReportStatus.OPEN)) {
+            return;
+        }
+        Report report = base(me, target, ReportKind.COMMENT, reason, details);
+        report.setCommentId(comment.getId());
+        report.setMessageBody(comment.getContent());
+        report.setMessageCreatedAt(comment.getCreatedAt());
+        reportRepository.save(report);
     }
 
     private Report base(User me, User target, ReportKind kind, ReportReason reason, String details) {

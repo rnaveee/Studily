@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-do
 import { useQuery } from "@tanstack/react-query";
 import {
   LayoutDashboard,
-  MessageSquare,
+  Images,
   Brain,
   GraduationCap,
   Users2,
@@ -16,8 +16,10 @@ import {
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useKeyboardViewport } from "../lib/keyboardDock";
+import { rememberRoom } from "../lib/next";
 import { prefersReducedMotion } from "../lib/motion";
 import { useIsDesktop } from "../lib/useIsDesktop";
+import { isAt } from "../lib/paths";
 import Avatar from "./Avatar";
 import ClientOnly from "./ClientOnly";
 import GreenHeart from "../features/support/GreenHeart";
@@ -38,16 +40,22 @@ import { useWelcomeTourStep } from "../lib/welcomeTour";
 import CoinBalance from "../features/progress/CoinBalance";
 import MobileFooter from "./MobileFooter";
 import ViewportDebug from "./ViewportDebug";
-import type { Conversation, FriendRequestItem } from "../types";
+import { useUnreadMessages } from "../features/messages/useUnreadMessages";
+import type { FriendRequestItem } from "../types";
 
 const NAV = [
   { to: "/dashboard",  label: "Dashboard",  icon: LayoutDashboard, end: true },
   { to: "/semesters",  label: "Semesters",  icon: GraduationCap },
-  { to: "/messages",   label: "Messages",   icon: MessageSquare },
+  { to: "/social",     label: "Social",     icon: Images, also: ["/messages"] },
   { to: "/study",      label: "Study",      icon: Brain },
   { to: "/friends",    label: "Friends",    icon: Users2 },
   { to: "/profile",    label: "Profile",    icon: User },
 ];
+
+const NAV_DOT_LABELS: Record<string, string> = {
+  "/social": "unread messages",
+  "/friends": "new friend requests",
+};
 
 const FULL_BLEED = [/^\/messages\/[^/]+$/];
 
@@ -93,8 +101,11 @@ export default function Layout() {
   useEffect(() => setNotifOpen(false), [pathname]);
 
   useEffect(() => {
-    if (user && user.welcomed === false && tourStep === null && !fromWelcome) navigate("/welcome", { replace: true });
-  }, [user, tourStep, fromWelcome, navigate]);
+    if (user && user.welcomed === false && tourStep === null && !fromWelcome) {
+      rememberRoom(pathname, user.id);
+      navigate("/welcome", { replace: true });
+    }
+  }, [user, tourStep, fromWelcome, pathname, navigate]);
   const typing = useTypingInField();
   useKeyboardViewport();
   const outletRef = useRef<HTMLDivElement>(null);
@@ -115,12 +126,7 @@ export default function Layout() {
     }
   }
 
-  const conversations = useQuery({
-    queryKey: ["conversations", "list"],
-    queryFn: () => api.get<Conversation[]>("/conversations"),
-    enabled: !!user?.emailVerified,
-    refetchInterval: 15000,
-  });
+  const unreadMessages = useUnreadMessages({ poll: true });
 
   const incomingRequests = useQuery({
     queryKey: ["friends", "incoming"],
@@ -130,7 +136,7 @@ export default function Layout() {
   });
 
   const NAV_DOTS: Record<string, boolean> = {
-    "/messages": conversations.data?.some((c) => c.unread) ?? false,
+    "/social": unreadMessages,
     "/friends": (incomingRequests.data?.length ?? 0) > 0,
   };
 
@@ -209,7 +215,7 @@ export default function Layout() {
               }}
             />
           )}
-          {NAV.map(({ to, label, icon: Icon, end }) => (
+          {NAV.map(({ to, label, icon: Icon, end, also }) => (
             <NavLink
               key={to}
               to={to}
@@ -218,7 +224,7 @@ export default function Layout() {
               className={({ isActive }) =>
                 [
                   "relative flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors duration-150 select-none",
-                  isActive
+                  isActive || isAt(pathname, also)
                     ? "nav-active text-accent"
                     : "text-fg-2 hover:bg-surface-hi hover:text-fg",
                 ].join(" ")
@@ -231,6 +237,7 @@ export default function Layout() {
                 )}
               </span>
               {label}
+              {NAV_DOTS[to] && <span className="sr-only">, {NAV_DOT_LABELS[to]}</span>}
             </NavLink>
           ))}
           {user && (
@@ -419,6 +426,7 @@ export default function Layout() {
           nav={NAV}
           subLinks={SUB_LINKS}
           dots={NAV_DOTS}
+          dotLabels={NAV_DOT_LABELS}
           hidden={typing}
           onCopyrightTap={handleDebugTap}
         />

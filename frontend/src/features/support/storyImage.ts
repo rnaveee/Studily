@@ -33,7 +33,7 @@ const FEATURES: { title: string; line: string; visual: Visual }[] = [
   { title: "StudilyBot", line: "An AI tutor for your own courses", visual: (ctx, x, y, w, h, outfit) => drawBot(ctx, x, y, w, h, outfit) },
 ];
 
-async function loadImage(src: string, cors = false): Promise<HTMLImageElement | null> {
+export async function loadImage(src: string, cors = false): Promise<HTMLImageElement | null> {
   try {
     const img = new Image();
     if (cors) img.crossOrigin = "anonymous";
@@ -155,7 +155,7 @@ async function drawArtFlair(
   if (img) ctx.drawImage(img, cx - span / 2, cy - span / 2, span, span);
 }
 
-async function drawAvatar(ctx: CanvasRenderingContext2D, profile: StoryProfile, cx: number, cy: number, size: number) {
+export async function drawAvatar(ctx: CanvasRenderingContext2D, profile: StoryProfile, cx: number, cy: number, size: number) {
   const face = profile.avatarUrl ? await loadImage(profile.avatarUrl) : null;
   const code = profile.flair?.code;
   const artKind = flairArtKind(code);
@@ -206,7 +206,7 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.closePath();
 }
 
-function fitText(ctx: CanvasRenderingContext2D, text: string, max: number): string {
+export function fitText(ctx: CanvasRenderingContext2D, text: string, max: number): string {
   if (ctx.measureText(text).width <= max) return text;
   let cut = text;
   while (cut.length > 1 && ctx.measureText(`${cut}…`).width > max) cut = cut.slice(0, -1);

@@ -31,6 +31,7 @@ import type {
 
 const PREF_ROWS: { key: keyof NotificationPrefs; label: string; hint: string }[] = [
   { key: "messages", label: "DMs + group chats", hint: "New messages from friends and groups" },
+  { key: "socialFeed", label: "Social feed", hint: "Likes and comments on your posts" },
   { key: "classReminders", label: "Class reminders", hint: "1 hour before each class" },
   { key: "eventDayOf", label: "Day of events", hint: "The morning of a calendar event" },
   { key: "itemWeekAhead", label: "Assignments and exams", hint: "7 days before a due date" },
@@ -49,6 +50,26 @@ const SCHEDULE_VISIBILITY_HINT: Record<ScheduleVisibility, string> = {
   FRIENDS: "Only accepted friends can see it.",
   PRIVATE: "Nobody else can see it.",
 };
+
+type SharingKey = "shareOnlineStatus" | "shareSessionStatus" | "shareSessionView";
+
+const SHARING_ROWS: { key: SharingKey; label: string; hint: string }[] = [
+  {
+    key: "shareOnlineStatus",
+    label: "Show friends when I'm online",
+    hint: "Turn this off to look offline to your friends.",
+  },
+  {
+    key: "shareSessionStatus",
+    label: "Show friends when I'm studying",
+    hint: "Friends can see that you're in a study session.",
+  },
+  {
+    key: "shareSessionView",
+    label: "Let friends view my sessions",
+    hint: "Friends can open your timer, and see when and how long you studied on your profile. They never see what your tasks say.",
+  },
+];
 
 export default function SettingsPage() {
   const { dark, toggle, classic, setClassic } = useTheme();
@@ -326,7 +347,11 @@ function PrivacySection() {
   const current: PrivacyPrefs = {
     readReceipts: privacyQ.data?.readReceipts ?? true,
     scheduleVisibility: privacyQ.data?.scheduleVisibility ?? "FRIENDS",
+    shareOnlineStatus: privacyQ.data?.shareOnlineStatus,
+    shareSessionStatus: privacyQ.data?.shareSessionStatus,
+    shareSessionView: privacyQ.data?.shareSessionView,
   };
+  const sharesSession = current.shareSessionStatus ?? true;
 
   function update(patch: Partial<PrivacyPrefs>) {
     save.mutate({ ...current, ...patch });
@@ -365,6 +390,25 @@ function PrivacySection() {
           {SCHEDULE_VISIBILITY_HINT[current.scheduleVisibility]}
         </div>
       </div>
+
+      {SHARING_ROWS.map(({ key, label, hint }) => {
+        const locked = key === "shareSessionView" && !sharesSession;
+        return (
+          <label key={key} className="flex items-center justify-between gap-4 p-4">
+            <span>
+              <span className="block text-[14px] font-medium text-fg">{label}</span>
+              <span className="mt-0.5 block text-[12px] text-fg-3">
+                {locked ? "Turn on \"Show friends when I'm studying\" to use this." : hint}
+              </span>
+            </span>
+            <Toggle
+              checked={!locked && (current[key] ?? true)}
+              onChange={(v) => update({ [key]: v })}
+              disabled={!privacyQ.data || locked}
+            />
+          </label>
+        );
+      })}
     </div>
   );
 }

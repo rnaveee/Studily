@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.regex.Pattern;
 
 @Component
 public class GlobalRateLimitFilter extends OncePerRequestFilter {
@@ -18,6 +19,8 @@ public class GlobalRateLimitFilter extends OncePerRequestFilter {
     private static final long WINDOW_MS = 60_000;
 
     private static final String FLASHCARD_IMAGES = "/api/public/flashcard-images/";
+
+    private static final Pattern FEED_IMAGES = Pattern.compile("^/api/feed/posts/\\d+/(poster|photo)$");
 
     private static final String STRIPE_WEBHOOK = "/api/stripe/webhook";
 
@@ -51,12 +54,16 @@ public class GlobalRateLimitFilter extends OncePerRequestFilter {
             return;
         }
 
-        SlidingWindowRateLimiter bucket = uri.startsWith(FLASHCARD_IMAGES) ? imageLimiter : limiter;
+        SlidingWindowRateLimiter bucket = isImage(uri) ? imageLimiter : limiter;
         if (!bucket.tryConsume(rateLimitKey(request))) {
             RateLimitResponses.reject(response, "Too many requests, please slow down.");
             return;
         }
         filterChain.doFilter(request, response);
+    }
+
+    private static boolean isImage(String uri) {
+        return uri.startsWith(FLASHCARD_IMAGES) || FEED_IMAGES.matcher(uri).matches();
     }
 
     static String feedToken(String uri) {

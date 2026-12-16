@@ -79,6 +79,7 @@ class LmsFeedImportTest {
         service = new CanvasFeedService(courseRepository, itemRepository, eventRepository,
                 semesterRepository, ignoredRefRepository, new CourseMatcher(courseRepository),
                 mock(IcsFetcher.class));
+        service.clock = Clock.fixed(Instant.parse("2026-10-26T12:00:00Z"), ZoneOffset.UTC);
     }
 
     private static String fixture(String name) {

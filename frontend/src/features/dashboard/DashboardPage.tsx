@@ -35,6 +35,7 @@ import WeekGrid, { toMin } from "../../components/WeekGrid";
 import { SkeletonBlock } from "../../components/Skeleton";
 import TodoQuickView from "../todos/TodoQuickView";
 import { priorityLabel, priorityTone } from "../todos/priority";
+import FriendsStrip from "../social/activity/FriendsStrip";
 import DashboardStreak from "./DashboardStreak";
 import GradesCard from "./GradesCard";
 import ExamsCard, { useUpcomingExams } from "../exams/ExamsCard";
@@ -257,6 +258,8 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-4">
+      <FriendsStrip />
+
       {quote && (
         <p className="stagger-item text-[13px] italic font-semibold text-fg-2">
           "{quote.quote}" <span className="not-italic">· {quote.author}</span>

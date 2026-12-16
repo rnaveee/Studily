@@ -7,6 +7,7 @@ import com.rnave.studily.progress.ProgressService;
 import com.rnave.studily.progress.StreakRestoreService;
 import com.rnave.studily.push.PushPayload;
 import com.rnave.studily.push.WebPushSender;
+import com.rnave.studily.studyroom.StudyRoomActivity;
 import com.rnave.studily.studysession.StudySessionService.SweepTarget;
 import com.rnave.studily.user.User;
 import org.junit.jupiter.api.BeforeEach;
@@ -93,7 +94,8 @@ class StudySessionSweeperTest {
         Clock clock = Clock.fixed(instant, ZoneOffset.UTC);
         StudySessionService service = new StudySessionService(sessionRepository, blockRepository,
                 mock(StudySessionTaskRepository.class), mock(ProgressService.class), mock(ChestService.class),
-                mock(StreakRestoreService.class), new ProgressRateLimiter(), mock(CurrentUser.class), clock);
+                mock(StreakRestoreService.class), new ProgressRateLimiter(),
+                mock(StudyRoomActivity.class), mock(CurrentUser.class), clock);
         sweeper = new StudySessionSweeper(service, pushSender);
     }
 

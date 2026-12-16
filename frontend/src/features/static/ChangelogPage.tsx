@@ -7,6 +7,7 @@ type Entry = {
 };
 
 const ENTRIES: Entry[] = [
+  { version: 92, date: "2026-12-16", summary: "Added a Social feed, study rooms, friends' study activity and session recordings." },
   { version: 91, date: "2026-11-19", summary: "Added Discover, a public guide to studying with Studily." },
   { version: 90, date: "2026-11-17", summary: "Added StudilyBot cosmetics." },
   { version: 89, date: "2026-11-17", summary: "Added StudilyBot dances and tricks." },

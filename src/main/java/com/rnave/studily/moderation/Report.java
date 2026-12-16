@@ -47,6 +47,12 @@ public class Report {
     @Column(name = "message_id")
     private Long messageId;
 
+    @Column(name = "post_id")
+    private Long postId;
+
+    @Column(name = "comment_id")
+    private Long commentId;
+
     @Column(name = "conversation_id")
     private Long conversationId;
 

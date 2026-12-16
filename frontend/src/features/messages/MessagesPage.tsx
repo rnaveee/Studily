@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
-import { MessageSquare, Plus, Users2 } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowLeft, MessageSquare, Plus, Users2 } from "lucide-react";
 import { api } from "../../lib/api";
 import { useAuth, useRequireAuth } from "../../lib/auth";
 import { queryClient } from "../../lib/queryClient";
@@ -71,11 +71,16 @@ export default function MessagesPage() {
 
   return (
     <div className="space-y-6 stagger-children">
-      <div>
-        <h1 className="text-xl font-semibold text-fg">Messages</h1>
-        <p className="mt-1 text-[13px] text-fg-3">
-          Chat with your friends and study groups.
-        </p>
+      <div className="flex items-start gap-3">
+        <Link to="/social" className="btn btn-ghost shrink-0" aria-label="Back to Social" style={{ minHeight: 44, minWidth: 44 }}>
+          <ArrowLeft size={15} aria-hidden />
+        </Link>
+        <div>
+          <h1 className="text-xl font-semibold text-fg">Messages</h1>
+          <p className="mt-1 text-[13px] text-fg-3">
+            Chat with your friends and study groups.
+          </p>
+        </div>
       </div>
 
       <SegmentedToggle<Tab>

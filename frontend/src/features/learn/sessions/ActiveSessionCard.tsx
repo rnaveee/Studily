@@ -1,10 +1,12 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { Maximize2, Minimize2, Settings, Square, Zap } from "lucide-react";
+import { LogOut, Maximize2, Minimize2, Settings, Square, Users, Zap } from "lucide-react";
 import { api } from "../../../lib/api";
 import { useFullscreen } from "../../../lib/fullscreen";
 import { progressKeys } from "../../progress/useProgress";
+import SelfView from "../../social/recording/SelfView";
 import SessionSettingsModal from "./SessionSettingsModal";
 import { BlockRow, PrimaryAction, Ring, TaskList } from "./SessionParts";
 import { formatMultiplier, MODE_LABEL } from "./sessionFormat";
@@ -14,9 +16,11 @@ import type { StudySessionDto } from "../../../types";
 export default function ActiveSessionCard({
   session,
   receivedAt,
+  inRoomPage = false,
 }: {
   session: StudySessionDto;
   receivedAt: number;
+  inRoomPage?: boolean;
 }) {
   const [expanded, setExpanded] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -36,7 +40,12 @@ export default function ActiveSessionCard({
         onCheckIn={c.onCheckIn}
         onResume={c.onResume}
       />
-      <SessionActions busy={c.busy} onEnd={c.onEnd} onSettings={() => setSettingsOpen(true)} />
+      <SessionActions
+        busy={c.busy}
+        inRoom={!!session.roomCode}
+        onEnd={c.onEnd}
+        onSettings={() => setSettingsOpen(true)}
+      />
     </>
   );
   const tasks = <TaskList {...c.tasks} />;
@@ -51,12 +60,22 @@ export default function ActiveSessionCard({
     >
       <SessionHeader session={session} color={color} onExpand={() => setExpanded(true)} />
 
+      {session.roomCode && !inRoomPage && (
+        <Link to={`/rooms/${session.roomCode}`} className="btn btn-soft mt-3 w-full" style={{ minHeight: 44 }}>
+          <Users size={15} />
+          Open your study room
+        </Link>
+      )}
+
       <div className="mt-3 grid grid-cols-1 items-center gap-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-6">
         <Ring {...ringProps} />
 
-        <div className="min-w-0 space-y-3">
+        <div className="session-controls min-w-0 space-y-3">
           {blocks}
-          {actions}
+          <div className="session-live">
+            <div className="min-w-0 space-y-3">{actions}</div>
+            <SelfView session={session} covered={expanded} />
+          </div>
         </div>
       </div>
 
@@ -75,11 +94,14 @@ export default function ActiveSessionCard({
                 {actions}
               </div>
             </div>
-            <div
-              className="w-full rounded-2xl border p-4 sm:p-5"
-              style={{ borderColor: "var(--line)", background: "var(--surface)" }}
-            >
-              {tasks}
+            <div className="w-full min-w-0 space-y-5">
+              <SelfView session={session} large />
+              <div
+                className="w-full rounded-2xl border p-4 sm:p-5"
+                style={{ borderColor: "var(--line)", background: "var(--surface)" }}
+              >
+                {tasks}
+              </div>
             </div>
           </div>
         </FullscreenSession>
@@ -140,10 +162,12 @@ function SessionActions({
   onEnd,
   onSettings,
   busy,
+  inRoom,
 }: {
   onEnd: () => void;
   onSettings: () => void;
   busy: boolean;
+  inRoom: boolean;
 }) {
   return (
     <div className="flex items-center justify-end gap-2">
@@ -161,8 +185,8 @@ function SessionActions({
           disabled={busy}
           className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-2.5 text-[12.5px] font-medium text-fg-3 transition-colors hover:bg-surface-hi hover:text-red"
         >
-          <Square size={12} />
-          End session
+          {inRoom ? <LogOut size={13} /> : <Square size={12} />}
+          {inRoom ? "Leave room" : "End session"}
         </button>
       </span>
     </div>

@@ -13,7 +13,7 @@ public enum ReportReason {
     public boolean allowedFor(ReportKind kind) {
         return switch (kind) {
             case USER -> this != INAPPROPRIATE_CONTENT;
-            case MESSAGE -> this != INAPPROPRIATE_AVATAR && this != INAPPROPRIATE_BIO;
+            case MESSAGE, POST, COMMENT -> this != INAPPROPRIATE_AVATAR && this != INAPPROPRIATE_BIO;
         };
     }
 }

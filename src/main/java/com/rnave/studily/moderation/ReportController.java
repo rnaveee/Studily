@@ -60,6 +60,8 @@ public class ReportController {
             @NotNull ReportKind kind,
             Long userId,
             Long messageId,
+            Long postId,
+            Long commentId,
             @NotNull ReportReason reason,
             @Size(max = 1000) String details) {
     }

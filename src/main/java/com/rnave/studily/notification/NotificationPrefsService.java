@@ -30,6 +30,7 @@ public class NotificationPrefsService {
         prefs.setItemWeekAhead(updated.isItemWeekAhead());
         prefs.setExamDayOf(updated.isExamDayOf());
         prefs.setExamCountdown(updated.isExamCountdown());
+        prefs.setSocialFeed(updated.isSocialFeed());
         return prefsRepository.save(prefs);
     }
 }

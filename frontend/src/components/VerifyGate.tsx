@@ -1,13 +1,36 @@
-import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, type ReactNode } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { MailWarning } from "lucide-react";
 import { useAuth } from "../lib/auth";
+import { rememberRoom } from "../lib/next";
 import { welcomeTour } from "../lib/welcomeTour";
 
-export default function VerifyGate({ children }: { children: ReactNode }) {
-  const { user } = useAuth();
+const REFRESH_GAP_MS = 3000;
 
-  if (!user || user.emailVerified || welcomeTour.active()) return <>{children}</>;
+export default function VerifyGate({ children }: { children: ReactNode }) {
+  const { user, refresh } = useAuth();
+  const { pathname } = useLocation();
+  const locked = !!user && !user.emailVerified && !welcomeTour.active();
+
+  const userId = user?.id;
+  const refreshedAt = useRef(0);
+
+  useEffect(() => {
+    if (locked) rememberRoom(pathname, userId);
+  }, [locked, pathname, userId]);
+
+  useEffect(() => {
+    if (!locked) return;
+    const onFocus = () => {
+      if (Date.now() - refreshedAt.current < REFRESH_GAP_MS) return;
+      refreshedAt.current = Date.now();
+      refresh().catch(() => {});
+    };
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [locked, refresh]);
+
+  if (!locked) return <>{children}</>;
 
   return (
     <div className="stagger-children">

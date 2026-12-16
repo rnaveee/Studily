@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 import { api } from "../../lib/api";
 import { useConfirm } from "../../lib/confirm";
 import { toast } from "../../lib/toast";
+import { useObjectUrl } from "../../lib/useObjectUrl";
 import Avatar from "../../components/Avatar";
 import { reasonTitle } from "../../lib/moderation";
 import type { AdminPaged, AdminReport, AdminReportCase, AdminReportGroup, ReportReason } from "../../types";
@@ -95,6 +96,8 @@ export default function AdminReports() {
         <span className="text-fg-3">{groupsQ.data?.total ?? 0} users</span>
       </div>
 
+      <DeletedAccountPosts />
+
       {selected != null && <ReportDrawer userId={selected} onClose={() => setSelected(null)} />}
     </div>
   );
@@ -182,6 +185,7 @@ function ReportDrawer({ userId, onClose }: { userId: number; onClose: () => void
                   report={r}
                   checked={isChecked(r)}
                   onToggle={() => setSelection((s) => ({ ...s, [r.id]: !isChecked(r) }))}
+                  onRemoved={() => setSelection({})}
                 />
               ))}
               {data.reports.length === 0 && <p className="text-[12px] text-fg-3">No reports.</p>}
@@ -224,21 +228,53 @@ function ReportDrawer({ userId, onClose }: { userId: number; onClose: () => void
   );
 }
 
-function ReportCard({ report: r, checked, onToggle }: { report: AdminReport; checked: boolean; onToggle: () => void }) {
+function DeletedAccountPosts() {
+  const postsQ = useQuery({
+    queryKey: ["admin", "reports", "deleted-accounts"],
+    queryFn: () => api.get<AdminReport[]>("/admin/reports/deleted-accounts"),
+  });
+  if (!postsQ.data?.length) return null;
+  return (
+    <section className="space-y-2">
+      <h3 className="text-[11px] font-semibold uppercase tracking-wider text-fg-3">
+        Reported posts from deleted accounts
+      </h3>
+      {postsQ.data.map((r) => (
+        <ReportCard key={r.id} report={r} />
+      ))}
+    </section>
+  );
+}
+
+const KIND_LABEL = { USER: "Profile", MESSAGE: "Message", POST: "Post", COMMENT: "Comment" };
+
+function ReportCard({
+  report: r,
+  checked = false,
+  onToggle,
+  onRemoved,
+}: {
+  report: AdminReport;
+  checked?: boolean;
+  onToggle?: () => void;
+  onRemoved?: () => void;
+}) {
   return (
     <div className="rounded-lg p-3 text-[12px]" style={{ background: "var(--surface-hi)" }}>
       <div className="flex items-start gap-2">
-        <input
-          type="checkbox"
-          checked={checked}
-          onChange={onToggle}
-          aria-label={`Select report ${r.id}`}
-          className="mt-0.5"
-          style={{ accentColor: "var(--accent)" }}
-        />
+        {onToggle && (
+          <input
+            type="checkbox"
+            checked={checked}
+            onChange={onToggle}
+            aria-label={`Select report ${r.id}`}
+            className="mt-0.5"
+            style={{ accentColor: "var(--accent)" }}
+          />
+        )}
         <div className="min-w-0 flex-1 space-y-1.5">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="badge badge-muted">{r.kind === "USER" ? "Profile" : "Message"}</span>
+            <span className="badge badge-muted">{KIND_LABEL[r.kind]}</span>
             <span className="font-medium text-fg">{reasonTitle(r.reason)}</span>
             <span className={`badge ${r.status === "OPEN" ? "badge-orange" : "badge-muted"}`}>{r.status}</span>
           </div>
@@ -273,6 +309,10 @@ function ReportCard({ report: r, checked, onToggle }: { report: AdminReport; che
             </div>
           )}
 
+          {r.kind === "COMMENT" && <ReportedComment report={r} onRemoved={onRemoved} />}
+
+          {r.kind === "POST" && <ReportedPost report={r} onRemoved={onRemoved} />}
+
           {r.hasEvidence && <EvidenceImage reportId={r.id} />}
 
           {r.resolvedAt && (
@@ -284,6 +324,128 @@ function ReportCard({ report: r, checked, onToggle }: { report: AdminReport; che
         </div>
       </div>
     </div>
+  );
+}
+
+function useRemoveReported(reportId: number, what: "post" | "comment", onRemoved?: () => void) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.del<void>(`/admin/reports/${reportId}/${what}`),
+    onSuccess: () => {
+      toast.success(what === "post" ? "Post removed" : "Comment removed");
+      qc.invalidateQueries({ queryKey: ["admin", "reports"] });
+      qc.invalidateQueries({ queryKey: ["admin", "report-case"] });
+      qc.invalidateQueries({ queryKey: ["admin", "users"] });
+      onRemoved?.();
+    },
+  });
+}
+
+function ReportedComment({ report, onRemoved }: { report: AdminReport; onRemoved?: () => void }) {
+  const confirm = useConfirm();
+  const remove = useRemoveReported(report.id, "comment", onRemoved);
+
+  async function askRemove() {
+    const ok = await confirm({
+      title: "Remove this comment?",
+      message: "Only this comment is deleted, and every open report on it will be closed as actioned.",
+      confirmLabel: "Remove comment",
+      danger: true,
+    });
+    if (ok) remove.mutate();
+  }
+
+  return (
+    <div className="space-y-2 rounded-md border border-line p-2">
+      <p className="whitespace-pre-wrap text-fg [overflow-wrap:anywhere]">{report.messageBody}</p>
+      <p className={report.commentExists ? "text-orange" : "text-fg-3"}>
+        {report.commentExists ? "Still on the post" : "Comment deleted"}
+        {report.messageCreatedAt && ` · written ${ago(report.messageCreatedAt)}`}
+      </p>
+      {report.commentExists && (
+        <button type="button" className="btn btn-danger" disabled={remove.isPending} onClick={askRemove}>
+          {remove.isPending ? "Removing…" : "Remove comment"}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function ReportedPost({ report, onRemoved }: { report: AdminReport; onRemoved?: () => void }) {
+  const confirm = useConfirm();
+  const { post } = report;
+  const remove = useRemoveReported(report.id, "post", onRemoved);
+
+  async function askRemove() {
+    const ok = await confirm({
+      title: "Remove this post?",
+      message: "Its files will be deleted and every open report on it will be closed as actioned.",
+      confirmLabel: "Remove post",
+      danger: true,
+    });
+    if (ok) remove.mutate();
+  }
+
+  if (!post) return <p className="text-fg-3">Post deleted, with its files.</p>;
+
+  return (
+    <div className="space-y-2 rounded-md border border-line p-2">
+      <p className="text-fg-2">
+        Studied {post.studiedMinutes} min · posted {ago(post.createdAt)}
+      </p>
+      {post.hasPoster && <PostFile reportId={report.id} kind="poster" label="Clip cover" />}
+      {post.hasPhoto && <PostFile reportId={report.id} kind="photo" label="Photo" />}
+      {post.hasVideo && <PostClip reportId={report.id} />}
+      <p className={post.inFeed ? "text-orange" : "text-fg-3"}>
+        {post.inFeed ? "Still in the feed" : "Deleted by its owner. Files are kept until this is resolved."}
+      </p>
+      <button type="button" className="btn btn-danger" disabled={remove.isPending} onClick={askRemove}>
+        {remove.isPending ? "Removing…" : post.inFeed ? "Remove post" : "Delete files and close"}
+      </button>
+    </div>
+  );
+}
+
+function usePostFile(reportId: number, kind: "poster" | "photo" | "video", enabled = true) {
+  const file = useQuery({
+    queryKey: ["admin", "report-post", reportId, kind],
+    queryFn: () => api.getBlob(`/admin/reports/${reportId}/post/${kind}`),
+    enabled,
+    staleTime: Infinity,
+    gcTime: 0,
+    retry: false,
+  });
+  return { url: useObjectUrl(file.data), failed: file.isError };
+}
+
+function PostFile({ reportId, kind, label }: { reportId: number; kind: "poster" | "photo"; label: string }) {
+  const { url, failed } = usePostFile(reportId, kind);
+  if (failed) return <p className="text-fg-3">{label} unavailable.</p>;
+  if (!url) return <p className="text-fg-3">Loading {label.toLowerCase()}…</p>;
+  return <img src={url} alt={label} className="max-h-64 max-w-full rounded-md border border-line object-contain" />;
+}
+
+function PostClip({ reportId }: { reportId: number }) {
+  const [open, setOpen] = useState(false);
+  const { url, failed } = usePostFile(reportId, "video", open);
+  if (!open) {
+    return (
+      <button type="button" className="btn btn-ghost" onClick={() => setOpen(true)}>
+        Load clip
+      </button>
+    );
+  }
+  if (failed) return <p className="text-fg-3">Clip unavailable.</p>;
+  if (!url) return <p className="text-fg-3">Loading clip…</p>;
+  return (
+    <video
+      src={url}
+      controls
+      muted
+      playsInline
+      aria-label="Reported clip"
+      className="max-h-64 max-w-full rounded-md border border-line bg-black"
+    />
   );
 }
 

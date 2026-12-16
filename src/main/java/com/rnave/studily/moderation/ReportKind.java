@@ -2,5 +2,7 @@ package com.rnave.studily.moderation;
 
 public enum ReportKind {
     USER,
-    MESSAGE
+    MESSAGE,
+    POST,
+    COMMENT
 }

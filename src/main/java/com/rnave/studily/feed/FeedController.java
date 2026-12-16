@@ -1,0 +1,72 @@
+package com.rnave.studily.feed;
+
+import com.rnave.studily.config.PageResponse;
+import com.rnave.studily.feed.FeedDtos.FeedPostDto;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+@RestController
+@RequestMapping("/api/feed/posts")
+public class FeedController {
+
+    private final FeedService feedService;
+    private final FeedMediaResponses mediaResponses;
+
+    public FeedController(FeedService feedService, FeedMediaResponses mediaResponses) {
+        this.feedService = feedService;
+        this.mediaResponses = mediaResponses;
+    }
+
+    @GetMapping
+    public PageResponse<FeedPostDto> page(@RequestParam(required = false) Long userId,
+                                          @RequestParam(required = false) Long before,
+                                          @RequestParam(defaultValue = "12") int size) {
+        return feedService.page(userId, before, size);
+    }
+
+    @GetMapping("/{id}")
+    public FeedPostDto get(@PathVariable Long id) {
+        return feedService.get(id);
+    }
+
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    public FeedPostDto create(@RequestParam Long sessionId,
+                              @RequestParam(required = false) MultipartFile video,
+                              @RequestParam(required = false) MultipartFile poster,
+                              @RequestParam(required = false) MultipartFile photo) {
+        return feedService.create(sessionId, video, poster, photo);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
+        feedService.delete(id);
+    }
+
+    @GetMapping("/{id}/video")
+    public ResponseEntity<Resource> video(@PathVariable Long id) {
+        return mediaResponses.of(feedService.media(id, FeedMediaKind.VIDEO));
+    }
+
+    @GetMapping("/{id}/poster")
+    public ResponseEntity<Resource> poster(@PathVariable Long id) {
+        return mediaResponses.of(feedService.media(id, FeedMediaKind.POSTER));
+    }
+
+    @GetMapping("/{id}/photo")
+    public ResponseEntity<Resource> photo(@PathVariable Long id) {
+        return mediaResponses.of(feedService.media(id, FeedMediaKind.PHOTO));
+    }
+}

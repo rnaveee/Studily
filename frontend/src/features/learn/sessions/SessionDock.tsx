@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useIsDesktop } from "../../../lib/useIsDesktop";
 import { releaseProgressMoments } from "../../../lib/progressDelta";
 import { useActiveSession, useProgressEnabled } from "../../progress/useProgress";
 import { BlockRow, PrimaryAction, Ring, TaskList } from "./SessionParts";
+import AfterSession, { hasAfterSession } from "../../social/AfterSession";
+import { roomCodeFrom } from "../../social/rooms/roomCode";
 import SessionSummaryModal from "./SessionSummaryModal";
 import { useSessionControls } from "./useSessionControls";
 import type { StudySessionDto } from "../../../types";
@@ -12,7 +14,8 @@ import type { StudySessionDto } from "../../../types";
 export function SessionHost() {
   const enabled = useProgressEnabled();
   const active = useActiveSession();
-  const [summaryId, setSummaryId] = useState<number | null>(null);
+  const [finished, setFinished] = useState<{ id: number; roomCode: string | null; step: "summary" | "after" } | null>(null);
+  const close = useCallback(() => setFinished(null), []);
   const last = useRef<StudySessionDto | null>(null);
 
   useEffect(() => {
@@ -21,15 +24,25 @@ export function SessionHost() {
       return;
     }
     if (active.data === null && last.current) {
-      setSummaryId(last.current.id);
+      setFinished({ id: last.current.id, roomCode: last.current.roomCode ?? null, step: "summary" });
       last.current = null;
     }
   }, [active.data]);
 
   useEffect(() => () => releaseProgressMoments(), []);
 
-  if (!enabled || summaryId === null) return null;
-  return <SessionSummaryModal sessionId={summaryId} onClose={() => setSummaryId(null)} />;
+  if (!enabled || finished === null) return null;
+  if (finished.step === "after") {
+    return <AfterSession sessionId={finished.id} roomCode={finished.roomCode} onDone={close} />;
+  }
+  return (
+    <SessionSummaryModal
+      sessionId={finished.id}
+      onClose={() =>
+        setFinished(hasAfterSession(finished.id, finished.roomCode) ? { ...finished, step: "after" } : null)
+      }
+    />
+  );
 }
 
 export default function SessionDock({ placement }: { placement: "sidebar" | "bar" }) {
@@ -39,6 +52,7 @@ export default function SessionDock({ placement }: { placement: "sidebar" | "bar
   const active = useActiveSession();
 
   if (!enabled || !active.data || pathname === "/study") return null;
+  if (active.data.roomCode && roomCodeFrom(pathname) === active.data.roomCode) return null;
   if ((placement === "sidebar") !== desktop) return null;
 
   return placement === "sidebar" ? (
@@ -46,6 +60,10 @@ export default function SessionDock({ placement }: { placement: "sidebar" | "bar
   ) : (
     <MobileSessionBar session={active.data} receivedAt={active.dataUpdatedAt} />
   );
+}
+
+function homeOf(session: StudySessionDto) {
+  return session.roomCode ? `/rooms/${session.roomCode}` : "/study";
 }
 
 function blockLabel(session: StudySessionDto) {
@@ -86,8 +104,8 @@ function SidebarSession({ session, receivedAt }: { session: StudySessionDto; rec
       <div className="mt-3 max-h-44 overflow-y-auto border-t border-line pt-2">
         <TaskList {...c.tasks} />
       </div>
-      <Link to="/study" className="btn btn-ghost mt-3 w-full">
-        Open Study page
+      <Link to={homeOf(session)} className="btn btn-ghost mt-3 w-full">
+        {session.roomCode ? "Open room" : "Open Study page"}
       </Link>
     </div>
   );
@@ -172,8 +190,8 @@ function MobileSessionBar({ session, receivedAt }: { session: StudySessionDto; r
             <div className="mt-3 border-t border-line pt-3">
               <TaskList {...c.tasks} />
             </div>
-            <Link to="/study" className="btn btn-ghost mt-3 w-full" style={{ minHeight: 44 }}>
-              Open Study page
+            <Link to={homeOf(session)} className="btn btn-ghost mt-3 w-full" style={{ minHeight: 44 }}>
+              {session.roomCode ? "Open room" : "Open Study page"}
             </Link>
           </div>
         </>

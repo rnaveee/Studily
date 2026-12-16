@@ -591,6 +591,9 @@ export type ScheduleVisibility = "PUBLIC" | "FRIENDS" | "PRIVATE";
 export interface PrivacyPrefs {
   readReceipts: boolean;
   scheduleVisibility: ScheduleVisibility;
+  shareOnlineStatus?: boolean;
+  shareSessionStatus?: boolean;
+  shareSessionView?: boolean;
 }
 
 export interface Attachment {
@@ -637,6 +640,7 @@ export interface NotificationPrefs {
   itemWeekAhead: boolean;
   examDayOf: boolean;
   examCountdown: boolean;
+  socialFeed: boolean;
 }
 
 export interface UpcomingExam {
@@ -1228,6 +1232,7 @@ export interface StudySessionDto {
   blocks: StudySessionBlockDto[];
   userPausedAt: string | null;
   serverNow: string;
+  roomCode?: string | null;
 }
 
 export interface StudySessionSummaryDto {
@@ -1317,7 +1322,7 @@ export interface FlashcardRunResult {
 }
 
 export type AccountStatus = "GOOD" | "SUSPENDED";
-export type ReportKind = "USER" | "MESSAGE";
+export type ReportKind = "USER" | "MESSAGE" | "POST" | "COMMENT";
 export type ReportReason =
   | "SPAM"
   | "INAPPROPRIATE_AVATAR"
@@ -1362,6 +1367,17 @@ export interface AdminReportGroup {
   latestAt: string;
 }
 
+export interface AdminReportedPost {
+  id: number;
+  startedAt: string;
+  studiedMinutes: number;
+  createdAt: string;
+  hasVideo: boolean;
+  hasPoster: boolean;
+  hasPhoto: boolean;
+  inFeed: boolean;
+}
+
 export interface AdminReport {
   id: number;
   kind: ReportKind;
@@ -1384,6 +1400,8 @@ export interface AdminReport {
   resolvedAt: string | null;
   resolvedBy: string | null;
   actionId: number | null;
+  post: AdminReportedPost | null;
+  commentExists: boolean;
 }
 
 export interface AdminModerationAction {
@@ -1509,7 +1527,9 @@ export type NotificationKind =
   | "ANNOUNCEMENT"
   | "FRIEND_REQUEST"
   | "FEED_REVIEW"
-  | "FEED_UPDATE";
+  | "FEED_UPDATE"
+  | "POST_LIKE"
+  | "POST_COMMENT";
 
 export interface AppNotification {
   id: number;

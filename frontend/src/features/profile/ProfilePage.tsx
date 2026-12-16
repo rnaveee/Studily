@@ -9,6 +9,8 @@ import ScheduleExportButtons from "../../components/ScheduleExportButtons";
 import { hasMeetings } from "../../lib/scheduleImage";
 import PublicSetsSection from "../learn/PublicSetsSection";
 import { MyProfileProgress } from "../progress/ProfileProgress";
+import ProfilePosts from "../social/profile/ProfilePosts";
+import { MySessions } from "../social/profile/ProfileSessions";
 import type { ProfileSchedule } from "../../types";
 
 export default function ProfilePage() {
@@ -139,6 +141,14 @@ export default function ProfilePage() {
         </div>
 
         <div className="min-w-0 space-y-5">
+          {user.emailVerified && (
+            <ProfilePosts
+              userId={user.id}
+              title="Your posts"
+              emptyHint="Record a study session and post it to Social, and it will show here for your friends."
+            />
+          )}
+          <MySessions />
           {scheduleCard}
           <PublicSetsSection
             userId={user.id}
