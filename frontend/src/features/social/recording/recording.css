@@ -87,3 +87,44 @@ html[data-recording-bar] :fullscreen > button.absolute {
     align-items: start;
   }
 }
+
+@media (min-width: 40rem) {
+  .session-controls {
+    container: session-controls / inline-size;
+  }
+}
+
+@container session-controls (min-width: 0) {
+  .session-live > [data-self-view="small"] {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+  }
+
+  .session-live > [data-self-view="small"] .self-view-box {
+    width: 100%;
+    max-height: 14rem;
+  }
+
+  .session-live > [data-self-view="small"] .self-view-info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 0.5rem;
+  }
+}
+
+@container session-controls (min-width: 22rem) {
+  .session-live:has(> [data-self-view="small"]) {
+    display: grid;
+    grid-template-columns: minmax(0, 14rem) minmax(12.5rem, 1fr);
+    align-items: center;
+    gap: 0.875rem;
+  }
+
+  .session-live > [data-self-view="small"] {
+    order: -1;
+    margin-top: 0;
+  }
+}
