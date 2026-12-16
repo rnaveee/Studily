@@ -477,6 +477,13 @@ async function reopen(tell: boolean) {
   if (!meta || active || state.resuming || state.phase !== "interrupted") return;
   update({ resuming: true });
   try {
+    if (await recordingElsewhere(meta.sessionId)) {
+      if (tell) toast.info("This session is already being recorded in another tab.");
+      return;
+    }
+    const stored = (await listRecordings()).find((found) => found.sessionId === meta.sessionId);
+    if (!stored) return;
+    Object.assign(meta, stored, { stopped: meta.stopped });
     const stream = await openCamera(meta);
     const current = state.phase === "interrupted" && state.sessionId === meta.sessionId && !active;
     if (!current || recordings.get(meta.sessionId) !== meta) {
@@ -573,12 +580,25 @@ export function syncSession(session: StudySessionDto | null) {
     update({ phase: "idle", sessionId: null, resuming: false });
   }
   for (const meta of [...recordings.values()]) {
-    if (meta.count < MIN_FRAMES) void discardRecording(meta.sessionId);
+    if (meta.count < MIN_FRAMES) void discardIfShort(meta);
   }
   const waiting = [...recordings.values()]
     .filter((meta) => !seenLive.has(meta.sessionId))
     .sort((a, b) => b.createdAt - a.createdAt)[0];
   if (waiting) update({ leftover: { sessionId: waiting.sessionId, startedAt: waiting.startedAt } });
+}
+
+async function discardIfShort(meta: RecordingMeta) {
+  try {
+    const stored = (await listRecordings()).find((found) => found.sessionId === meta.sessionId);
+    if (stored && stored.count >= MIN_FRAMES) {
+      Object.assign(meta, stored, { stopped: meta.stopped });
+      return;
+    }
+  } catch {
+    return;
+  }
+  await discardRecording(meta.sessionId);
 }
 
 export async function syncAccount(nextUserId: number | null): Promise<void> {
