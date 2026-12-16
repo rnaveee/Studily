@@ -66,12 +66,14 @@ function measure(fullscreen: boolean): Bounds {
 }
 
 export default function CameraBubble({
+  page,
   fullscreen,
   tucked,
   onTuck,
   live,
   children,
 }: {
+  page: string;
   fullscreen: boolean;
   tucked: boolean;
   onTuck: (tucked: boolean) => void;
@@ -97,7 +99,7 @@ export default function CameraBubble({
       window.removeEventListener("resize", remeasure);
       observer?.disconnect();
     };
-  }, [remeasure]);
+  }, [remeasure, page]);
 
   useEffect(() => {
     if (read(SEEN_KEY)) return;

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useLocation } from "react-router-dom";
 import { CameraOff, Eye, EyeOff, Pause } from "lucide-react";
 import type { StudySessionDto } from "../../../types";
 import { useIsDesktop } from "../../../lib/useIsDesktop";
@@ -20,6 +21,7 @@ const BUBBLE_TEXT = { paused: "Paused", waiting: "Waiting", interrupted: "Camera
 
 const listeners = new Set<() => void>();
 let hidden: boolean | null = null;
+let fullscreen = false;
 
 function readHidden(): boolean {
   if (hidden === null) {
@@ -42,14 +44,57 @@ function setHidden(next: boolean) {
   listeners.forEach((listener) => listener());
 }
 
+function setFullscreen(next: boolean) {
+  fullscreen = next;
+  listeners.forEach((listener) => listener());
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
 function useHidden(): boolean {
+  return useSyncExternalStore(subscribe, readHidden, () => false);
+}
+
+function useSessionFullscreen(): boolean {
   return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    readHidden,
+    subscribe,
+    () => fullscreen,
     () => false,
+  );
+}
+
+export function PhoneCamera() {
+  const { phase, sessionId } = useRecorder();
+  const { pathname } = useLocation();
+  const tucked = useHidden();
+  const covering = useSessionFullscreen();
+  const desktop = useIsDesktop();
+  if (desktop || phase === "idle" || sessionId === null) return null;
+
+  const camera = phase === "recording" ? getLiveCamera(sessionId) : null;
+
+  return (
+    <CameraBubble
+      page={pathname}
+      fullscreen={covering}
+      tucked={tucked}
+      onTuck={setHidden}
+      live={camera !== null}
+    >
+      {camera ? (
+        <CameraPreview stream={camera.stream} lens={camera.lens} label="Your camera" badge={false} />
+      ) : (
+        <span className="absolute inset-0 grid place-content-center justify-items-center gap-2 px-2 text-center text-[11.5px] font-medium leading-tight">
+          {phase === "paused" ? <Pause size={22} aria-hidden /> : <CameraOff size={22} aria-hidden />}
+          {BUBBLE_TEXT[phase as "paused" | "waiting" | "interrupted"]}
+        </span>
+      )}
+    </CameraBubble>
   );
 }
 
@@ -65,25 +110,16 @@ export default function SelfView({
   const { phase, sessionId, resuming } = useRecorder();
   const tucked = useHidden();
   const desktop = useIsDesktop();
-  if (phase === "idle" || sessionId !== session.id || session.roomCode) return null;
+
+  useEffect(() => {
+    if (!large) return;
+    setFullscreen(true);
+    return () => setFullscreen(false);
+  }, [large]);
+
+  if (!desktop || phase === "idle" || sessionId !== session.id || session.roomCode) return null;
 
   const camera = phase === "recording" ? getLiveCamera(session.id) : null;
-
-  if (!desktop) {
-    if (large) return null;
-    return (
-      <CameraBubble fullscreen={covered} tucked={tucked} onTuck={setHidden} live={camera !== null}>
-        {camera ? (
-          <CameraPreview stream={camera.stream} lens={camera.lens} label="Your camera" badge={false} />
-        ) : (
-          <span className="absolute inset-0 grid place-content-center justify-items-center gap-2 px-2 text-center text-[11.5px] font-medium leading-tight">
-            {phase === "paused" ? <Pause size={22} aria-hidden /> : <CameraOff size={22} aria-hidden />}
-            {BUBBLE_TEXT[phase as "paused" | "waiting" | "interrupted"]}
-          </span>
-        )}
-      </CameraBubble>
-    );
-  }
 
   if (tucked) {
     return (

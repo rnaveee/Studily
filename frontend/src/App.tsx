@@ -17,6 +17,7 @@ import InstallPage from "./features/static/InstallPage";
 import ChangelogPage from "./features/static/ChangelogPage";
 import RoomPage from "./features/social/rooms/RoomPage";
 import RecordingHost from "./features/social/recording/RecordingHost";
+import { PhoneCamera } from "./features/social/recording/SelfView";
 import NotFoundPage from "./features/static/NotFoundPage";
 import LoginPage from "./features/auth/LoginPage";
 import SignupPage from "./features/auth/SignupPage";
@@ -110,6 +111,7 @@ export default function App() {
       <ClientOnly>
         <ModerationNotices />
         <RecordingHost />
+        <PhoneCamera />
       </ClientOnly>
     </>
   );
