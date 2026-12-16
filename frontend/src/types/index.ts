@@ -591,6 +591,9 @@ export type ScheduleVisibility = "PUBLIC" | "FRIENDS" | "PRIVATE";
 export interface PrivacyPrefs {
   readReceipts: boolean;
   scheduleVisibility: ScheduleVisibility;
+  shareOnlineStatus?: boolean;
+  shareSessionStatus?: boolean;
+  shareSessionView?: boolean;
 }
 
 export interface Attachment {

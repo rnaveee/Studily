@@ -61,6 +61,15 @@ public class User {
     @Column(nullable = false)
     private boolean readReceipts = true;
 
+    @Column(nullable = false)
+    private boolean shareOnlineStatus = true;
+
+    @Column(nullable = false)
+    private boolean shareSessionStatus = true;
+
+    @Column(nullable = false)
+    private boolean shareSessionView = true;
+
     @Column(length = 64)
     private String timezone;
 
