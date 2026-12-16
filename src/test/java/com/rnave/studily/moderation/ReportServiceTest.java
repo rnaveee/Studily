@@ -9,6 +9,7 @@ import com.rnave.studily.conversation.Message;
 import com.rnave.studily.conversation.MessageAttachment;
 import com.rnave.studily.conversation.MessageAttachmentRepository;
 import com.rnave.studily.conversation.MessageRepository;
+import com.rnave.studily.feed.FeedAccess;
 import com.rnave.studily.moderation.ReportController.CreateReportRequest;
 import com.rnave.studily.user.User;
 import com.rnave.studily.user.UserRepository;
@@ -49,7 +50,8 @@ class ReportServiceTest {
         attachments = mock(MessageAttachmentRepository.class);
         members = mock(ConversationMemberRepository.class);
         currentUser = mock(CurrentUser.class);
-        service = new ReportService(reports, evidence, users, messages, attachments, members, currentUser);
+        service = new ReportService(reports, evidence, users, messages, attachments, members,
+                mock(FeedAccess.class), currentUser);
         me = user(1L, "me");
         target = user(2L, "target");
         target.setName("Real Name");
@@ -64,11 +66,11 @@ class ReportServiceTest {
     }
 
     private static CreateReportRequest userReq(Long userId, ReportReason reason, String details) {
-        return new CreateReportRequest(ReportKind.USER, userId, null, reason, details);
+        return new CreateReportRequest(ReportKind.USER, userId, null, null, reason, details);
     }
 
     private static CreateReportRequest messageReq(Long messageId, ReportReason reason, String details) {
-        return new CreateReportRequest(ReportKind.MESSAGE, null, messageId, reason, details);
+        return new CreateReportRequest(ReportKind.MESSAGE, null, messageId, null, reason, details);
     }
 
     @Test

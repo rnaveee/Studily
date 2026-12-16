@@ -1,0 +1,42 @@
+import type { FlairRef } from "../../../types";
+
+export interface FeedAuthor {
+  id: number;
+  username: string;
+  name: string | null;
+  avatarUrl: string | null;
+  flair: FlairRef | null;
+}
+
+export interface FeedPost {
+  id: number;
+  user: FeedAuthor;
+  startedAt: string;
+  studiedMinutes: number;
+  hasVideo: boolean;
+  hasPoster: boolean;
+  hasPhoto: boolean;
+  width: number | null;
+  height: number | null;
+  createdAt: string;
+  mine: boolean;
+  likeCount: number;
+  liked: boolean;
+  commentCount: number;
+}
+
+export interface FeedLike {
+  likeCount: number;
+  liked: boolean;
+}
+
+export interface FeedComment {
+  id: number;
+  user: FeedAuthor;
+  content: string;
+  createdAt: string;
+  mine: boolean;
+  canDelete: boolean;
+}
+
+export type FeedMediaKind = "video" | "poster" | "photo";

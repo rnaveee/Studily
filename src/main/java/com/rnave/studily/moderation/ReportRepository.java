@@ -11,6 +11,12 @@ public interface ReportRepository extends JpaRepository<Report, Long> {
 
     boolean existsByReporterIdAndMessageIdAndStatus(Long reporterId, Long messageId, ReportStatus status);
 
+    boolean existsByReporterIdAndPostIdAndStatus(Long reporterId, Long postId, ReportStatus status);
+
+    List<Report> findByPostIdAndStatus(Long postId, ReportStatus status);
+
+    List<Report> findByKindAndStatusAndTargetUserIdIsNullOrderByCreatedAtDesc(ReportKind kind, ReportStatus status);
+
     List<Report> findTop100ByTargetUserIdOrderByCreatedAtDesc(Long targetUserId);
 
     List<Report> findByTargetUserIdAndStatus(Long targetUserId, ReportStatus status);

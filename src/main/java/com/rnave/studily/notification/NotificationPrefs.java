@@ -34,4 +34,7 @@ public class NotificationPrefs {
 
     @Column(nullable = false)
     private boolean examCountdown = true;
+
+    @Column(nullable = false)
+    private boolean socialFeed = true;
 }

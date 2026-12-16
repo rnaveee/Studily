@@ -7,6 +7,8 @@ import com.rnave.studily.conversation.ConversationMemberRepository;
 import com.rnave.studily.conversation.Message;
 import com.rnave.studily.conversation.MessageAttachmentRepository;
 import com.rnave.studily.conversation.MessageRepository;
+import com.rnave.studily.feed.FeedAccess;
+import com.rnave.studily.feed.FeedPost;
 import com.rnave.studily.moderation.ReportController.CreateReportRequest;
 import com.rnave.studily.user.User;
 import com.rnave.studily.user.UserRepository;
@@ -24,18 +26,21 @@ public class ReportService {
     private final MessageRepository messageRepository;
     private final MessageAttachmentRepository attachmentRepository;
     private final ConversationMemberRepository memberRepository;
+    private final FeedAccess feedAccess;
     private final CurrentUser currentUser;
 
     public ReportService(ReportRepository reportRepository, ReportEvidenceRepository evidenceRepository,
                          UserRepository userRepository, MessageRepository messageRepository,
                          MessageAttachmentRepository attachmentRepository,
-                         ConversationMemberRepository memberRepository, CurrentUser currentUser) {
+                         ConversationMemberRepository memberRepository, FeedAccess feedAccess,
+                         CurrentUser currentUser) {
         this.reportRepository = reportRepository;
         this.evidenceRepository = evidenceRepository;
         this.userRepository = userRepository;
         this.messageRepository = messageRepository;
         this.attachmentRepository = attachmentRepository;
         this.memberRepository = memberRepository;
+        this.feedAccess = feedAccess;
         this.currentUser = currentUser;
     }
 
@@ -54,10 +59,10 @@ public class ReportService {
         if (reason == ReportReason.OTHER && details == null) {
             throw new BadRequestException("Tell us what's wrong");
         }
-        if (kind == ReportKind.USER) {
-            createUserReport(me, req, reason, details);
-        } else {
-            createMessageReport(me, req, reason, details);
+        switch (kind) {
+            case USER -> createUserReport(me, req, reason, details);
+            case MESSAGE -> createMessageReport(me, req, reason, details);
+            case POST -> createPostReport(me, req, reason, details);
         }
     }
 
@@ -113,6 +118,25 @@ public class ReportService {
             attachmentRepository.findById(message.getId())
                     .ifPresent(blob -> saveEvidence(reportId, type, blob.getData()));
         }
+    }
+
+    private void createPostReport(User me, CreateReportRequest req, ReportReason reason, String details) {
+        if (req.postId() == null) {
+            throw new BadRequestException("Pick a post to report");
+        }
+        FeedPost post = feedAccess.visiblePost(req.postId(), me.getId())
+                .orElseThrow(() -> new NotFoundException("Post not found"));
+        if (post.getUserId().equals(me.getId())) {
+            throw new BadRequestException("You can't report your own post");
+        }
+        User target = userRepository.findById(post.getUserId())
+                .orElseThrow(() -> new NotFoundException("Post not found"));
+        if (reportRepository.existsByReporterIdAndPostIdAndStatus(me.getId(), post.getId(), ReportStatus.OPEN)) {
+            return;
+        }
+        Report report = base(me, target, ReportKind.POST, reason, details);
+        report.setPostId(post.getId());
+        reportRepository.save(report);
     }
 
     private Report base(User me, User target, ReportKind kind, ReportReason reason, String details) {

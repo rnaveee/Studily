@@ -5,12 +5,17 @@ import com.rnave.studily.admin.AdminDtos.Paged;
 import com.rnave.studily.admin.AdminDtos.ReportCase;
 import com.rnave.studily.admin.AdminDtos.ReportGroupRow;
 import com.rnave.studily.admin.AdminDtos.ReportRow;
+import com.rnave.studily.admin.AdminDtos.ReportedPost;
 import com.rnave.studily.config.NotFoundException;
 import com.rnave.studily.conversation.MessageRepository;
+import com.rnave.studily.feed.FeedPost;
+import com.rnave.studily.feed.FeedPostRepository;
 import com.rnave.studily.moderation.Report;
 import com.rnave.studily.moderation.ReportEvidence;
 import com.rnave.studily.moderation.ReportEvidenceRepository;
+import com.rnave.studily.moderation.ReportKind;
 import com.rnave.studily.moderation.ReportRepository;
+import com.rnave.studily.moderation.ReportStatus;
 import com.rnave.studily.user.AvatarUrls;
 import com.rnave.studily.user.User;
 import com.rnave.studily.user.UserRepository;
@@ -25,6 +30,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -37,17 +43,20 @@ public class AdminReportService {
     private final ReportRepository reportRepository;
     private final ReportEvidenceRepository evidenceRepository;
     private final MessageRepository messageRepository;
+    private final FeedPostRepository postRepository;
     private final UserRepository userRepository;
     private final AdminUserService userService;
     private final Clock clock;
 
     public AdminReportService(JdbcTemplate jdbc, ReportRepository reportRepository,
                               ReportEvidenceRepository evidenceRepository, MessageRepository messageRepository,
-                              UserRepository userRepository, AdminUserService userService, Clock clock) {
+                              FeedPostRepository postRepository, UserRepository userRepository,
+                              AdminUserService userService, Clock clock) {
         this.jdbc = jdbc;
         this.reportRepository = reportRepository;
         this.evidenceRepository = evidenceRepository;
         this.messageRepository = messageRepository;
+        this.postRepository = postRepository;
         this.userRepository = userRepository;
         this.userService = userService;
         this.clock = clock;
@@ -111,8 +120,20 @@ public class AdminReportService {
                 .orElseThrow(() -> new NotFoundException("User not found"));
         List<Report> reports = reportRepository.findTop100ByTargetUserIdOrderByCreatedAtDesc(userId);
 
+        List<ReportRow> rows = rows(reports);
+        return new ReportCase(
+                userService.row(userId), user.getBio(), AvatarUrls.of(user), rows, userService.actions(userId));
+    }
+
+    @Transactional(readOnly = true)
+    public List<ReportRow> deletedAccountPosts() {
+        return rows(reportRepository.findByKindAndStatusAndTargetUserIdIsNullOrderByCreatedAtDesc(
+                ReportKind.POST, ReportStatus.OPEN));
+    }
+
+    private List<ReportRow> rows(List<Report> reports) {
         Set<Long> existingMessages = new HashSet<>();
-        List<Long> messageIds = reports.stream().map(Report::getMessageId).filter(java.util.Objects::nonNull).toList();
+        List<Long> messageIds = reports.stream().map(Report::getMessageId).filter(Objects::nonNull).toList();
         if (!messageIds.isEmpty()) {
             existingMessages.addAll(messageRepository.findExistingIds(messageIds));
         }
@@ -121,6 +142,10 @@ public class AdminReportService {
             withEvidence.addAll(evidenceRepository.findExistingReportIds(
                     reports.stream().map(Report::getId).toList()));
         }
+
+        Map<Long, ReportedPost> reportedPosts = postRepository.findAllById(
+                        reports.stream().map(Report::getPostId).filter(Objects::nonNull).distinct().toList())
+                .stream().collect(Collectors.toMap(FeedPost::getId, ReportedPost::from));
 
         List<ReportRow> rows = new ArrayList<>();
         for (Report r : reports) {
@@ -131,10 +156,10 @@ public class AdminReportService {
                     r.getMessageAttachmentContentType(), r.getMessageCreatedAt(),
                     r.getMessageId() != null && existingMessages.contains(r.getMessageId()),
                     withEvidence.contains(r.getId()), r.getTargetName(), r.getTargetBio(), r.getResolvedAt(),
-                    r.getResolvedByName(), r.getActionId()));
+                    r.getResolvedByName(), r.getActionId(),
+                    r.getPostId() == null ? null : reportedPosts.get(r.getPostId())));
         }
-        return new ReportCase(
-                userService.row(userId), user.getBio(), AvatarUrls.of(user), rows, userService.actions(userId));
+        return rows;
     }
 
     @Transactional(readOnly = true)

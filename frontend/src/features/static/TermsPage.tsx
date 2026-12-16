@@ -3,7 +3,7 @@ import { Page, Section } from "./shell";
 
 export default function TermsPage() {
   return (
-    <Page title="Terms of Service" intro="Last updated December 15, 2026">
+    <Page title="Terms of Service" intro="Last updated December 16, 2026">
       <Section title="1. Accepting these terms">
         <p>
           By creating an account or using Studily, you agree to these Terms of Service and to the{" "}
@@ -61,6 +61,16 @@ export default function TermsPage() {
             You can choose to record a study session with your camera. Studily takes still pictures during
             the session and turns them into a short timelapse. It never records sound. The pictures, the
             timelapse and any photo you add stay on your device until you post or share them.
+          </p>
+          <p>
+            If you post to Social, the timelapse and photo are uploaded to Studily and kept in private
+            storage. Only your current friends can see them, and the Studily team can if someone reports the
+            post. You can delete a post anytime, and we can remove posts that break these terms.
+            The{" "}
+            <Link to="/privacy" className="text-accent transition-colors hover:text-accent-2">
+              Privacy Policy
+            </Link>{" "}
+            explains how posts are stored and deleted.
           </p>
           <p>
             <span className="font-medium text-fg">You are responsible for what you record.</span> That

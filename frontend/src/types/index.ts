@@ -640,6 +640,7 @@ export interface NotificationPrefs {
   itemWeekAhead: boolean;
   examDayOf: boolean;
   examCountdown: boolean;
+  socialFeed: boolean;
 }
 
 export interface UpcomingExam {
@@ -1321,7 +1322,7 @@ export interface FlashcardRunResult {
 }
 
 export type AccountStatus = "GOOD" | "SUSPENDED";
-export type ReportKind = "USER" | "MESSAGE";
+export type ReportKind = "USER" | "MESSAGE" | "POST";
 export type ReportReason =
   | "SPAM"
   | "INAPPROPRIATE_AVATAR"
@@ -1366,6 +1367,17 @@ export interface AdminReportGroup {
   latestAt: string;
 }
 
+export interface AdminReportedPost {
+  id: number;
+  startedAt: string;
+  studiedMinutes: number;
+  createdAt: string;
+  hasVideo: boolean;
+  hasPoster: boolean;
+  hasPhoto: boolean;
+  inFeed: boolean;
+}
+
 export interface AdminReport {
   id: number;
   kind: ReportKind;
@@ -1388,6 +1400,7 @@ export interface AdminReport {
   resolvedAt: string | null;
   resolvedBy: string | null;
   actionId: number | null;
+  post: AdminReportedPost | null;
 }
 
 export interface AdminModerationAction {
@@ -1513,7 +1526,9 @@ export type NotificationKind =
   | "ANNOUNCEMENT"
   | "FRIEND_REQUEST"
   | "FEED_REVIEW"
-  | "FEED_UPDATE";
+  | "FEED_UPDATE"
+  | "POST_LIKE"
+  | "POST_COMMENT";
 
 export interface AppNotification {
   id: number;
