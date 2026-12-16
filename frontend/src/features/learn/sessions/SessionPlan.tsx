@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Bell, ChevronDown, Circle, Info, Minus, Plus, X } from "lucide-react";
+import { Bell, ChevronDown, Circle, Minus, Plus, X } from "lucide-react";
 import SegmentedToggle from "../../../components/SegmentedToggle";
 import { ringtoneLabel } from "../../../lib/ringtones";
 import { useSessionSounds } from "../../../lib/sessionSounds";
@@ -203,17 +203,6 @@ export default function SessionPlanFields({ plan }: { plan: ReturnType<typeof us
         </button>
         {soundsOpen && <AlarmSoundsEditor mode={mode} />}
       </section>
-
-      <p
-        className="flex items-start gap-2 rounded-lg px-3 py-2.5 text-[12px] leading-snug text-fg-2"
-        style={{ background: "color-mix(in srgb, var(--accent) 8%, transparent)" }}
-      >
-        <Info size={14} className="mt-px shrink-0 text-accent" />
-        <span>
-          Check in at the end of each block to earn its XP. You'll get a notification, and you have 10 minutes to
-          check in before the session pauses, or 3 if you're watching in fullscreen.
-        </span>
-      </p>
     </>
   );
 }
