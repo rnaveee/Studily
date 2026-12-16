@@ -14,6 +14,7 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 
 @Entity
@@ -52,4 +53,7 @@ public class StudySessionBlock {
 
     @Column(nullable = false)
     private int xpAwarded = 0;
+
+    @Column(nullable = false, precision = 3, scale = 2)
+    private BigDecimal groupBonus = BigDecimal.ZERO.setScale(2);
 }

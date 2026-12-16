@@ -13,6 +13,9 @@ import com.rnave.studily.progress.ProgressService;
 import com.rnave.studily.progress.StreakRestoreService;
 import com.rnave.studily.progress.UserProgress;
 import com.rnave.studily.progress.XpSource;
+import com.rnave.studily.studyroom.GroupBoost;
+import com.rnave.studily.studyroom.StudyRoom;
+import com.rnave.studily.studyroom.StudyRoomActivity;
 import com.rnave.studily.studysession.StudySessionDtos.StartSessionRequest;
 import com.rnave.studily.studysession.StudySessionDtos.BrokenStreakDto;
 import com.rnave.studily.studysession.StudySessionDtos.StreakDayDto;
@@ -37,6 +40,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
@@ -76,7 +80,8 @@ public class StudySessionService {
     static final Duration TASK_XP_DELAY = Duration.ofMinutes(5);
     static final int MAX_PAGE_SIZE = 50;
     static final String[] DAY_LABELS = {"Su", "M", "Tu", "W", "Th", "F", "Sa"};
-    static final Set<StudySessionStatus> OPEN = EnumSet.of(StudySessionStatus.ACTIVE, StudySessionStatus.PAUSED);
+    public static final Set<StudySessionStatus> OPEN = Collections.unmodifiableSet(
+            EnumSet.of(StudySessionStatus.ACTIVE, StudySessionStatus.PAUSED));
 
     private final StudySessionRepository sessionRepository;
     private final StudySessionBlockRepository blockRepository;
@@ -85,6 +90,7 @@ public class StudySessionService {
     private final ChestService chestService;
     private final StreakRestoreService streakRestoreService;
     private final ProgressRateLimiter rateLimiter;
+    private final StudyRoomActivity roomActivity;
     private final CurrentUser currentUser;
     private final Clock clock;
 
@@ -93,7 +99,8 @@ public class StudySessionService {
                                StudySessionTaskRepository taskRepository,
                                ProgressService progressService, ChestService chestService,
                                StreakRestoreService streakRestoreService,
-                               ProgressRateLimiter rateLimiter, CurrentUser currentUser, Clock clock) {
+                               ProgressRateLimiter rateLimiter, StudyRoomActivity roomActivity,
+                               CurrentUser currentUser, Clock clock) {
         this.sessionRepository = sessionRepository;
         this.blockRepository = blockRepository;
         this.taskRepository = taskRepository;
@@ -101,6 +108,7 @@ public class StudySessionService {
         this.chestService = chestService;
         this.streakRestoreService = streakRestoreService;
         this.rateLimiter = rateLimiter;
+        this.roomActivity = roomActivity;
         this.currentUser = currentUser;
         this.clock = clock;
     }
@@ -116,18 +124,33 @@ public class StudySessionService {
 
     @Transactional
     public StudySessionDto start(StartSessionRequest req) {
+        return startIn(null, req);
+    }
+
+    public int plannedBlocks(StartSessionRequest req) {
+        return plan(req).blocks();
+    }
+
+    @Transactional(readOnly = true)
+    public void requireNoneOpen(Long userId) {
+        if (sessionRepository.findFirstByUserIdAndStatusIn(userId, OPEN).isPresent()) {
+            throw new ConflictException("You already have a study session running");
+        }
+    }
+
+    @Transactional
+    public StudySessionDto startIn(StudyRoom room, StartSessionRequest req) {
         User user = currentUser.entity();
         Plan plan = plan(req);
         List<String> tasks = cleanTasks(req.tasks());
         UserProgress progress = progressService.ensure(user.getId());
-        if (sessionRepository.findFirstByUserIdAndStatusIn(user.getId(), OPEN).isPresent()) {
-            throw new ConflictException("You already have a study session running");
-        }
+        requireNoneOpen(user.getId());
         ZoneId zone = progressService.progressZone(progress, user);
         Instant now = clock.instant();
 
         StudySession session = new StudySession();
         session.setUser(user);
+        session.setRoom(room);
         session.setMode(plan.mode());
         session.setPlannedBlocks(plan.blocks());
         session.setBlockMinutes(plan.blockMinutes());
@@ -193,6 +216,7 @@ public class StudySessionService {
         }
         confirm(delta, user, session, block, now);
         trackCoins(delta, session);
+        roomActivity.changed(session, now);
         return new StudySessionResult(toDto(session, now), progressService.finish(delta));
     }
 
@@ -251,6 +275,7 @@ public class StudySessionService {
             throw new ConflictException("Check in first");
         }
         session.setUserPausedAt(now);
+        roomActivity.changed(session, now);
         return toDto(session, now);
     }
 
@@ -265,6 +290,7 @@ public class StudySessionService {
                 close(delta, session, now);
                 trackCoins(delta, session);
                 progressService.finish(delta);
+                roomActivity.changed(session, now);
                 throw new ConflictException("This session ended after 30 minutes paused");
             }
             Duration held = Duration.between(session.getUserPausedAt(), now);
@@ -275,6 +301,7 @@ public class StudySessionService {
                         b.setDueAt(b.getDueAt().plus(held));
                     });
             session.setUserPausedAt(null);
+            roomActivity.changed(session, now);
             return toDto(session, now);
         }
         if (session.getStatus() != StudySessionStatus.PAUSED) {
@@ -285,6 +312,7 @@ public class StudySessionService {
             session.setEndedAt(now);
             awardOnClose(delta, session);
             progressService.finish(delta);
+            roomActivity.changed(session, now);
             throw new ConflictException("This session expired");
         }
         if (session.getCurrentBlock() >= session.getPlannedBlocks()) {
@@ -295,6 +323,7 @@ public class StudySessionService {
         session.setCurrentBlock(next);
         session.setStatus(StudySessionStatus.ACTIVE);
         session.setPausedAt(null);
+        roomActivity.changed(session, now);
         return toDto(session, now);
     }
 
@@ -315,7 +344,9 @@ public class StudySessionService {
         task.setPosition(existing.stream().mapToInt(StudySessionTask::getPosition).max().orElse(-1) + 1);
         task.setText(clean);
         taskRepository.save(task);
-        return toDto(session, clock.instant());
+        Instant now = clock.instant();
+        roomActivity.changed(session, now);
+        return toDto(session, now);
     }
 
     @Transactional
@@ -331,7 +362,9 @@ public class StudySessionService {
             throw new ConflictException("Tasks that earned XP can't be removed");
         }
         taskRepository.delete(task);
-        return toDto(session, clock.instant());
+        Instant now = clock.instant();
+        roomActivity.changed(session, now);
+        return toDto(session, now);
     }
 
     @Transactional
@@ -355,6 +388,7 @@ public class StudySessionService {
         if (text != null) {
             task.setText(cleanTask(text));
         }
+        roomActivity.changed(session, now);
         if (done == null) {
             return new StudySessionResult(toDto(session, now), progressService.finish(delta));
         }
@@ -385,6 +419,7 @@ public class StudySessionService {
         Instant now = clock.instant();
         close(delta, session, now);
         trackCoins(delta, session);
+        roomActivity.changed(session, now);
         return new StudySessionResult(toDto(session, now), progressService.finish(delta));
     }
 
@@ -484,6 +519,7 @@ public class StudySessionService {
         close(delta, session, now);
         trackCoins(delta, session);
         progressService.finish(delta);
+        roomActivity.changed(session, now);
         return true;
     }
 
@@ -510,6 +546,7 @@ public class StudySessionService {
             session.setStatus(StudySessionStatus.PAUSED);
             session.setPausedAt(now);
         }
+        roomActivity.changed(session, now);
         return true;
     }
 
@@ -543,6 +580,7 @@ public class StudySessionService {
         session.setEndedAt(now);
         awardOnClose(delta, session);
         progressService.finish(delta);
+        roomActivity.changed(session, now);
         return true;
     }
 
@@ -601,7 +639,7 @@ public class StudySessionService {
         };
     }
 
-    private static boolean isRunning(StudySession session) {
+    public static boolean isRunning(StudySession session) {
         return session.getStatus() == StudySessionStatus.ACTIVE && session.getUserPausedAt() == null;
     }
 
@@ -701,7 +739,8 @@ public class StudySessionService {
                          Instant now) {
         int minutes = session.getBlockMinutes();
         int before = sessionRepository.sumCreditedMinutesByUserIdAndLocalDate(user.getId(), session.getLocalDate());
-        int xp = curve(2 * minutes + 10, session.getMultiplier(), before, minutes);
+        block.setGroupBonus(groupBonus(session, block, now));
+        int xp = curve(2 * minutes + 10, session.getMultiplier().add(block.getGroupBonus()), before, minutes);
         block.setStatus(StudyBlockStatus.CONFIRMED);
         block.setConfirmedAt(now);
         block.setCreditedMinutes(minutes);
@@ -726,14 +765,16 @@ public class StudySessionService {
         if (session.getPlannedMinutes() < BONUS_MIN_PLANNED_MINUTES) {
             return;
         }
-        long confirmed = blockRepository.findBySessionIdOrderByBlockIndex(session.getId()).stream()
+        List<BigDecimal> bonuses = blockRepository.findBySessionIdOrderByBlockIndex(session.getId()).stream()
                 .filter(b -> b.getStatus() == StudyBlockStatus.CONFIRMED)
-                .count();
-        if (confirmed < session.getPlannedBlocks()) {
+                .map(StudySessionBlock::getGroupBonus)
+                .toList();
+        if (bonuses.size() < session.getPlannedBlocks()) {
             return;
         }
+        BigDecimal multiplier = session.getMultiplier().add(GroupBoost.average(bonuses));
         int granted = progressService.grantXp(delta, XpSource.STUDY_COMPLETE,
-                scaled(COMPLETE_BONUS, session.getMultiplier(), dayFactor(minutesToday)),
+                scaled(COMPLETE_BONUS, multiplier, dayFactor(minutesToday)),
                 "study-complete:" + session.getId(), session.getId());
         session.setXpAwarded(session.getXpAwarded() + granted);
     }
@@ -752,13 +793,49 @@ public class StudySessionService {
         int minutes = (int) Math.min(elapsed, session.getBlockMinutes());
         int before = sessionRepository.sumCreditedMinutesByUserIdAndLocalDate(
                 session.getUser().getId(), session.getLocalDate());
-        int xp = curve(2 * minutes, session.getMultiplier(), before, minutes);
+        block.setGroupBonus(groupBonus(session, block, now));
+        int xp = curve(2 * minutes, session.getMultiplier().add(block.getGroupBonus()), before, minutes);
         block.setStatus(StudyBlockStatus.PARTIAL);
         block.setCreditedMinutes(minutes);
         int granted = progressService.grantXp(delta, XpSource.STUDY_PARTIAL, xp,
                 "study-block:" + block.getId(), block.getId());
         block.setXpAwarded(granted);
         credit(delta, session, before, minutes, granted);
+    }
+
+    private BigDecimal groupBonus(StudySession session, StudySessionBlock block, Instant at) {
+        if (session.getRoom() == null) {
+            return BigDecimal.ZERO.setScale(2);
+        }
+        Instant now = clock.instant();
+        Instant from = block.getStartedAt();
+        Instant to = earlier(at, block.getDueAt());
+        List<GroupBoost.Stretch> others = blockRepository.findOthersInRoom(
+                        session.getRoom().getId(), session.getUser().getId(), from, to).stream()
+                .filter(b -> b.getStatus() != StudyBlockStatus.RUNNING || stillStudying(b, now))
+                .map(b -> new GroupBoost.Stretch(b.getSession().getUser().getId(), b.getStartedAt(),
+                        studiedUntil(b, now)))
+                .toList();
+        return GroupBoost.forBlock(from, to, others);
+    }
+
+    private boolean stillStudying(StudySessionBlock block, Instant now) {
+        return isRunning(block.getSession())
+                && !now.isAfter(block.getDueAt().plus(checkinLate(block.getSession(), block, now)));
+    }
+
+    private static Instant studiedUntil(StudySessionBlock block, Instant now) {
+        return switch (block.getStatus()) {
+            case CONFIRMED -> block.getConfirmedAt() == null
+                    ? block.getDueAt() : earlier(block.getConfirmedAt(), block.getDueAt());
+            case PARTIAL -> block.getStartedAt().plus(Duration.ofMinutes(block.getCreditedMinutes()));
+            case RUNNING -> earlier(now, block.getDueAt());
+            case MISSED -> block.getStartedAt();
+        };
+    }
+
+    private static Instant earlier(Instant a, Instant b) {
+        return a.isBefore(b) ? a : b;
     }
 
     private void credit(ProgressDeltaBuilder delta, StudySession session, int before, int minutes, int xp) {
@@ -832,7 +909,8 @@ public class StudySessionService {
                 tasks.stream().map(StudySessionTaskDto::from).toList(),
                 blocks.stream().map(StudySessionBlockDto::from).toList(),
                 s.getUserPausedAt(),
-                now);
+                now,
+                s.getRoom() == null ? null : s.getRoom().getCode());
     }
 
     private StudySessionSummaryDto toSummary(StudySession s) {

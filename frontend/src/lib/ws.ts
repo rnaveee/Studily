@@ -12,6 +12,7 @@ type ServerEvent =
   | { type: "conversationCleared"; conversationId: number }
   | { type: "like"; like: MessageLike }
   | { type: "read"; conversationId: number; userId: number; at: string }
+  | { type: "roomChanged"; code: string }
   | { type: "pong" }
   | { type: "error"; message: string };
 
@@ -33,6 +34,8 @@ let pendingSend: PendingSend | null = null;
 const sendFailureListeners = new Set<(p: PendingSend) => void>();
 const SEND_ERROR_WINDOW_MS = 5000;
 const STALE_SEND_MS = 50_000;
+const ROOM_REFRESH_MS = 2000;
+const roomRefreshes = new Map<string, boolean>();
 let currentUserId: number | null = null;
 
 const messageListeners = new Set<MessageListener>();
@@ -187,6 +190,20 @@ function handleIncoming(message: Message) {
   messageListeners.forEach((fn) => fn(message));
 }
 
+function refreshRoom(code: string) {
+  if (roomRefreshes.has(code)) {
+    roomRefreshes.set(code, true);
+    return;
+  }
+  roomRefreshes.set(code, false);
+  queryClient.invalidateQueries({ queryKey: ["study-rooms", code] });
+  window.setTimeout(() => {
+    const again = roomRefreshes.get(code);
+    roomRefreshes.delete(code);
+    if (again) refreshRoom(code);
+  }, ROOM_REFRESH_MS);
+}
+
 function sendPresence() {
   if (!socket || socket.readyState !== WebSocket.OPEN) return;
   socket.send(
@@ -229,6 +246,7 @@ function open() {
     sendPresence();
     notifyState(true);
     queryClient.invalidateQueries({ queryKey: ["conversations"] });
+    queryClient.invalidateQueries({ queryKey: ["study-rooms"] });
   };
 
   sock.onmessage = (e) => {
@@ -250,6 +268,7 @@ function open() {
     else if (event.type === "conversationCleared") clearMessagesInCache(event.conversationId);
     else if (event.type === "like") applyLikeToCache(event.like, currentUserId ?? undefined);
     else if (event.type === "read") applyReadToCache(event.conversationId, event.at);
+    else if (event.type === "roomChanged") refreshRoom(event.code);
     else if (event.type === "error") {
       const failed = pendingSend;
       pendingSend = null;
