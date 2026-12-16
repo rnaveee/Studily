@@ -6,9 +6,9 @@ import { useAuth } from "../lib/auth";
 import { isTouch } from "../lib/isTouch";
 import { isStandalone } from "../lib/pwa";
 import { useWelcomeTourStep } from "../lib/welcomeTour";
+import { WHATS_NEW_KEY } from "../lib/whatsNew";
 
 const PROMPTED_KEY = "studily.install.prompted";
-const WHATS_NEW_KEY = "studily.whatsnew.progress.v2";
 const QUIET_PATHS = ["/install", "/survey", "/onboarding", "/profile/setup", "/welcome"];
 const CHECK_MS = 1500;
 

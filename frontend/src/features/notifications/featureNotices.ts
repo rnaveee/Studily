@@ -1,9 +1,10 @@
 import { useMemo, useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { FileText, Gift, Percent, Trophy, type LucideIcon } from "lucide-react";
+import { FileText, Gift, Percent, Trophy, Users, type LucideIcon } from "lucide-react";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { openProgressWhatsNew } from "../progress/ProgressWhatsNew";
+import { openSocialWhatsNew } from "../social/SocialWhatsNew";
 import { openSurveyPrompt } from "../survey/SurveyPrompt";
 import type { ParseAvailability, SurveyDto } from "../../types";
 
@@ -33,6 +34,16 @@ const SURVEY: FeatureNotice = {
   body: "Answer a short survey and earn a diamond chest.",
   icon: Gift,
   action: { label: "Take the survey", run: openSurveyPrompt },
+};
+
+const SOCIAL: FeatureNotice = {
+  id: "social",
+  storageKey: "studily.banner.social",
+  date: "2026-12-16T12:00:00",
+  title: "The social update",
+  body: "See friends studying, record your sessions, post to the feed and study together in rooms.",
+  icon: Users,
+  action: { label: "See what's new", run: openSocialWhatsNew },
 };
 
 const PROGRESS: FeatureNotice = {
@@ -146,6 +157,7 @@ export function useFeatureNotices(): FeatureNoticeState[] {
     if (!user || guest) return [];
     const visible: FeatureNotice[] = [];
     if (survey && survey.open && survey.eligible && !survey.completed) visible.push(SURVEY);
+    visible.push(SOCIAL);
     visible.push(PROGRESS);
     if (createdAt && Date.now() - new Date(createdAt).getTime() >= NEW_ACCOUNT_MS) visible.push(GRADECALC);
     if (parseAvailability?.enabled) visible.push(PARSER);
