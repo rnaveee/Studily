@@ -1,0 +1,29 @@
+html[data-recording-bar] {
+  --recording-bar: 44px;
+  --recording-room: calc(var(--app-height, 100dvh) - var(--recording-bar));
+}
+
+html[data-recording-bar] body {
+  --app-height: var(--recording-room);
+  padding-top: calc(env(safe-area-inset-top, 0px) + var(--recording-bar));
+}
+
+html[data-recording-bar] .fixed:is(.inset-0, .top-0):not([data-recording-indicator]) {
+  top: var(--recording-bar);
+}
+
+@media (min-width: 48rem) {
+  html[data-recording-bar] .fixed.inset-0.md\:relative {
+    top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-recording-bar] [role="dialog"].fixed > button.fixed {
+    margin-top: var(--recording-bar);
+  }
+}
+
+html[data-recording-bar] :fullscreen > button.absolute {
+  margin-top: var(--recording-bar);
+}

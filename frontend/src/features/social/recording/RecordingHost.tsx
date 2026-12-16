@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { CameraOff, Film, Pause, Square, X } from "lucide-react";
 import { getToken } from "../../../lib/api";
@@ -16,6 +16,7 @@ import {
   syncSession,
   useRecorder,
 } from "./recorder";
+import "./recording.css";
 
 export default function RecordingHost() {
   const { user, loading } = useAuth();
@@ -72,20 +73,20 @@ export default function RecordingHost() {
 
   if (phase === "interrupted") {
     return (
-      <Pill>
+      <IndicatorBar>
         <CameraOff size={15} className="shrink-0 text-fg-3" aria-hidden />
         <span className="whitespace-nowrap">Camera is off</span>
-        <PillButton onClick={() => void resumeCamera()} disabled={resuming}>
+        <BarButton onClick={() => void resumeCamera()} disabled={resuming}>
           {resuming ? "Starting…" : "Resume"}
-        </PillButton>
-        <PillIcon label="Stop recording this session" onClick={dismissInterrupted} />
-      </Pill>
+        </BarButton>
+        <BarIcon label="Stop recording this session" onClick={dismissInterrupted} />
+      </IndicatorBar>
     );
   }
 
   if (phase !== "idle") {
     return (
-      <Pill>
+      <IndicatorBar>
         {phase === "recording" && (
           <span
             aria-hidden
@@ -98,48 +99,66 @@ export default function RecordingHost() {
         <span className="whitespace-nowrap">
           {phase === "recording" ? "Recording" : phase === "paused" ? "Recording paused" : "Waiting for camera"}
         </span>
-        <PillButton onClick={stopRecording} label="Stop recording">
+        <BarButton onClick={stopRecording} label="Stop recording">
           <Square size={11} fill="currentColor" strokeWidth={0} aria-hidden />
           Stop
-        </PillButton>
-      </Pill>
+        </BarButton>
+      </IndicatorBar>
     );
   }
 
   if (leftover) {
     return (
-      <Pill behindModals>
+      <IndicatorBar>
         <Film size={15} className="shrink-0 text-accent" aria-hidden />
         <span className="whitespace-nowrap">Unfinished recording</span>
-        <PillButton onClick={() => setFinishing(leftover.sessionId)}>Open</PillButton>
-        <PillIcon label="Delete unfinished recording" onClick={() => void discardLeftover(leftover.sessionId)} />
-      </Pill>
+        <BarButton onClick={() => setFinishing(leftover.sessionId)}>Open</BarButton>
+        <BarIcon label="Delete unfinished recording" onClick={() => void discardLeftover(leftover.sessionId)} />
+      </IndicatorBar>
     );
   }
 
   return null;
 }
 
-function Pill({ children, behindModals = false }: { children: ReactNode; behindModals?: boolean }) {
+function barParent(): Element {
+  const fullscreen = document.fullscreenElement;
+  return fullscreen && fullscreen !== document.documentElement ? fullscreen : document.body;
+}
+
+function IndicatorBar({ children }: { children: ReactNode }) {
+  const [parent, setParent] = useState(barParent);
+
+  useEffect(() => {
+    const onChange = () => setParent(barParent());
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.setAttribute("data-recording-bar", "");
+    return () => root.removeAttribute("data-recording-bar");
+  }, []);
+
   return createPortal(
     <div
-      className={`pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top,0px)+112px)] flex justify-center px-3 md:top-3 ${
-        behindModals ? "z-[60]" : "z-[120]"
-      }`}
+      data-recording-indicator=""
+      className="fixed inset-x-0 top-0 z-[120] border-b border-line bg-surface"
+      style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
     >
       <div
         role="status"
-        className="pointer-events-auto flex min-h-[44px] items-center gap-2 rounded-full border border-line bg-surface pl-4 pr-1 text-[13px] font-semibold text-fg animate-in"
-        style={{ boxShadow: "var(--shadow-lg)" }}
+        className="flex h-[43px] items-center justify-center gap-2 px-3 text-[13px] font-semibold text-fg"
       >
         {children}
       </div>
     </div>,
-    document.body,
+    parent,
   );
 }
 
-function PillButton({
+function BarButton({
   children,
   onClick,
   disabled,
@@ -156,7 +175,7 @@ function PillButton({
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
-      className="group -my-px flex h-11 items-center px-1 disabled:opacity-50"
+      className="group flex h-11 items-center px-1 disabled:opacity-50"
     >
       <span className="flex h-8 items-center gap-1.5 rounded-full bg-surface-hi px-3 text-[12.5px] font-semibold text-fg transition-colors group-hover:text-accent">
         {children}
@@ -165,7 +184,7 @@ function PillButton({
   );
 }
 
-function PillIcon({ label, onClick }: { label: string; onClick: () => void }) {
+function BarIcon({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <button
       type="button"
