@@ -27,3 +27,63 @@ html[data-recording-bar] .fixed:is(.inset-0, .top-0):not([data-recording-indicat
 html[data-recording-bar] :fullscreen > button.absolute {
   margin-top: var(--recording-bar);
 }
+
+[data-self-view] {
+  --self-view-ratio: 16 / 9;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.self-view-box {
+  aspect-ratio: var(--self-view-ratio);
+}
+
+.self-view-actions:has(.btn) {
+  margin-top: 0.5rem;
+}
+
+[data-self-view="small"] .self-view-box {
+  width: min(52%, 14rem);
+}
+
+[data-self-view="large"] {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+
+[data-self-view="large"] .self-view-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+@media (pointer: coarse) and (orientation: portrait) {
+  [data-self-view] {
+    --self-view-ratio: 9 / 16;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.875rem;
+  }
+
+  [data-self-view="small"] .self-view-box {
+    width: 6rem;
+  }
+
+  [data-self-view="large"] .self-view-box {
+    width: min(45%, 14rem);
+  }
+
+  [data-self-view="large"] .self-view-info {
+    display: block;
+  }
+}
+
+@media (orientation: landscape) and (min-width: 40rem) and (max-width: 63.99rem) {
+  .grid:has(> div > [data-self-view="large"]) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+    align-items: start;
+  }
+}

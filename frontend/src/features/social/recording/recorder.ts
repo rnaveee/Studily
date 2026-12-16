@@ -190,6 +190,10 @@ export function getRecording(sessionId: number): RecordingMeta | null {
   return recordings.get(sessionId) ?? null;
 }
 
+export function getLiveCamera(sessionId: number): { stream: MediaStream; lens: Lens } | null {
+  return active?.meta.sessionId === sessionId ? { stream: active.stream, lens: active.meta.lens } : null;
+}
+
 function start(meta: RecordingMeta, camera: PreparedCamera) {
   turnOff();
   try {
