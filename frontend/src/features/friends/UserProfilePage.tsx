@@ -11,6 +11,9 @@ import BackButton from "../../components/BackButton";
 import ScheduleCard from "../../components/ScheduleCard";
 import type { Conversation, ProfileSchedule, Relationship } from "../../types";
 import { Spinner } from "../../components/Skeleton";
+import ProfileStatus from "../social/activity/ProfileStatus";
+import StatusDot from "../social/activity/StatusDot";
+import { useFriendStatus } from "../social/activity/useActivity";
 import PublicSetsSection from "../learn/PublicSetsSection";
 import { UserProfileProgress } from "../progress/ProfileProgress";
 import { invalidateProgress } from "../../lib/progressDelta";
@@ -43,6 +46,8 @@ export default function UserProfilePage() {
     enabled: Number.isFinite(id),
     retry: false,
   });
+
+  const activity = useFriendStatus(id, !guest && data?.status === "FRIENDS");
 
   const schedule = useQuery({
     queryKey: ["schedule", id],
@@ -140,9 +145,13 @@ export default function UserProfilePage() {
                   )}
                 </div>
               )}
-              <Avatar name={data.user.name} username={data.user.username} avatarUrl={data.user.avatarUrl} flair={data.user.flair} size={80} className="mx-auto mb-4 text-3xl" />
+              <span className="relative mx-auto mb-4 block h-20 w-20">
+                <Avatar name={data.user.name} username={data.user.username} avatarUrl={data.user.avatarUrl} flair={data.user.flair} size={80} className="text-3xl" />
+                {activity && <StatusDot status={activity.status} box={80} display={80} size={20} backdrop="var(--surface)" />}
+              </span>
               <h1 className="text-xl font-bold text-fg">{data.user.name}</h1>
               <p className="mt-0.5 text-[13px] text-fg-3">@{data.user.username}</p>
+              {activity && <ProfileStatus friend={activity} />}
               {data.user.bio && <p className="mx-auto mt-3 max-w-xs text-sm text-fg-2">{data.user.bio}</p>}
 
               <UserProfileProgress userId={id} />

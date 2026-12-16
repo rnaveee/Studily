@@ -4,12 +4,13 @@ import { UserPlus } from "lucide-react";
 import { Skeleton } from "../../../components/Skeleton";
 import { useAuth } from "../../../lib/auth";
 import LiveSessionModal from "./LiveSessionModal";
-import StatusAvatar, { STATUS_LABEL } from "./StatusAvatar";
+import StatusAvatar, { STATUS_AVATAR_BOX } from "./StatusAvatar";
+import { STATUS_LABEL } from "./StatusDot";
 import { useFriendActivity } from "./useActivity";
 import type { FriendActivity } from "./types";
 
 const TILE =
-  "press flex w-[76px] flex-col items-center gap-1.5 rounded-xl p-1 transition-colors hover:bg-surface-hi";
+  "press flex w-[84px] flex-col items-center gap-1 rounded-xl px-1 pb-1.5 pt-1 transition-colors hover:bg-surface-hi";
 
 export default function FriendsStrip() {
   const { user, guest } = useAuth();
@@ -23,9 +24,12 @@ export default function FriendsStrip() {
     return (
       <div className="-mx-2 flex gap-1 overflow-hidden p-1" aria-hidden="true">
         {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="flex w-[76px] shrink-0 flex-col items-center gap-1.5 p-1">
-            <Skeleton width={66} height={66} className="rounded-full" />
-            <Skeleton width={44} height={10} className="my-1" />
+          <div key={i} className="flex w-[84px] shrink-0 flex-col items-center gap-1 px-1 pb-1.5 pt-1">
+            <span className="flex items-center justify-center" style={{ height: STATUS_AVATAR_BOX }}>
+              <Skeleton width={54} height={54} className="rounded-full" />
+            </span>
+            <Skeleton width={48} height={10} className="my-1" />
+            <Skeleton width={36} height={8} className="my-1" />
           </div>
         ))}
       </div>
@@ -52,7 +56,6 @@ export default function FriendsStrip() {
                 <button
                   type="button"
                   className={TILE}
-                  title={STATUS_LABEL[f.status]}
                   aria-label={`${f.name || f.username}, ${STATUS_LABEL[f.status]}. View session`}
                   onClick={() => setWatching(f)}
                 >
@@ -62,7 +65,6 @@ export default function FriendsStrip() {
                 <Link
                   to={`/users/${f.userId}`}
                   className={TILE}
-                  title={STATUS_LABEL[f.status]}
                   aria-label={`${f.name || f.username}, ${STATUS_LABEL[f.status]}`}
                 >
                   <Tile friend={f} />
@@ -81,8 +83,11 @@ export default function FriendsStrip() {
 function Tile({ friend }: { friend: FriendActivity }) {
   return (
     <>
-      <StatusAvatar friend={friend} status={friend.status} />
-      <span className="w-full truncate text-center text-[12px] text-fg-2">{friend.name || friend.username}</span>
+      <StatusAvatar friend={friend} />
+      <span className="w-full text-center">
+        <span className="block truncate text-[12px] leading-tight text-fg-2">{friend.name || friend.username}</span>
+        <span className="mt-0.5 block text-[11px] leading-tight text-fg-3">{STATUS_LABEL[friend.status]}</span>
+      </span>
     </>
   );
 }
