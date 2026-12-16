@@ -3,7 +3,7 @@ import { flairArtKind } from "../../../lib/flairArt";
 import StatusDot from "./StatusDot";
 import type { FriendActivity } from "./types";
 
-export const STATUS_AVATAR_BOX = 78;
+export const STATUS_AVATAR_BOX = 76;
 const PLAIN = 54;
 const RINGED = 64;
 const ART = 69;

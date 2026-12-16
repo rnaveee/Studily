@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Clock, Film, Flag, Image, Trash2 } from "lucide-react";
+import { Clock, Flag, Trash2 } from "lucide-react";
 import Avatar from "../../../components/Avatar";
 import Modal from "../../../components/Modal";
 import { useConfirm } from "../../../lib/confirm";
@@ -8,14 +8,9 @@ import { formatMinutes, sessionDate } from "../../learn/sessions/sessionFormat";
 import ReportModal from "../../moderation/ReportModal";
 import Comments from "./Comments";
 import PostActions from "./PostActions";
-import PostMedia, { type MediaView } from "./PostMedia";
+import PostMedia, { slidesOf } from "./PostMedia";
 import { useDeletePost } from "./useFeed";
 import type { FeedPost } from "./types";
-
-const VIEWS = [
-  { view: "clip", label: "Show clip", Icon: Film },
-  { view: "photo", label: "Show photo", Icon: Image },
-] as const;
 
 export default function PostCard({
   post,
@@ -32,17 +27,13 @@ export default function PostCard({
 }) {
   const confirm = useConfirm();
   const remove = useDeletePost();
-  const [view, setView] = useState<MediaView>(post.hasVideo ? "clip" : "photo");
+  const [slide, setSlide] = useState(0);
+  const slides = slidesOf(post);
   const [reporting, setReporting] = useState(false);
   const [commenting, setCommenting] = useState(false);
   const navigate = useNavigate();
   const { user } = post;
   const name = user.name || user.username;
-
-  function show(next: MediaView) {
-    if (next !== view) onStop();
-    setView(next);
-  }
 
   async function askDelete() {
     const ok = await confirm({
@@ -92,43 +83,32 @@ export default function PostCard({
         </button>
       </header>
 
-      <PostMedia post={post} view={view} playing={playing} onPlay={onPlay} />
+      <PostMedia
+        post={post}
+        index={slide}
+        onIndex={setSlide}
+        playing={playing}
+        onPlay={onPlay}
+        onStop={onStop}
+      />
 
       <p className="flex items-center gap-1.5 px-3 pt-3 text-[13px] font-medium text-fg-2">
         <Clock size={14} className="text-accent" aria-hidden />
         Studied {formatMinutes(post.studiedMinutes)}
-      </p>
-
-      <footer className="flex min-h-[48px] items-center justify-between gap-2 px-1">
-        <PostActions post={post} onComments={single ? undefined : () => setCommenting(true)} />
-        {post.hasVideo && post.hasPhoto && (
-          <span className="flex" role="group" aria-label="Clip or photo">
-            {VIEWS.map(({ view: option, label, Icon }) => (
-              <button
-                key={option}
-                type="button"
-                onClick={() => show(option)}
-                aria-label={label}
-                aria-pressed={view === option}
-                title={label}
-                className="grid h-11 w-11 place-items-center"
-              >
-                <span
-                  className={`grid h-8 w-8 place-items-center rounded-lg transition-colors ${
-                    view === option ? "text-accent" : "text-fg-3 hover:text-fg"
-                  }`}
-                  style={
-                    view === option
-                      ? { background: "color-mix(in srgb, var(--accent) 12%, transparent)" }
-                      : undefined
-                  }
-                >
-                  <Icon size={16} aria-hidden />
-                </span>
-              </button>
+        {slides.length > 1 && (
+          <span aria-hidden className="ml-auto flex gap-1.5">
+            {slides.map((kind, i) => (
+              <span
+                key={kind}
+                className={`h-1.5 w-1.5 rounded-full transition-colors ${i === slide ? "bg-accent" : "bg-fg-3/40"}`}
+              />
             ))}
           </span>
         )}
+      </p>
+
+      <footer className="flex min-h-[48px] items-center px-1">
+        <PostActions post={post} onComments={single ? undefined : () => setCommenting(true)} />
       </footer>
 
       {commenting && (

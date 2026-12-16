@@ -49,7 +49,9 @@ export default function SocialPage() {
 function Home() {
   return (
     <>
-      <FriendsStrip />
+      <div className="-mt-4 empty:hidden">
+        <FriendsStrip />
+      </div>
 
       <Link
         to="/study"

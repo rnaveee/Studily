@@ -10,7 +10,7 @@ import { useFriendActivity } from "./useActivity";
 import type { FriendActivity } from "./types";
 
 const TILE =
-  "press flex w-[84px] flex-col items-center gap-1 rounded-xl px-1 pb-1.5 pt-1 transition-colors hover:bg-surface-hi";
+  "press flex w-[76px] flex-col items-center gap-0.5 rounded-xl px-0.5 pb-1.5 pt-1 transition-colors hover:bg-surface-hi";
 
 export default function FriendsStrip() {
   const { user, guest } = useAuth();
@@ -22,9 +22,9 @@ export default function FriendsStrip() {
 
   if (isLoading) {
     return (
-      <div className="-mx-2 flex gap-1 overflow-hidden p-1" aria-hidden="true">
+      <div className="-mx-2 flex overflow-hidden p-1" aria-hidden="true">
         {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="flex w-[84px] shrink-0 flex-col items-center gap-1 px-1 pb-1.5 pt-1">
+          <div key={i} className="flex w-[76px] shrink-0 flex-col items-center gap-0.5 px-0.5 pb-1.5 pt-1">
             <span className="flex items-center justify-center" style={{ height: STATUS_AVATAR_BOX }}>
               <Skeleton width={54} height={54} className="rounded-full" />
             </span>
@@ -49,7 +49,7 @@ export default function FriendsStrip() {
           Add friends
         </Link>
       ) : (
-        <ul className="-mx-2 flex gap-1 overflow-x-auto overscroll-x-contain p-1">
+        <ul className="-mx-2 flex overflow-x-auto overscroll-x-contain p-1">
           {data.map((f) => (
             <li key={f.userId} className="shrink-0">
               {f.sessionViewable ? (
