@@ -3,7 +3,7 @@ import { Page, Section } from "./shell";
 
 export default function PrivacyPage() {
   return (
-    <Page title="Privacy Policy" intro="Last updated July 3, 2026">
+    <Page title="Privacy Policy" intro="Last updated December 15, 2026">
       <Section title="What we collect">
         <p>Studily stores the information you give it so the app can work:</p>
         <ul className="list-disc space-y-1.5 pl-5">
@@ -33,6 +33,21 @@ export default function PrivacyPage() {
           Data is stored in Studily's own database on our hosting provider. We use an error-tracking
           service (Sentry) to catch crashes and bugs; it is configured not to receive personal
           information. No analytics or advertising trackers are used.
+        </p>
+      </Section>
+
+      <Section title="Camera and recordings">
+        <p>
+          Recording a study session is optional, and the camera only turns on after you choose it. While it
+          is on, you see a recording indicator with a stop button. Studily takes still pictures while you
+          study. <span className="font-medium text-fg">It never records sound.</span>
+        </p>
+        <p>
+          The pictures, the timelapse made from them and any photo you add are kept in your browser on your
+          own device. They are <span className="font-medium text-fg">not sent to Studily</span> unless you
+          post them. If you share or download them, you decide where they go. Leftover pictures are deleted
+          from your device when you finish with the recording, when you sign out, or the next time you open
+          Studily after 7 days.
         </p>
       </Section>
 
