@@ -128,3 +128,8 @@ html[data-recording-bar] :fullscreen > button.absolute {
     margin-top: 0;
   }
 }
+
+[data-camera-bubble] :is(video, canvas) {
+  object-fit: cover;
+  pointer-events: none;
+}

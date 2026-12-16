@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CameraOff, Eye, EyeOff, Pause } from "lucide-react";
 import type { StudySessionDto } from "../../../types";
+import { useIsDesktop } from "../../../lib/useIsDesktop";
+import CameraBubble from "./CameraBubble";
 import CameraPreview from "./CameraPreview";
 import { getLiveCamera, resumeCamera, useRecorder, type RecorderPhase } from "./recorder";
 import "./recording.css";
@@ -13,6 +15,8 @@ const TEXT: Record<Exclude<RecorderPhase, "idle">, { title: string; note: string
   waiting: { title: "Waiting for camera", note: "Another app may be using it." },
   interrupted: { title: "Camera is off", note: "Nothing is being recorded." },
 };
+
+const BUBBLE_TEXT = { paused: "Paused", waiting: "Waiting", interrupted: "Camera is off" };
 
 const listeners = new Set<() => void>();
 let hidden: boolean | null = null;
@@ -60,7 +64,26 @@ export default function SelfView({
 }) {
   const { phase, sessionId, resuming } = useRecorder();
   const tucked = useHidden();
+  const desktop = useIsDesktop();
   if (phase === "idle" || sessionId !== session.id || session.roomCode) return null;
+
+  const camera = phase === "recording" ? getLiveCamera(session.id) : null;
+
+  if (!desktop) {
+    if (large) return null;
+    return (
+      <CameraBubble fullscreen={covered} tucked={tucked} onTuck={setHidden} live={camera !== null}>
+        {camera ? (
+          <CameraPreview stream={camera.stream} lens={camera.lens} label="Your camera" badge={false} />
+        ) : (
+          <span className="absolute inset-0 grid place-content-center justify-items-center gap-2 px-2 text-center text-[11.5px] font-medium leading-tight">
+            {phase === "paused" ? <Pause size={22} aria-hidden /> : <CameraOff size={22} aria-hidden />}
+            {BUBBLE_TEXT[phase as "paused" | "waiting" | "interrupted"]}
+          </span>
+        )}
+      </CameraBubble>
+    );
+  }
 
   if (tucked) {
     return (
@@ -78,7 +101,6 @@ export default function SelfView({
     );
   }
 
-  const camera = phase === "recording" ? getLiveCamera(session.id) : null;
   const { title, note } = TEXT[phase];
 
   return (
