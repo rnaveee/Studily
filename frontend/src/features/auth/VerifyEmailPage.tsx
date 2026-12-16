@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api, ApiError } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
+import { roomFor } from "../../lib/next";
 import { Spinner } from "../../components/Skeleton";
 
 export default function VerifyEmailPage() {
@@ -11,6 +12,7 @@ export default function VerifyEmailPage() {
   const [status, setStatus] = useState<"working" | "ok" | "error">(token ? "working" : "error");
   const [error, setError] = useState("This verification link is missing its token.");
   const ran = useRef(false);
+  const room = user ? roomFor(user.id) : null;
 
   useEffect(() => {
     if (!token || ran.current) return;
@@ -46,8 +48,8 @@ export default function VerifyEmailPage() {
               <p className="text-[13px] leading-relaxed text-fg-2">
                 Messaging and friends are now unlocked.
               </p>
-              <Link to={user ? "/" : "/login"} className="btn btn-primary w-full">
-                {user ? "Go to Studily" : "Sign in"}
+              <Link to={user ? (room ?? "/") : "/login"} className="btn btn-primary w-full">
+                {room ? "Go to your study room" : user ? "Go to Studily" : "Sign in"}
               </Link>
             </div>
           )}

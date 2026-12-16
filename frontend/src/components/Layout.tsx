@@ -16,6 +16,7 @@ import {
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useKeyboardViewport } from "../lib/keyboardDock";
+import { rememberRoom } from "../lib/next";
 import { prefersReducedMotion } from "../lib/motion";
 import { useIsDesktop } from "../lib/useIsDesktop";
 import Avatar from "./Avatar";
@@ -93,8 +94,11 @@ export default function Layout() {
   useEffect(() => setNotifOpen(false), [pathname]);
 
   useEffect(() => {
-    if (user && user.welcomed === false && tourStep === null && !fromWelcome) navigate("/welcome", { replace: true });
-  }, [user, tourStep, fromWelcome, navigate]);
+    if (user && user.welcomed === false && tourStep === null && !fromWelcome) {
+      rememberRoom(pathname, user.id);
+      navigate("/welcome", { replace: true });
+    }
+  }, [user, tourStep, fromWelcome, pathname, navigate]);
   const typing = useTypingInField();
   useKeyboardViewport();
   const outletRef = useRef<HTMLDivElement>(null);

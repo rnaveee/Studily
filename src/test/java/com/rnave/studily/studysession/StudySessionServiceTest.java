@@ -24,6 +24,7 @@ import com.rnave.studily.progress.UserProgressRepository;
 import com.rnave.studily.progress.XpEvent;
 import com.rnave.studily.progress.XpEventRepository;
 import com.rnave.studily.progress.XpSource;
+import com.rnave.studily.studyroom.StudyRoomActivity;
 import com.rnave.studily.studysession.StudySessionDtos.BrokenStreakDto;
 import com.rnave.studily.studysession.StudySessionDtos.StartSessionRequest;
 import com.rnave.studily.studysession.StudySessionDtos.StreakDayDto;
@@ -271,7 +272,7 @@ class StudySessionServiceTest {
         StreakRestoreService streakRestoreService = new StreakRestoreService(progressService,
                 streakRestoreRepository, userRepository, rateLimiter, currentUser, clock);
         service = new StudySessionService(sessionRepository, blockRepository, taskRepository, progressService,
-                chestService, streakRestoreService, rateLimiter, currentUser, clock);
+                chestService, streakRestoreService, rateLimiter, mock(StudyRoomActivity.class), currentUser, clock);
     }
 
     private void at(Duration sinceStart) {

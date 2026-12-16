@@ -25,8 +25,7 @@ public class PrivacyPrefsController {
     @GetMapping
     @Transactional(readOnly = true)
     public PrivacyDto get() {
-        User me = currentUser.entity();
-        return new PrivacyDto(me.isReadReceipts(), me.getScheduleVisibility());
+        return PrivacyDto.from(currentUser.entity());
     }
 
     @PutMapping
@@ -35,11 +34,27 @@ public class PrivacyPrefsController {
         User me = currentUser.entity();
         me.setReadReceipts(body.readReceipts());
         me.setScheduleVisibility(body.scheduleVisibility());
-        User saved = userRepository.save(me);
-        return new PrivacyDto(saved.isReadReceipts(), saved.getScheduleVisibility());
+        if (body.shareOnlineStatus() != null) {
+            me.setShareOnlineStatus(body.shareOnlineStatus());
+        }
+        if (body.shareSessionStatus() != null) {
+            me.setShareSessionStatus(body.shareSessionStatus());
+        }
+        if (body.shareSessionView() != null) {
+            me.setShareSessionView(body.shareSessionView());
+        }
+        return PrivacyDto.from(userRepository.save(me));
     }
 
     public record PrivacyDto(@NotNull Boolean readReceipts,
-                             @NotNull ScheduleVisibility scheduleVisibility) {
+                             @NotNull ScheduleVisibility scheduleVisibility,
+                             Boolean shareOnlineStatus,
+                             Boolean shareSessionStatus,
+                             Boolean shareSessionView) {
+
+        static PrivacyDto from(User u) {
+            return new PrivacyDto(u.isReadReceipts(), u.getScheduleVisibility(), u.isShareOnlineStatus(),
+                    u.isShareSessionStatus(), u.isShareSessionView());
+        }
     }
 }

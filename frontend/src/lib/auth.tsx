@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { api, ApiError, getToken, setToken, tokenExpiresAt, isGuestMode, setGuestMode } from "./api";
 import { queryClient } from "./queryClient";
 import { clearReferral, readReferral } from "./referral";
+import { forgetRoom, keepRoomFor } from "./next";
 import { syncPush } from "./push";
 import { syncTimeZone } from "./timezone";
 import { ws } from "./ws";
@@ -138,6 +139,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const referralCode = readReferral();
     const res = await api.post<AuthResponse>("/auth/signup", referralCode ? { ...input, referralCode } : input);
     clearReferral();
+    keepRoomFor(res.user.id);
     setToken(res.token);
     clearGuest();
     setExpired(false);
@@ -145,6 +147,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   function logout() {
+    forgetRoom();
     setToken(null);
     clearGuest();
     setUser(null);

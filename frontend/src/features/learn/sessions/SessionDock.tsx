@@ -6,6 +6,7 @@ import { releaseProgressMoments } from "../../../lib/progressDelta";
 import { useActiveSession, useProgressEnabled } from "../../progress/useProgress";
 import { BlockRow, PrimaryAction, Ring, TaskList } from "./SessionParts";
 import AfterSession, { hasAfterSession } from "../../social/AfterSession";
+import { roomCodeFrom } from "../../social/rooms/roomCode";
 import SessionSummaryModal from "./SessionSummaryModal";
 import { useSessionControls } from "./useSessionControls";
 import type { StudySessionDto } from "../../../types";
@@ -51,6 +52,7 @@ export default function SessionDock({ placement }: { placement: "sidebar" | "bar
   const active = useActiveSession();
 
   if (!enabled || !active.data || pathname === "/study") return null;
+  if (active.data.roomCode && roomCodeFrom(pathname) === active.data.roomCode) return null;
   if ((placement === "sidebar") !== desktop) return null;
 
   return placement === "sidebar" ? (
@@ -58,6 +60,10 @@ export default function SessionDock({ placement }: { placement: "sidebar" | "bar
   ) : (
     <MobileSessionBar session={active.data} receivedAt={active.dataUpdatedAt} />
   );
+}
+
+function homeOf(session: StudySessionDto) {
+  return session.roomCode ? `/rooms/${session.roomCode}` : "/study";
 }
 
 function blockLabel(session: StudySessionDto) {
@@ -98,8 +104,8 @@ function SidebarSession({ session, receivedAt }: { session: StudySessionDto; rec
       <div className="mt-3 max-h-44 overflow-y-auto border-t border-line pt-2">
         <TaskList {...c.tasks} />
       </div>
-      <Link to="/study" className="btn btn-ghost mt-3 w-full">
-        Open Study page
+      <Link to={homeOf(session)} className="btn btn-ghost mt-3 w-full">
+        {session.roomCode ? "Open room" : "Open Study page"}
       </Link>
     </div>
   );
@@ -184,8 +190,8 @@ function MobileSessionBar({ session, receivedAt }: { session: StudySessionDto; r
             <div className="mt-3 border-t border-line pt-3">
               <TaskList {...c.tasks} />
             </div>
-            <Link to="/study" className="btn btn-ghost mt-3 w-full" style={{ minHeight: 44 }}>
-              Open Study page
+            <Link to={homeOf(session)} className="btn btn-ghost mt-3 w-full" style={{ minHeight: 44 }}>
+              {session.roomCode ? "Open room" : "Open Study page"}
             </Link>
           </div>
         </>
