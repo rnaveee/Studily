@@ -27,6 +27,7 @@ import Banners from "./Banners";
 import NotificationBell from "./NotificationBell";
 import NotificationPanel from "./NotificationPanel";
 import ProgressWhatsNew from "../features/progress/ProgressWhatsNew";
+import SocialWhatsNew from "../features/social/SocialWhatsNew";
 import StudilyBotWhatsNew from "../features/studilybot/StudilyBotWhatsNew";
 import StartSessionHost from "../features/learn/sessions/StartSessionHost";
 import SurveyPrompt from "../features/survey/SurveyPrompt";
@@ -393,6 +394,7 @@ export default function Layout() {
         <ClientOnly>
           <SessionDock placement="bar" />
           <Banners />
+          <SocialWhatsNew />
           <ProgressWhatsNew />
           <StudilyBotWhatsNew />
           <StartSessionHost />

@@ -6,9 +6,9 @@ import ChestIcon from "../progress/ChestIcon";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { useWelcomeTourStep } from "../../lib/welcomeTour";
+import { WHATS_NEW_KEY } from "../../lib/whatsNew";
 import type { SurveyDto } from "../../types";
 
-const WHATS_NEW_KEY = "studily.whatsnew.progress.v2";
 const OPEN_EVENT = "studily:survey-prompt";
 const BADGE_ART = "https://badges.studily.ca/badges/v4";
 const QUIET_PATHS = ["/survey", "/onboarding", "/profile/setup", "/welcome"];
