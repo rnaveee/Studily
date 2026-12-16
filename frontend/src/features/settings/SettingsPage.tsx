@@ -50,6 +50,26 @@ const SCHEDULE_VISIBILITY_HINT: Record<ScheduleVisibility, string> = {
   PRIVATE: "Nobody else can see it.",
 };
 
+type SharingKey = "shareOnlineStatus" | "shareSessionStatus" | "shareSessionView";
+
+const SHARING_ROWS: { key: SharingKey; label: string; hint: string }[] = [
+  {
+    key: "shareOnlineStatus",
+    label: "Show friends when I'm online",
+    hint: "Turn this off to look offline to your friends.",
+  },
+  {
+    key: "shareSessionStatus",
+    label: "Show friends when I'm studying",
+    hint: "Friends can see that you're in a study session.",
+  },
+  {
+    key: "shareSessionView",
+    label: "Let friends view my session",
+    hint: "Friends can open your timer and see how many tasks are done, never what they say.",
+  },
+];
+
 export default function SettingsPage() {
   const { dark, toggle, classic, setClassic } = useTheme();
   const qc = useQueryClient();
@@ -326,7 +346,11 @@ function PrivacySection() {
   const current: PrivacyPrefs = {
     readReceipts: privacyQ.data?.readReceipts ?? true,
     scheduleVisibility: privacyQ.data?.scheduleVisibility ?? "FRIENDS",
+    shareOnlineStatus: privacyQ.data?.shareOnlineStatus,
+    shareSessionStatus: privacyQ.data?.shareSessionStatus,
+    shareSessionView: privacyQ.data?.shareSessionView,
   };
+  const sharesSession = current.shareSessionStatus ?? true;
 
   function update(patch: Partial<PrivacyPrefs>) {
     save.mutate({ ...current, ...patch });
@@ -365,6 +389,23 @@ function PrivacySection() {
           {SCHEDULE_VISIBILITY_HINT[current.scheduleVisibility]}
         </div>
       </div>
+
+      {SHARING_ROWS.map(({ key, label, hint }) => {
+        const locked = key === "shareSessionView" && !sharesSession;
+        return (
+          <label key={key} className="flex items-center justify-between gap-4 p-4">
+            <span>
+              <span className="block text-[14px] font-medium text-fg">{label}</span>
+              <span className="mt-0.5 block text-[12px] text-fg-3">{hint}</span>
+            </span>
+            <Toggle
+              checked={!locked && (current[key] ?? true)}
+              onChange={(v) => update({ [key]: v })}
+              disabled={!privacyQ.data || locked}
+            />
+          </label>
+        );
+      })}
     </div>
   );
 }

@@ -24,7 +24,8 @@ public class EmailVerificationFilter extends OncePerRequestFilter {
     static final String GENERATE_MESSAGE = "Verify your email to make flashcards from documents";
     static final String BOT_MESSAGE = "Verify your email to use StudilyBot and course files";
 
-    private static final List<String> LOCKED_PREFIXES = List.of("/api/friends", "/api/conversations", "/api/reports");
+    private static final List<String> LOCKED_PREFIXES = List.of(
+            "/api/friends", "/api/conversations", "/api/reports", "/api/activity");
     private static final String PARSE_PATH = "/api/courses/parse";
     private static final String SCHEDULE_PARSE_PATH = "/api/courses/parse/schedule";
     private static final Pattern GENERATE_PATHS = Pattern.compile("^/api/flashcard-sets(/\\d+)?/generate/?$");
