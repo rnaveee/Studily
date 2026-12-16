@@ -25,6 +25,11 @@ export function useFriendActivity(enabled: boolean) {
   });
 }
 
+export function useFriendStatus(userId: number, enabled: boolean): FriendActivity | undefined {
+  const { data } = useFriendActivity(enabled);
+  return enabled ? data?.find((f) => f.userId === userId) : undefined;
+}
+
 export function useLiveSession(userId: number) {
   return useQuery({
     queryKey: activityKeys.session(userId),

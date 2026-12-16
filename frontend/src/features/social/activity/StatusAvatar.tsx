@@ -1,38 +1,25 @@
 import Avatar from "../../../components/Avatar";
 import { flairArtKind } from "../../../lib/flairArt";
-import type { ActivityStatus, FriendActivity } from "./types";
+import StatusDot from "./StatusDot";
+import type { FriendActivity } from "./types";
 
-export const STATUS_LABEL: Record<ActivityStatus, string> = {
-  STUDYING: "Studying",
-  ONLINE: "Online",
-  OFFLINE: "Offline",
-};
-
-const STATUS_COLOR: Record<ActivityStatus, string> = {
-  STUDYING: "var(--orange-vivid)",
-  ONLINE: "var(--green)",
-  OFFLINE: "color-mix(in srgb, var(--fg-3) 55%, var(--bg))",
-};
-
-const OUTER = 66;
-const BORDER = 3;
+export const STATUS_AVATAR_BOX = 78;
 const PLAIN = 54;
-const RINGED = 50;
-const ART = 44;
+const RINGED = 64;
+const ART = 69;
 
-export default function StatusAvatar({
-  friend,
-  status,
-}: {
-  friend: Pick<FriendActivity, "name" | "username" | "avatarUrl" | "flair">;
-  status: ActivityStatus;
-}) {
-  const size = !friend.flair ? PLAIN : flairArtKind(friend.flair.code) ? ART : RINGED;
+function displaySize(flair: FriendActivity["flair"]): number {
+  if (!flair) return PLAIN;
+  return !flair.imageUrl && flairArtKind(flair.code) ? ART : RINGED;
+}
+
+export default function StatusAvatar({ friend }: { friend: FriendActivity }) {
+  const size = displaySize(friend.flair);
   return (
     <span
       aria-hidden
-      className="flex shrink-0 items-center justify-center overflow-hidden rounded-full text-[18px]"
-      style={{ width: OUTER, height: OUTER, border: `${BORDER}px solid ${STATUS_COLOR[status]}` }}
+      className="relative flex shrink-0 items-center justify-center text-[18px]"
+      style={{ width: STATUS_AVATAR_BOX, height: STATUS_AVATAR_BOX }}
     >
       <Avatar
         name={friend.name}
@@ -41,6 +28,7 @@ export default function StatusAvatar({
         flair={friend.flair}
         size={size}
       />
+      <StatusDot status={friend.status} box={STATUS_AVATAR_BOX} display={size} size={16} backdrop="var(--bg)" />
     </span>
   );
 }
