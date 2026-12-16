@@ -38,7 +38,7 @@ class FeedFilesIntegrationTest extends FeedIntegrationTest {
 
     private Report report(User reporter, Long postId) {
         as(reporter);
-        reportService.create(new CreateReportRequest(ReportKind.POST, null, null, postId, ReportReason.SPAM, null));
+        reportService.create(new CreateReportRequest(ReportKind.POST, null, null, postId, null, ReportReason.SPAM, null));
         return reportRepository.findByPostIdAndStatus(postId, ReportStatus.OPEN).stream()
                 .filter(r -> r.getReporterId().equals(reporter.getId())).findFirst().orElseThrow();
     }
@@ -234,7 +234,7 @@ class FeedFilesIntegrationTest extends FeedIntegrationTest {
         assertThat(kept.getPostId()).isEqualTo(post.id());
         as(friend);
         assertThatThrownBy(() -> feed.get(post.id())).isInstanceOf(NotFoundException.class);
-        assertThat(feed.page(null, 12).items()).isEmpty();
+        assertThat(feed.page(null, null, 12).items()).isEmpty();
     }
 
     @Test

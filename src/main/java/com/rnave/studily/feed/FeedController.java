@@ -29,9 +29,10 @@ public class FeedController {
     }
 
     @GetMapping
-    public PageResponse<FeedPostDto> page(@RequestParam(required = false) Long before,
+    public PageResponse<FeedPostDto> page(@RequestParam(required = false) Long userId,
+                                          @RequestParam(required = false) Long before,
                                           @RequestParam(defaultValue = "12") int size) {
-        return feedService.page(before, size);
+        return feedService.page(userId, before, size);
     }
 
     @GetMapping("/{id}")

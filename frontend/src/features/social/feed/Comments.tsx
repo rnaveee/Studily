@@ -1,15 +1,18 @@
 import { useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
-import { Send, Trash2 } from "lucide-react";
+import { Flag, Send, Trash2 } from "lucide-react";
 import Avatar from "../../../components/Avatar";
 import QueryError from "../../../components/QueryError";
 import { Skeleton } from "../../../components/Skeleton";
 import { useConfirm } from "../../../lib/confirm";
 import { timeAgo } from "../../../lib/format";
+import ReportModal from "../../moderation/ReportModal";
 import { isGone, useAddComment, useComments, useDeleteComment } from "./useFeed";
 import type { FeedComment } from "./types";
 
 const MAX_LENGTH = 500;
+const COMMENT_BUTTON =
+  "grid h-11 w-11 shrink-0 place-items-center rounded-lg text-fg-3 transition-colors hover:bg-surface-hi hover:text-fg disabled:opacity-50";
 
 export default function Comments({ postId }: { postId: number }) {
   const comments = useComments(postId);
@@ -65,6 +68,7 @@ export default function Comments({ postId }: { postId: number }) {
 function CommentRow({ postId, comment }: { postId: number; comment: FeedComment }) {
   const confirm = useConfirm();
   const remove = useDeleteComment(postId);
+  const [reporting, setReporting] = useState(false);
   const { user } = comment;
   const name = user.name || user.username;
   const profile = comment.mine ? "/profile" : `/users/${user.id}`;
@@ -99,6 +103,17 @@ function CommentRow({ postId, comment }: { postId: number; comment: FeedComment 
         </p>
         <p className="whitespace-pre-wrap break-words text-[13.5px] leading-snug text-fg-2">{comment.content}</p>
       </div>
+      {!comment.mine && (
+        <button
+          type="button"
+          onClick={() => setReporting(true)}
+          aria-label={`Report ${name}'s comment`}
+          title="Report comment"
+          className={COMMENT_BUTTON}
+        >
+          <Flag size={14} aria-hidden />
+        </button>
+      )}
       {comment.canDelete && (
         <button
           type="button"
@@ -106,10 +121,16 @@ function CommentRow({ postId, comment }: { postId: number; comment: FeedComment 
           disabled={remove.isPending}
           aria-label={comment.mine ? "Delete your comment" : `Delete ${name}'s comment`}
           title="Delete comment"
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-fg-3 transition-colors hover:bg-surface-hi hover:text-fg disabled:opacity-50"
+          className={COMMENT_BUTTON}
         >
           <Trash2 size={14} aria-hidden />
         </button>
+      )}
+      {reporting && (
+        <ReportModal
+          target={{ kind: "COMMENT", commentId: comment.id, name: user.username }}
+          onClose={() => setReporting(false)}
+        />
       )}
     </li>
   );

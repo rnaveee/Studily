@@ -107,15 +107,18 @@ public class FeedService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<FeedPostDto> page(Long before, int size) {
+    public PageResponse<FeedPostDto> page(Long userId, Long before, int size) {
         User me = currentUser.entity();
         Map<Long, FeedAuthorDto> authors = new HashMap<>();
         authors.put(me.getId(), FeedAuthorDto.from(me, flairs));
         activityRepository.findFriends(me.getId(), clock.instant())
                 .forEach(friend -> authors.put(friend.userId(), FeedAuthorDto.from(friend, flairs)));
+        if (userId != null && !authors.containsKey(userId)) {
+            throw new NotFoundException("User not found");
+        }
         int limit = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
         List<FeedPost> found = posts.findByUserIdInAndIdLessThanAndDeletedAtIsNullOrderByIdDesc(
-                authors.keySet(), before == null ? Long.MAX_VALUE : before, Limit.of(limit + 1));
+                userId == null ? authors.keySet() : Set.of(userId), before == null ? Long.MAX_VALUE : before, Limit.of(limit + 1));
         List<FeedPost> shown = found.stream().limit(limit).toList();
         Map<Long, FeedReactions> reactions = reactions(shown, me.getId());
         List<FeedPostDto> items = shown.stream()

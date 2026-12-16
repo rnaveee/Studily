@@ -23,11 +23,13 @@ const WIDTH = {
   md: "max-w-md",
   lg: "max-w-lg",
   xl: "max-w-2xl",
+  wide: "max-w-5xl",
 } as const;
 
 export default function Modal({
   onClose,
   title,
+  label,
   children,
   variant = "card",
   size = "sm",
@@ -42,6 +44,7 @@ export default function Modal({
 }: {
   onClose: () => void;
   title?: ReactNode;
+  label?: string;
   children: ReactNode;
   variant?: "card" | "sheet";
   size?: keyof typeof WIDTH;
@@ -135,6 +138,7 @@ export default function Modal({
       <div
         role="dialog"
         aria-modal="true"
+        aria-label={label}
         aria-labelledby={typeof title === "string" ? titleId : undefined}
         className={`fixed inset-x-0 top-0 z-[90] flex overflow-y-auto overscroll-contain ${
           sheet ? "" : "p-4"

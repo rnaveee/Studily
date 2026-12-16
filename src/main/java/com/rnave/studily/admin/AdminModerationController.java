@@ -11,6 +11,7 @@ import com.rnave.studily.admin.AdminDtos.ReportRow;
 import com.rnave.studily.feed.FeedMediaKind;
 import com.rnave.studily.feed.FeedMediaResponses;
 import com.rnave.studily.moderation.ModerationService;
+import com.rnave.studily.moderation.ReportedCommentService;
 import com.rnave.studily.moderation.ReportedPostService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -41,15 +42,17 @@ public class AdminModerationController {
     private final AdminReportService reportService;
     private final ModerationService moderationService;
     private final ReportedPostService reportedPosts;
+    private final ReportedCommentService reportedComments;
     private final FeedMediaResponses mediaResponses;
     private final AdminAuditService auditService;
 
     public AdminModerationController(AdminReportService reportService, ModerationService moderationService,
-                                     ReportedPostService reportedPosts, FeedMediaResponses mediaResponses,
-                                     AdminAuditService auditService) {
+                                     ReportedPostService reportedPosts, ReportedCommentService reportedComments,
+                                     FeedMediaResponses mediaResponses, AdminAuditService auditService) {
         this.reportService = reportService;
         this.moderationService = moderationService;
         this.reportedPosts = reportedPosts;
+        this.reportedComments = reportedComments;
         this.mediaResponses = mediaResponses;
         this.auditService = auditService;
     }
@@ -98,6 +101,13 @@ public class AdminModerationController {
     public void removePost(@PathVariable Long id, HttpServletRequest request) {
         auditService.record(AdminController.admin(request), request, "POST_REMOVE", "report:" + id, null);
         reportedPosts.remove(AdminController.admin(request), id);
+    }
+
+    @DeleteMapping("/reports/{id}/comment")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removeComment(@PathVariable Long id, HttpServletRequest request) {
+        auditService.record(AdminController.admin(request), request, "COMMENT_REMOVE", "report:" + id, null);
+        reportedComments.remove(AdminController.admin(request), id);
     }
 
     @PostMapping("/users/{id}/moderation")

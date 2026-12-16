@@ -2,10 +2,12 @@ package com.rnave.studily.activity;
 
 import com.rnave.studily.activity.ActivityDtos.FriendActivityDto;
 import com.rnave.studily.activity.ActivityDtos.LiveSessionDto;
+import com.rnave.studily.activity.ActivityDtos.PastSessionDto;
 import com.rnave.studily.activity.ActivityRepository.FriendRow;
 import com.rnave.studily.activity.ActivityRepository.TaskCounts;
 import com.rnave.studily.config.CurrentUser;
 import com.rnave.studily.config.NotFoundException;
+import com.rnave.studily.config.PageResponse;
 import com.rnave.studily.conversation.ws.WsSessionRegistry;
 import com.rnave.studily.progress.FlairRepository;
 import com.rnave.studily.studysession.StudyBlockStatus;
@@ -18,6 +20,8 @@ import com.rnave.studily.studysession.StudySessionStatus;
 import com.rnave.studily.user.Flairs;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.SliceImpl;
 
 import java.lang.reflect.RecordComponent;
 import java.time.Clock;
@@ -26,16 +30,20 @@ import java.time.ZoneOffset;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyCollection;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class ActivityServiceTest {
@@ -329,5 +337,64 @@ class ActivityServiceTest {
         verify(sessionRepository).findFirstByUserIdAndStatusIn(2L, List.of(StudySessionStatus.ACTIVE));
         verify(sessionRepository, never()).findFirstByUserIdAndStatusIn(ME, List.of(StudySessionStatus.ACTIVE));
         verify(blockRepository, never()).findBySessionIdOrderByBlockIndex(any());
+    }
+
+    private static StudySession finished(long id, int minutes) {
+        StudySession session = new StudySession();
+        session.setId(id);
+        session.setMode(StudySessionMode.POMODORO);
+        session.setStatus(StudySessionStatus.COMPLETED);
+        session.setStartedAt(NOW.minusSeconds(id * 3600));
+        session.setCreditedMinutes(minutes);
+        return session;
+    }
+
+    @Test
+    void pastSessions_friendSeesFinishedSessionsWithCountedTimeAndNothingPrivate() {
+        when(activityRepository.findFriend(ME, 2L, NOW)).thenReturn(Optional.of(row(2, "Ann", false)));
+        when(sessionRepository.findByUserIdAndStatusInAndCreditedMinutesGreaterThanOrderByStartedAtDescIdDesc(
+                2L, Set.of(StudySessionStatus.COMPLETED, StudySessionStatus.ENDED, StudySessionStatus.EXPIRED), 0,
+                PageRequest.of(0, 5)))
+                .thenReturn(new SliceImpl<>(List.of(finished(1, 50), finished(2, 25)), PageRequest.of(0, 5), true));
+
+        PageResponse<PastSessionDto> page = service.pastSessions(2L, 0, 5);
+
+        assertThat(page.hasMore()).isTrue();
+        assertThat(page.items()).extracting(PastSessionDto::creditedMinutes).containsExactly(50, 25);
+        assertThat(Arrays.stream(PastSessionDto.class.getRecordComponents()).map(RecordComponent::getName))
+                .containsExactlyInAnyOrder("id", "mode", "startedAt", "creditedMinutes");
+    }
+
+    @Test
+    void pastSessions_strangerAndSelfAreNotFound() {
+        when(activityRepository.findFriend(anyLong(), anyLong(), any())).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.pastSessions(9L, 0, 5)).isInstanceOf(NotFoundException.class);
+        assertThatThrownBy(() -> service.pastSessions(ME, 0, 5)).isInstanceOf(NotFoundException.class);
+        verifyNoInteractions(sessionRepository);
+    }
+
+    @Test
+    void pastSessions_eitherSharingSettingOffLooksLikeNoSessions() {
+        when(activityRepository.findFriend(ME, 2L, NOW))
+                .thenReturn(Optional.of(row(2, "Ann", false, true, true, false)));
+        when(activityRepository.findFriend(ME, 3L, NOW))
+                .thenReturn(Optional.of(row(3, "Bob", false, true, false, true)));
+
+        assertThat(service.pastSessions(2L, 0, 5)).isEqualTo(new PageResponse<>(List.of(), false));
+        assertThat(service.pastSessions(3L, 0, 5)).isEqualTo(new PageResponse<>(List.of(), false));
+        verifyNoInteractions(sessionRepository);
+    }
+
+    @Test
+    void pastSessions_clampsThePageAndSize() {
+        when(activityRepository.findFriend(ME, 2L, NOW)).thenReturn(Optional.of(row(2, "Ann", false)));
+        when(sessionRepository.findByUserIdAndStatusInAndCreditedMinutesGreaterThanOrderByStartedAtDescIdDesc(
+                anyLong(), anyCollection(), anyInt(), any())).thenReturn(new SliceImpl<>(List.of()));
+
+        service.pastSessions(2L, -4, 5000);
+
+        verify(sessionRepository).findByUserIdAndStatusInAndCreditedMinutesGreaterThanOrderByStartedAtDescIdDesc(
+                eq(2L), anyCollection(), eq(0), eq(PageRequest.of(0, 50)));
     }
 }

@@ -12,6 +12,13 @@ export interface FriendActivity {
   sessionViewable: boolean;
 }
 
+export interface PastSession {
+  id: number;
+  mode: StudySessionMode;
+  startedAt: string;
+  creditedMinutes: number;
+}
+
 export interface LiveSession {
   userId: number;
   username: string;

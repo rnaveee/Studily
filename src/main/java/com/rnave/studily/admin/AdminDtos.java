@@ -167,7 +167,8 @@ public final class AdminDtos {
             Instant resolvedAt,
             String resolvedBy,
             Long actionId,
-            ReportedPost post) {
+            ReportedPost post,
+            boolean commentExists) {
     }
 
     public record ReportedPost(

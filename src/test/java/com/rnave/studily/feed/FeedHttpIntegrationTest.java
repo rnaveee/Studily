@@ -394,7 +394,7 @@ class FeedHttpIntegrationTest extends FeedIntegrationTest {
         User friend = friendOf(author);
         FeedPostDto post = postVideo(author);
         as(friend);
-        reportService.create(new CreateReportRequest(ReportKind.POST, null, null, post.id(), ReportReason.SPAM, null));
+        reportService.create(new CreateReportRequest(ReportKind.POST, null, null, post.id(), null, ReportReason.SPAM, null));
         Long reportId = reportRepository.findAll().stream().filter(r -> post.id().equals(r.getPostId()))
                 .findFirst().orElseThrow().getId();
 
@@ -409,6 +409,41 @@ class FeedHttpIntegrationTest extends FeedIntegrationTest {
     }
 
     @Test
+    void aCommentReportGoesInOverHttpAndOnlyAnUnlockedAdminCanRemoveTheComment() throws Exception {
+        User author = newUser("author");
+        User friend = friendOf(author);
+        User admin = newUser("admin");
+        admin.setUsername(ADMIN_NAME);
+        userRepository.save(admin);
+        FeedPostDto post = postVideo(author);
+        as(friend);
+        Long commentId = reactions.comment(post.id(), "mean words").id();
+
+        HttpResponse<byte[]> reported = send("POST", "/api/reports", tokenFor(author), Map.of(),
+                HttpRequest.BodyPublishers.ofString(
+                        "{\"kind\":\"COMMENT\",\"commentId\":" + commentId + ",\"reason\":\"HARASSMENT\"}"),
+                "application/json");
+
+        assertThat(reported.statusCode()).isEqualTo(204);
+        Long reportId = reportRepository.findByCommentIdAndStatus(commentId, ReportStatus.OPEN).get(0).getId();
+        String path = "/api/admin/reports/" + reportId + "/comment";
+        for (User user : List.of(author, friend)) {
+            assertThat(call("DELETE", path, user).statusCode()).isEqualTo(404);
+        }
+        assertThat(call("DELETE", path, null).statusCode()).isEqualTo(404);
+        assertThat(call("DELETE", path, admin).statusCode()).isEqualTo(401);
+        assertThat(comments.findById(commentId)).isPresent();
+
+        HttpResponse<byte[]> removed = send("DELETE", path, tokenFor(admin),
+                Map.of("X-Admin-Token", adminSessions.issue(admin).token()), HttpRequest.BodyPublishers.noBody(), null);
+
+        assertThat(removed.statusCode()).isEqualTo(204);
+        assertThat(comments.findById(commentId)).isEmpty();
+        assertThat(posts.findById(post.id())).isPresent();
+        assertThat(reportRepository.findById(reportId).orElseThrow().getStatus()).isEqualTo(ReportStatus.ACTIONED);
+    }
+
+    @Test
     void anAdminNeedsTheUnlockedSessionAndThenCanViewAndRemoveAReportedPost() throws Exception {
         User author = newUser("author");
         User friend = friendOf(author);
@@ -418,7 +453,7 @@ class FeedHttpIntegrationTest extends FeedIntegrationTest {
         FeedPostDto post = postVideo(author);
         List<String> keys = List.of(stored(post.id()).getVideoKey(), stored(post.id()).getPosterKey());
         as(friend);
-        reportService.create(new CreateReportRequest(ReportKind.POST, null, null, post.id(), ReportReason.SPAM, null));
+        reportService.create(new CreateReportRequest(ReportKind.POST, null, null, post.id(), null, ReportReason.SPAM, null));
         Long reportId = reportRepository.findAll().stream().filter(r -> post.id().equals(r.getPostId()))
                 .findFirst().orElseThrow().getId();
         String unlocked = adminSessions.issue(admin).token();

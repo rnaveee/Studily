@@ -157,7 +157,8 @@ public class AdminReportService {
                     r.getMessageId() != null && existingMessages.contains(r.getMessageId()),
                     withEvidence.contains(r.getId()), r.getTargetName(), r.getTargetBio(), r.getResolvedAt(),
                     r.getResolvedByName(), r.getActionId(),
-                    r.getPostId() == null ? null : reportedPosts.get(r.getPostId())));
+                    r.getPostId() == null ? null : reportedPosts.get(r.getPostId()),
+                    r.getCommentId() != null));
         }
         return rows;
     }

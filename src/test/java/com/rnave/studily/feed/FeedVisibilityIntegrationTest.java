@@ -32,9 +32,9 @@ class FeedVisibilityIntegrationTest extends FeedIntegrationTest {
         assertThatThrownBy(() -> reactions.comments(postId, null, 20)).isInstanceOf(NotFoundException.class);
         assertThatThrownBy(() -> reactions.comment(postId, "hello")).isInstanceOf(NotFoundException.class);
         assertThatThrownBy(() -> reportService.create(
-                new CreateReportRequest(ReportKind.POST, null, null, postId, ReportReason.SPAM, null)))
+                new CreateReportRequest(ReportKind.POST, null, null, postId, null, ReportReason.SPAM, null)))
                 .isInstanceOf(NotFoundException.class);
-        assertThat(feed.page(null, 24).items()).extracting(FeedPostDto::id).doesNotContain(postId);
+        assertThat(feed.page(null, null, 24).items()).extracting(FeedPostDto::id).doesNotContain(postId);
         assertThat(likes.count()).isZero();
         assertThat(comments.count()).isZero();
         assertThat(notificationCount(userRepository.findById(posts.findById(postId).orElseThrow().getUserId())
@@ -50,7 +50,7 @@ class FeedVisibilityIntegrationTest extends FeedIntegrationTest {
         assertThat(feed.get(video.id()).mine()).isTrue();
         assertThat(feed.media(video.id(), FeedMediaKind.VIDEO).contentType()).isEqualTo("video/mp4");
         assertThat(feed.media(video.id(), FeedMediaKind.POSTER).contentType()).isEqualTo("image/jpeg");
-        assertThat(feed.page(null, 12).items()).extracting(FeedPostDto::id).containsExactly(video.id());
+        assertThat(feed.page(null, null, 12).items()).extracting(FeedPostDto::id).containsExactly(video.id());
         assertThat(reactions.like(video.id()).liked()).isTrue();
         assertThat(reactions.comment(video.id(), "mine").canDelete()).isTrue();
     }
@@ -65,7 +65,7 @@ class FeedVisibilityIntegrationTest extends FeedIntegrationTest {
         assertThat(feed.get(post.id()).user().id()).isEqualTo(author.getId());
         assertThat(feed.media(post.id(), FeedMediaKind.VIDEO).bytes()).isEqualTo(mp4().length);
         assertThat(feed.media(post.id(), FeedMediaKind.POSTER).key()).startsWith("feed/" + author.getId() + "/");
-        assertThat(feed.page(null, 12).items()).extracting(FeedPostDto::id).containsExactly(post.id());
+        assertThat(feed.page(null, null, 12).items()).extracting(FeedPostDto::id).containsExactly(post.id());
         assertThat(reactions.like(post.id()).likeCount()).isEqualTo(1);
         assertThat(reactions.comment(post.id(), "nice").content()).isEqualTo("nice");
         assertThat(reactions.comments(post.id(), null, 20).items()).hasSize(1);
@@ -141,7 +141,7 @@ class FeedVisibilityIntegrationTest extends FeedIntegrationTest {
         assertThatThrownBy(() -> reactions.unlike(post.id())).isInstanceOf(NotFoundException.class);
         assertThatThrownBy(() -> reactions.comments(post.id(), null, 20)).isInstanceOf(NotFoundException.class);
         assertThatThrownBy(() -> reactions.comment(post.id(), "after")).isInstanceOf(NotFoundException.class);
-        assertThat(feed.page(null, 12).items()).isEmpty();
+        assertThat(feed.page(null, null, 12).items()).isEmpty();
     }
 
     @Test
@@ -209,7 +209,7 @@ class FeedVisibilityIntegrationTest extends FeedIntegrationTest {
         assertThatThrownBy(() -> feed.get(post.id())).isInstanceOf(NotFoundException.class);
         assertThatThrownBy(() -> feed.media(post.id(), FeedMediaKind.VIDEO)).isInstanceOf(NotFoundException.class);
         assertThatThrownBy(() -> reactions.like(post.id())).isInstanceOf(NotFoundException.class);
-        assertThat(feed.page(null, 12).items()).isEmpty();
+        assertThat(feed.page(null, null, 12).items()).isEmpty();
     }
 
     @Test

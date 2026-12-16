@@ -9,9 +9,10 @@ import type { ReportReason } from "../../types";
 type Target =
   | { kind: "USER"; userId: number; name: string }
   | { kind: "MESSAGE"; messageId: number; name: string }
-  | { kind: "POST"; postId: number; name: string };
+  | { kind: "POST"; postId: number; name: string }
+  | { kind: "COMMENT"; commentId: number; name: string };
 
-const TITLE = { MESSAGE: "Report message", POST: "Report post" };
+const TITLE = { MESSAGE: "Report message", POST: "Report post", COMMENT: "Report comment" };
 
 function Footer({ done, canSubmit, pending, onSubmit }: { done: boolean; canSubmit: boolean; pending: boolean; onSubmit: () => void }) {
   const close = useModalClose();
@@ -50,6 +51,7 @@ export default function ReportModal({ target, onClose }: { target: Target; onClo
         userId: target.kind === "USER" ? target.userId : undefined,
         messageId: target.kind === "MESSAGE" ? target.messageId : undefined,
         postId: target.kind === "POST" ? target.postId : undefined,
+        commentId: target.kind === "COMMENT" ? target.commentId : undefined,
         reason,
         details: details.trim() || undefined,
       }),

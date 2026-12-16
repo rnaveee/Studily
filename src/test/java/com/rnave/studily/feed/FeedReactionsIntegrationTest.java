@@ -315,7 +315,7 @@ class FeedReactionsIntegrationTest extends FeedIntegrationTest {
 
         as(author);
         assertThat(feed.get(post.id()).commentCount()).isEqualTo(2);
-        assertThat(feed.page(null, 12).items().get(0).commentCount()).isEqualTo(2);
+        assertThat(feed.page(null, null, 12).items().get(0).commentCount()).isEqualTo(2);
     }
 
     @Test

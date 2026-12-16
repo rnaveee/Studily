@@ -6,6 +6,7 @@ import type { Page } from "../../../types";
 import type { FeedComment, FeedLike, FeedMediaKind, FeedPost } from "./types";
 
 const PAGE_SIZE = 12;
+const PROFILE_PAGE_SIZE = 9;
 const COMMENT_PAGE_SIZE = 20;
 const STILL_KEEP_MS = 10 * 60_000;
 const CLIP_KEEP_MS = 60_000;
@@ -15,6 +16,7 @@ type CommentPages = InfiniteData<Page<FeedComment>, number | null>;
 
 export const feedKeys = {
   posts: ["feed", "posts"] as const,
+  userPosts: (userId: number) => ["feed", "posts", userId] as const,
   post: (id: number) => ["feed", "post", id] as const,
   comments: (id: number) => ["feed", "comments", id] as const,
   media: (id: number, kind: FeedMediaKind | null) => ["feed", "media", id, kind] as const,
@@ -24,13 +26,13 @@ export function isGone(error: unknown): boolean {
   return error instanceof ApiError && error.status === 404;
 }
 
-export function useFeed() {
+export function useFeed(userId?: number) {
   const { user, guest } = useAuth();
   return useInfiniteQuery({
-    queryKey: feedKeys.posts,
+    queryKey: userId === undefined ? feedKeys.posts : feedKeys.userPosts(userId),
     queryFn: ({ pageParam }) =>
       api.get<Page<FeedPost>>(
-        `/feed/posts?size=${PAGE_SIZE}${pageParam === null ? "" : `&before=${pageParam}`}`,
+        `/feed/posts?size=${userId === undefined ? PAGE_SIZE : `${PROFILE_PAGE_SIZE}&userId=${userId}`}${pageParam === null ? "" : `&before=${pageParam}`}`,
       ),
     initialPageParam: null as number | null,
     getNextPageParam: (last) => (last.hasMore ? last.items[last.items.length - 1]?.id : undefined),
@@ -39,7 +41,7 @@ export function useFeed() {
 }
 
 function patchPost(qc: QueryClient, postId: number, patch: (post: FeedPost) => FeedPost) {
-  qc.setQueryData<FeedPages>(feedKeys.posts, (feed) =>
+  qc.setQueriesData<FeedPages>({ queryKey: feedKeys.posts }, (feed) =>
     feed && {
       ...feed,
       pages: feed.pages.map((page) => ({
@@ -149,7 +151,7 @@ export function useDeletePost() {
   return useMutation({
     mutationFn: (postId: number) => api.del<void>(`/feed/posts/${postId}`),
     onSuccess: (_, postId) => {
-      qc.setQueryData<FeedPages>(feedKeys.posts, (feed) =>
+      qc.setQueriesData<FeedPages>({ queryKey: feedKeys.posts }, (feed) =>
         feed && {
           ...feed,
           pages: feed.pages.map((page) => ({ ...page, items: page.items.filter((p) => p.id !== postId) })),

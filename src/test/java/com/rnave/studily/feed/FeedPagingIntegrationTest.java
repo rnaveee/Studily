@@ -1,5 +1,6 @@
 package com.rnave.studily.feed;
 
+import com.rnave.studily.config.NotFoundException;
 import com.rnave.studily.config.PageResponse;
 import com.rnave.studily.feed.FeedDtos.FeedPostDto;
 import com.rnave.studily.friend.FriendRequest;
@@ -12,6 +13,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class FeedPagingIntegrationTest extends FeedIntegrationTest {
 
@@ -46,9 +48,9 @@ class FeedPagingIntegrationTest extends FeedIntegrationTest {
 
         as(me);
 
-        assertThat(ids(feed.page(null, 12))).containsExactly(c, b, a);
+        assertThat(ids(feed.page(null, null, 12))).containsExactly(c, b, a);
         as(friend);
-        assertThat(ids(feed.page(null, 12))).containsExactly(c, b, a);
+        assertThat(ids(feed.page(null, null, 12))).containsExactly(c, b, a);
     }
 
     @Test
@@ -66,7 +68,7 @@ class FeedPagingIntegrationTest extends FeedIntegrationTest {
         List<Integer> sizes = new ArrayList<>();
         PageResponse<FeedPostDto> page;
         do {
-            page = feed.page(cursor, 5);
+            page = feed.page(null, cursor, 5);
             sizes.add(page.items().size());
             seen.addAll(ids(page));
             cursor = page.items().isEmpty() ? null : page.items().get(page.items().size() - 1).id();
@@ -84,8 +86,8 @@ class FeedPagingIntegrationTest extends FeedIntegrationTest {
             insert(me);
         }
         as(me);
-        PageResponse<FeedPostDto> first = feed.page(null, 3);
-        PageResponse<FeedPostDto> second = feed.page(first.items().get(2).id(), 3);
+        PageResponse<FeedPostDto> first = feed.page(null, null, 3);
+        PageResponse<FeedPostDto> second = feed.page(null, first.items().get(2).id(), 3);
 
         assertThat(first.hasMore()).isTrue();
         assertThat(second.items()).hasSize(3);
@@ -99,18 +101,18 @@ class FeedPagingIntegrationTest extends FeedIntegrationTest {
         as(me);
 
         for (Long cursor : new Long[]{only, 1L, 0L, -7L, Long.MIN_VALUE}) {
-            PageResponse<FeedPostDto> page = feed.page(cursor, 12);
+            PageResponse<FeedPostDto> page = feed.page(null, cursor, 12);
             assertThat(page.items()).isEmpty();
             assertThat(page.hasMore()).isFalse();
         }
-        assertThat(ids(feed.page(Long.MAX_VALUE, 12))).containsExactly(only);
+        assertThat(ids(feed.page(null, Long.MAX_VALUE, 12))).containsExactly(only);
     }
 
     @Test
     void anEmptyFeedIsAnEmptyPage() {
         as(newUser("lonely"));
 
-        PageResponse<FeedPostDto> page = feed.page(null, 12);
+        PageResponse<FeedPostDto> page = feed.page(null, null, 12);
 
         assertThat(page.items()).isEmpty();
         assertThat(page.hasMore()).isFalse();
@@ -124,12 +126,12 @@ class FeedPagingIntegrationTest extends FeedIntegrationTest {
         }
         as(me);
 
-        assertThat(feed.page(null, 1000).items()).hasSize(FeedService.MAX_PAGE_SIZE);
-        assertThat(feed.page(null, Integer.MAX_VALUE).items()).hasSize(FeedService.MAX_PAGE_SIZE);
-        assertThat(feed.page(null, 0).items()).hasSize(1);
-        assertThat(feed.page(null, -3).items()).hasSize(1);
-        assertThat(feed.page(null, Integer.MIN_VALUE).items()).hasSize(1);
-        assertThat(feed.page(null, 24).hasMore()).isTrue();
+        assertThat(feed.page(null, null, 1000).items()).hasSize(FeedService.MAX_PAGE_SIZE);
+        assertThat(feed.page(null, null, Integer.MAX_VALUE).items()).hasSize(FeedService.MAX_PAGE_SIZE);
+        assertThat(feed.page(null, null, 0).items()).hasSize(1);
+        assertThat(feed.page(null, null, -3).items()).hasSize(1);
+        assertThat(feed.page(null, null, Integer.MIN_VALUE).items()).hasSize(1);
+        assertThat(feed.page(null, null, 24).hasMore()).isTrue();
     }
 
     @Test
@@ -140,16 +142,16 @@ class FeedPagingIntegrationTest extends FeedIntegrationTest {
             all.add(insert(me));
         }
         as(me);
-        PageResponse<FeedPostDto> first = feed.page(null, 3);
+        PageResponse<FeedPostDto> first = feed.page(null, null, 3);
         Long cursor = first.items().get(2).id();
 
         Long fresh = insert(me);
 
         as(me);
-        PageResponse<FeedPostDto> second = feed.page(cursor, 3);
+        PageResponse<FeedPostDto> second = feed.page(null, cursor, 3);
         assertThat(ids(first)).containsExactly(all.get(5), all.get(4), all.get(3));
         assertThat(ids(second)).containsExactly(all.get(2), all.get(1), all.get(0));
-        assertThat(ids(feed.page(null, 3)).get(0)).isEqualTo(fresh);
+        assertThat(ids(feed.page(null, null, 3)).get(0)).isEqualTo(fresh);
     }
 
     @Test
@@ -160,14 +162,14 @@ class FeedPagingIntegrationTest extends FeedIntegrationTest {
             all.add(insert(me));
         }
         as(me);
-        PageResponse<FeedPostDto> first = feed.page(null, 3);
+        PageResponse<FeedPostDto> first = feed.page(null, null, 3);
         Long cursor = first.items().get(2).id();
 
         feed.delete(all.get(5));
         feed.delete(all.get(3));
         feed.delete(all.get(1));
 
-        PageResponse<FeedPostDto> second = feed.page(cursor, 3);
+        PageResponse<FeedPostDto> second = feed.page(null, cursor, 3);
         assertThat(ids(second)).containsExactly(all.get(2), all.get(0));
         assertThat(second.hasMore()).isFalse();
     }
@@ -182,7 +184,7 @@ class FeedPagingIntegrationTest extends FeedIntegrationTest {
         as(me);
         feed.delete(all.get(2));
 
-        assertThat(ids(feed.page(all.get(2), 12))).containsExactly(all.get(1), all.get(0));
+        assertThat(ids(feed.page(null, all.get(2), 12))).containsExactly(all.get(1), all.get(0));
     }
 
     @Test
@@ -206,7 +208,7 @@ class FeedPagingIntegrationTest extends FeedIntegrationTest {
         as(me);
         feed.delete(deleted);
 
-        assertThat(ids(feed.page(null, 24))).containsExactly(keep);
+        assertThat(ids(feed.page(null, null, 24))).containsExactly(keep);
     }
 
     @Test
@@ -222,7 +224,7 @@ class FeedPagingIntegrationTest extends FeedIntegrationTest {
         reactions.comment(mine, "two");
 
         as(me);
-        List<FeedPostDto> seen = feed.page(null, 12).items();
+        List<FeedPostDto> seen = feed.page(null, null, 12).items();
 
         FeedPostDto first = seen.get(1);
         FeedPostDto second = seen.get(0);
@@ -235,5 +237,40 @@ class FeedPagingIntegrationTest extends FeedIntegrationTest {
         assertThat(second.mine()).isFalse();
         assertThat(second.likeCount()).isEqualTo(1);
         assertThat(second.commentCount()).isZero();
+    }
+
+    @Test
+    void oneFriendsPostsCanBePagedOnTheirOwn() {
+        User me = newUser("me");
+        User friend = friendOf(me);
+        User other = friendOf(me);
+        FeedPostDto first = postVideo(friend);
+        postVideo(other);
+        FeedPostDto second = postVideo(friend);
+        FeedPostDto mine = postVideo(me);
+
+        as(me);
+        PageResponse<FeedPostDto> page = feed.page(friend.getId(), null, 1);
+        assertThat(page.items()).extracting(FeedPostDto::id).containsExactly(second.id());
+        assertThat(page.hasMore()).isTrue();
+        PageResponse<FeedPostDto> last = feed.page(friend.getId(), second.id(), 1);
+        assertThat(last.items()).extracting(FeedPostDto::id).containsExactly(first.id());
+        assertThat(last.hasMore()).isFalse();
+        assertThat(feed.page(me.getId(), null, 12).items()).extracting(FeedPostDto::id).containsExactly(mine.id());
+    }
+
+    @Test
+    void postsOfSomeoneWhoIsNotAFriendAreNotFound() {
+        User me = newUser("me");
+        User stranger = newUser("stranger");
+        User pending = newUser("pending");
+        request(me, pending, FriendRequestStatus.PENDING);
+        postVideo(stranger);
+        postVideo(pending);
+
+        as(me);
+        for (Long id : List.of(stranger.getId(), pending.getId(), Long.MAX_VALUE)) {
+            assertThatThrownBy(() -> feed.page(id, null, 12)).isInstanceOf(NotFoundException.class);
+        }
     }
 }

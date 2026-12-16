@@ -38,7 +38,7 @@ class FeedModerationIntegrationTest extends FeedIntegrationTest {
 
     private void report(User reporter, Long postId, ReportReason reason, String details) {
         as(reporter);
-        reportService.create(new CreateReportRequest(ReportKind.POST, null, null, postId, reason, details));
+        reportService.create(new CreateReportRequest(ReportKind.POST, null, null, postId, null, reason, details));
     }
 
     private void report(User reporter, Long postId) {
@@ -205,7 +205,7 @@ class FeedModerationIntegrationTest extends FeedIntegrationTest {
         User friend = friendOf(author);
         User admin = newUser("admin");
         as(friend);
-        reportService.create(new CreateReportRequest(ReportKind.USER, author.getId(), null, null, ReportReason.SPAM, null));
+        reportService.create(new CreateReportRequest(ReportKind.USER, author.getId(), null, null, null, ReportReason.SPAM, null));
         Long userReport = reportRepository.findAll().stream().filter(r -> r.getKind() == ReportKind.USER)
                 .findFirst().orElseThrow().getId();
 

@@ -12,6 +12,8 @@ import ScheduleCard from "../../components/ScheduleCard";
 import type { Conversation, ProfileSchedule, Relationship } from "../../types";
 import { Spinner } from "../../components/Skeleton";
 import ProfileStatus from "../social/activity/ProfileStatus";
+import ProfilePosts from "../social/profile/ProfilePosts";
+import { FriendSessions } from "../social/profile/ProfileSessions";
 import StatusDot from "../social/activity/StatusDot";
 import { useFriendStatus } from "../social/activity/useActivity";
 import PublicSetsSection from "../learn/PublicSetsSection";
@@ -213,6 +215,16 @@ export default function UserProfilePage() {
           </div>
 
           <div className="min-w-0 space-y-4 lg:space-y-5">
+            {!guest && data.status === "FRIENDS" && (
+              <>
+                <ProfilePosts
+                  userId={id}
+                  title={`${data.user.name || data.user.username}'s posts`}
+                  emptyHint={`${data.user.name || data.user.username} hasn't posted yet.`}
+                />
+                <FriendSessions userId={id} name={data.user.name || data.user.username} />
+              </>
+            )}
             {schedule.data?.visible && schedule.data.semester ? (
               <ScheduleCard courses={schedule.data.courses} semesterLabel={schedule.data.semester.label} />
             ) : (

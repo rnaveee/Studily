@@ -65,7 +65,7 @@ export default function TermsPage() {
           <p>
             If you post to Social, the timelapse and photo are uploaded to Studily and kept in private
             storage. Only your current friends can see them, and the Studily team can if someone reports the
-            post. You can delete a post anytime, and we can remove posts that break these terms.
+            post. You can delete a post anytime, and we can remove posts and comments that break these terms.
             The{" "}
             <Link to="/privacy" className="text-accent transition-colors hover:text-accent-2">
               Privacy Policy

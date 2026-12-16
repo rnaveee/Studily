@@ -185,7 +185,7 @@ function ReportDrawer({ userId, onClose }: { userId: number; onClose: () => void
                   report={r}
                   checked={isChecked(r)}
                   onToggle={() => setSelection((s) => ({ ...s, [r.id]: !isChecked(r) }))}
-                  onPostRemoved={() => setSelection({})}
+                  onRemoved={() => setSelection({})}
                 />
               ))}
               {data.reports.length === 0 && <p className="text-[12px] text-fg-3">No reports.</p>}
@@ -246,18 +246,18 @@ function DeletedAccountPosts() {
   );
 }
 
-const KIND_LABEL = { USER: "Profile", MESSAGE: "Message", POST: "Post" };
+const KIND_LABEL = { USER: "Profile", MESSAGE: "Message", POST: "Post", COMMENT: "Comment" };
 
 function ReportCard({
   report: r,
   checked = false,
   onToggle,
-  onPostRemoved,
+  onRemoved,
 }: {
   report: AdminReport;
   checked?: boolean;
   onToggle?: () => void;
-  onPostRemoved?: () => void;
+  onRemoved?: () => void;
 }) {
   return (
     <div className="rounded-lg p-3 text-[12px]" style={{ background: "var(--surface-hi)" }}>
@@ -309,7 +309,9 @@ function ReportCard({
             </div>
           )}
 
-          {r.kind === "POST" && <ReportedPost report={r} onRemoved={onPostRemoved} />}
+          {r.kind === "COMMENT" && <ReportedComment report={r} onRemoved={onRemoved} />}
+
+          {r.kind === "POST" && <ReportedPost report={r} onRemoved={onRemoved} />}
 
           {r.hasEvidence && <EvidenceImage reportId={r.id} />}
 
@@ -325,21 +327,54 @@ function ReportCard({
   );
 }
 
-function ReportedPost({ report, onRemoved }: { report: AdminReport; onRemoved?: () => void }) {
+function useRemoveReported(reportId: number, what: "post" | "comment", onRemoved?: () => void) {
   const qc = useQueryClient();
-  const confirm = useConfirm();
-  const { post } = report;
-
-  const remove = useMutation({
-    mutationFn: () => api.del<void>(`/admin/reports/${report.id}/post`),
+  return useMutation({
+    mutationFn: () => api.del<void>(`/admin/reports/${reportId}/${what}`),
     onSuccess: () => {
-      toast.success("Post removed");
+      toast.success(what === "post" ? "Post removed" : "Comment removed");
       qc.invalidateQueries({ queryKey: ["admin", "reports"] });
       qc.invalidateQueries({ queryKey: ["admin", "report-case"] });
       qc.invalidateQueries({ queryKey: ["admin", "users"] });
       onRemoved?.();
     },
   });
+}
+
+function ReportedComment({ report, onRemoved }: { report: AdminReport; onRemoved?: () => void }) {
+  const confirm = useConfirm();
+  const remove = useRemoveReported(report.id, "comment", onRemoved);
+
+  async function askRemove() {
+    const ok = await confirm({
+      title: "Remove this comment?",
+      message: "Only this comment is deleted, and every open report on it will be closed as actioned.",
+      confirmLabel: "Remove comment",
+      danger: true,
+    });
+    if (ok) remove.mutate();
+  }
+
+  return (
+    <div className="space-y-2 rounded-md border border-line p-2">
+      <p className="whitespace-pre-wrap text-fg [overflow-wrap:anywhere]">{report.messageBody}</p>
+      <p className={report.commentExists ? "text-orange" : "text-fg-3"}>
+        {report.commentExists ? "Still on the post" : "Comment deleted"}
+        {report.messageCreatedAt && ` · written ${ago(report.messageCreatedAt)}`}
+      </p>
+      {report.commentExists && (
+        <button type="button" className="btn btn-danger" disabled={remove.isPending} onClick={askRemove}>
+          {remove.isPending ? "Removing…" : "Remove comment"}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function ReportedPost({ report, onRemoved }: { report: AdminReport; onRemoved?: () => void }) {
+  const confirm = useConfirm();
+  const { post } = report;
+  const remove = useRemoveReported(report.id, "post", onRemoved);
 
   async function askRemove() {
     const ok = await confirm({

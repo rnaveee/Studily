@@ -2,6 +2,8 @@ package com.rnave.studily.activity;
 
 import com.rnave.studily.activity.ActivityDtos.FriendActivityDto;
 import com.rnave.studily.activity.ActivityDtos.LiveSessionDto;
+import com.rnave.studily.activity.ActivityDtos.PastSessionDto;
+import com.rnave.studily.config.PageResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -36,5 +38,13 @@ class ActivityControllerTest {
         when(service.liveSession(7L)).thenReturn(dto);
 
         assertThat(controller.liveSession(7L)).isSameAs(dto);
+    }
+
+    @Test
+    void pastSessions_passesTheFriendAndPageThrough() {
+        PageResponse<PastSessionDto> page = new PageResponse<>(List.of(), false);
+        when(service.pastSessions(7L, 2, 5)).thenReturn(page);
+
+        assertThat(controller.pastSessions(7L, 2, 5)).isSameAs(page);
     }
 }

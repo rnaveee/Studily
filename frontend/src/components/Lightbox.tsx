@@ -7,10 +7,12 @@ const stop = (e: SyntheticEvent) => e.stopPropagation();
 export default function Lightbox({ url, alt, onClose }: { url: string; alt: string; onClose: () => void }) {
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      onClose();
     }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, [onClose]);
 
   return createPortal(

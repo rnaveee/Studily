@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type Ref } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type Ref } from "react";
 import { ChevronLeft, ChevronRight, Play, RotateCcw } from "lucide-react";
 import Lightbox from "../../../components/Lightbox";
 import { prefersReducedMotion } from "../../../lib/motion";
@@ -27,6 +27,8 @@ export default function PostMedia({
   playing,
   onPlay,
   onStop,
+  onOpen,
+  large = false,
 }: {
   post: FeedPost;
   index: number;
@@ -34,12 +36,15 @@ export default function PostMedia({
   playing: boolean;
   onPlay: () => void;
   onStop: () => void;
+  onOpen?: () => void;
+  large?: boolean;
 }) {
   const track = useRef<HTMLDivElement>(null);
   const arrow = useRef<HTMLButtonElement>(null);
   const keepFocus = useRef(false);
   const slides = slidesOf(post);
-  const [warm, setWarm] = useState(slides.length === 1);
+  const [warm, setWarm] = useState(slides.length === 1 || index > 0);
+  const first = useRef(index);
   const who = post.user.name || post.user.username;
 
   useEffect(() => {
@@ -47,6 +52,11 @@ export default function PostMedia({
     keepFocus.current = false;
     arrow.current?.focus({ preventScroll: true });
   }, [index]);
+
+  useLayoutEffect(() => {
+    const el = track.current;
+    if (el) el.scrollLeft = first.current * el.clientWidth;
+  }, []);
 
   function settle() {
     const el = track.current;
@@ -68,7 +78,9 @@ export default function PostMedia({
 
   return (
     <div
-      className="relative aspect-(--frame) w-full overflow-hidden bg-black sm:aspect-square"
+      className={`relative aspect-(--frame) w-full overflow-hidden bg-black ${
+        large ? "max-h-[70vh] lg:aspect-auto lg:h-full lg:max-h-none" : "sm:aspect-square"
+      }`}
       style={{ "--frame": frameRatio(post) } as CSSProperties}
       onPointerEnter={() => setWarm(true)}
       onFocus={() => setWarm(true)}
@@ -84,9 +96,9 @@ export default function PostMedia({
         {slides.map((slide, i) => (
           <div key={slide} inert={i !== index} className="relative h-full w-full shrink-0 snap-center snap-always overflow-hidden">
             {slide === "photo" ? (
-              <PhotoSlide postId={post.id} who={who} />
+              <PhotoSlide postId={post.id} who={who} onOpen={onOpen} />
             ) : (
-              <ClipSlide post={post} who={who} warm={warm} playing={playing && i === index} onPlay={onPlay} />
+              <ClipSlide post={post} who={who} warm={warm} playing={playing && i === index} onPlay={onPlay} onOpen={onOpen} />
             )}
           </div>
         ))}
@@ -141,7 +153,7 @@ function Still({ url, alt }: { url: string; alt: string }) {
   );
 }
 
-function PhotoSlide({ postId, who }: { postId: number; who: string }) {
+function PhotoSlide({ postId, who, onOpen }: { postId: number; who: string; onOpen?: () => void }) {
   const [zoomed, setZoomed] = useState(false);
   const photo = useFeedMedia(postId, "photo");
   const url = useObjectUrl(photo.data);
@@ -154,8 +166,9 @@ function PhotoSlide({ postId, who }: { postId: number; who: string }) {
       <Still url={url} alt={alt} />
       <button
         type="button"
-        onClick={() => setZoomed(true)}
-        aria-label="View photo full screen"
+        onClick={onOpen ?? (() => setZoomed(true))}
+        aria-label={onOpen ? `Open ${who}'s post` : "View photo full screen"}
+        aria-haspopup="dialog"
         className="absolute inset-0"
       />
       {zoomed && <Lightbox url={url} alt={alt} onClose={() => setZoomed(false)} />}
@@ -169,12 +182,14 @@ function ClipSlide({
   warm,
   playing,
   onPlay,
+  onOpen,
 }: {
   post: FeedPost;
   who: string;
   warm: boolean;
   playing: boolean;
   onPlay: () => void;
+  onOpen?: () => void;
 }) {
   const poster = useFeedMedia(post.id, post.hasPoster && warm ? "poster" : null);
   const url = useObjectUrl(poster.data);
@@ -189,11 +204,22 @@ function ClipSlide({
         post.hasPoster && <span className="skeleton absolute inset-0 block rounded-none" aria-busy="true" />
       )}
       {playing ? (
-        <ClipPlayer postId={post.id} poster={url} label={label} />
+        <>
+          <ClipPlayer postId={post.id} poster={url} label={label} controls={!onOpen} />
+          {onOpen && (
+            <button
+              type="button"
+              onClick={onOpen}
+              aria-label={`Open ${label}`}
+              aria-haspopup="dialog"
+              className="absolute inset-0"
+            />
+          )}
+        </>
       ) : (
         <button
           type="button"
-          onClick={onPlay}
+          onClick={onOpen ?? onPlay}
           aria-label={`Play ${label}`}
           className="group absolute inset-0 grid place-items-center"
         >
@@ -206,7 +232,17 @@ function ClipSlide({
   );
 }
 
-function ClipPlayer({ postId, poster, label }: { postId: number; poster: string | null; label: string }) {
+function ClipPlayer({
+  postId,
+  poster,
+  label,
+  controls,
+}: {
+  postId: number;
+  poster: string | null;
+  label: string;
+  controls: boolean;
+}) {
   const clip = useFeedMedia(postId, "video");
   const url = useObjectUrl(clip.data);
   const video = useRef<HTMLVideoElement>(null);
@@ -218,8 +254,10 @@ function ClipPlayer({ postId, poster, label }: { postId: number; poster: string 
     el.defaultMuted = true;
     el.muted = true;
     el.play().catch(() => {});
+    let seen = false;
     const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) el.pause();
+      if (entry.isIntersecting) seen = true;
+      else if (seen) el.pause();
     });
     observer.observe(el);
     return () => observer.disconnect();
@@ -240,7 +278,7 @@ function ClipPlayer({ postId, poster, label }: { postId: number; poster: string 
       ref={video}
       src={url}
       poster={poster ?? undefined}
-      controls
+      controls={controls}
       muted
       loop
       playsInline

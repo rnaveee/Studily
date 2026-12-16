@@ -1,12 +1,15 @@
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { api, ApiError } from "../../../lib/api";
-import type { FriendActivity, LiveSession } from "./types";
+import type { Page } from "../../../types";
+import type { FriendActivity, LiveSession, PastSession } from "./types";
 
 const FRIENDS_POLL_MS = 30_000;
 const SESSION_POLL_MS = 10_000;
+const PAST_PAGE_SIZE = 5;
 
 export const activityKeys = {
   friends: ["activity", "friends"] as const,
+  past: (userId: number) => ["activity", "past", userId] as const,
   session: (userId: number) => ["activity", "session", userId] as const,
 };
 
@@ -28,6 +31,19 @@ export function useFriendActivity(enabled: boolean) {
 export function useFriendStatus(userId: number, enabled: boolean): FriendActivity | undefined {
   const { data } = useFriendActivity(enabled);
   return enabled ? data?.find((f) => f.userId === userId) : undefined;
+}
+
+export function useFriendSessions(userId: number) {
+  return useInfiniteQuery({
+    queryKey: activityKeys.past(userId),
+    queryFn: ({ pageParam }) =>
+      api.get<Page<PastSession>>(
+        `/activity/friends/${userId}/sessions?page=${pageParam}&size=${PAST_PAGE_SIZE}`,
+      ),
+    initialPageParam: 0,
+    getNextPageParam: (last, all) => (last.hasMore ? all.length : undefined),
+    retry: (count, error) => !(error instanceof ApiError && error.status === 404) && count < 1,
+  });
 }
 
 export function useLiveSession(userId: number) {

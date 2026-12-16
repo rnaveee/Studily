@@ -66,8 +66,8 @@ const SHARING_ROWS: { key: SharingKey; label: string; hint: string }[] = [
   },
   {
     key: "shareSessionView",
-    label: "Let friends view my session",
-    hint: "Friends can open your timer and see how many tasks are done, never what they say.",
+    label: "Let friends view my sessions",
+    hint: "Friends can open your timer, and see when and how long you studied on your profile. They never see what your tasks say.",
   },
 ];
 

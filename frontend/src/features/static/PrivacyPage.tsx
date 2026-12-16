@@ -26,6 +26,11 @@ export default function PrivacyPage() {
           visible to other Studily users, for example on the schoolmates page. Your email, courses,
           notes, and assignments are private to you.
         </p>
+        <p>
+          Your friends can also see when you're online or studying, and your past study sessions on your
+          profile: when each one started, its type, and how long you studied. You can turn these off in
+          Settings.
+        </p>
       </Section>
 
       <Section title="Where it lives">
@@ -60,8 +65,8 @@ export default function PrivacyPage() {
         </p>
         <p>
           <span className="font-medium text-fg">Only your current friends can see your posts.</span> If you stop
-          being friends with someone, they can't see your posts anymore. If someone reports a post, the Studily
-          team can look at it.
+          being friends with someone, they can't see your posts anymore. If someone reports a post or a
+          comment, the Studily team can look at it.
         </p>
         <p>
           Everyone who can see a post can see its comments, who wrote them, and how many likes it has. You can

@@ -3,10 +3,12 @@ package com.rnave.studily.activity;
 import com.rnave.studily.activity.ActivityDtos.FriendActivityDto;
 import com.rnave.studily.activity.ActivityDtos.LiveBlockDto;
 import com.rnave.studily.activity.ActivityDtos.LiveSessionDto;
+import com.rnave.studily.activity.ActivityDtos.PastSessionDto;
 import com.rnave.studily.activity.ActivityRepository.FriendRow;
 import com.rnave.studily.activity.ActivityRepository.TaskCounts;
 import com.rnave.studily.config.CurrentUser;
 import com.rnave.studily.config.NotFoundException;
+import com.rnave.studily.config.PageResponse;
 import com.rnave.studily.conversation.ws.WsSessionRegistry;
 import com.rnave.studily.studysession.StudySession;
 import com.rnave.studily.studysession.StudySessionBlockRepository;
@@ -14,6 +16,8 @@ import com.rnave.studily.studysession.StudySessionRepository;
 import com.rnave.studily.studysession.StudySessionStatus;
 import com.rnave.studily.user.AvatarUrls;
 import com.rnave.studily.user.Flairs;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,10 +25,14 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class ActivityService {
 
+    private static final int MAX_PAGE_SIZE = 50;
+    private static final Set<StudySessionStatus> FINISHED = Set.of(
+            StudySessionStatus.COMPLETED, StudySessionStatus.ENDED, StudySessionStatus.EXPIRED);
     private static final Comparator<FriendActivityDto> LISTING = Comparator
             .comparing(FriendActivityDto::status)
             .thenComparing(ActivityService::displayName, String.CASE_INSENSITIVE_ORDER)
@@ -79,6 +87,20 @@ public class ActivityService {
                 session.getCreditedMinutes(), tasks.done(), tasks.total(), session.getUserPausedAt(), now);
     }
 
+    @Transactional(readOnly = true)
+    public PageResponse<PastSessionDto> pastSessions(Long friendId, int page, int size) {
+        FriendRow friend = activityRepository.findFriend(currentUser.id(), friendId, clock.instant())
+                .orElseThrow(() -> new NotFoundException("User not found"));
+        if (!sharesSessions(friend)) {
+            return new PageResponse<>(List.of(), false);
+        }
+        Slice<StudySession> sessions = sessionRepository
+                .findByUserIdAndStatusInAndCreditedMinutesGreaterThanOrderByStartedAtDescIdDesc(friendId, FINISHED, 0,
+                        PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), MAX_PAGE_SIZE)));
+        return new PageResponse<>(sessions.getContent().stream().map(PastSessionDto::from).toList(),
+                sessions.hasNext());
+    }
+
     private FriendActivityDto toDto(FriendRow friend) {
         return new FriendActivityDto(
                 friend.userId(), friend.username(), friend.name(),
@@ -101,7 +123,11 @@ public class ActivityService {
     }
 
     private static boolean isSessionViewable(FriendRow friend) {
-        return isStudying(friend) && friend.shareSessionView();
+        return isStudying(friend) && sharesSessions(friend);
+    }
+
+    private static boolean sharesSessions(FriendRow friend) {
+        return friend.shareSessionStatus() && friend.shareSessionView();
     }
 
     private static String displayName(FriendActivityDto friend) {

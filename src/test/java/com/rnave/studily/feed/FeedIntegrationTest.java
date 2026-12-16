@@ -110,7 +110,7 @@ abstract class FeedIntegrationTest {
     @AfterEach
     void cleanUp() {
         SecurityContextHolder.clearContext();
-        jdbc.update("DELETE FROM reports WHERE kind = 'POST'");
+        jdbc.update("DELETE FROM reports WHERE kind IN ('POST', 'COMMENT')");
         jdbc.update("DELETE FROM feed_posts");
         jdbc.update("DELETE FROM storage_trash");
         for (User user : users) {

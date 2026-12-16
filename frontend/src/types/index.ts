@@ -1322,7 +1322,7 @@ export interface FlashcardRunResult {
 }
 
 export type AccountStatus = "GOOD" | "SUSPENDED";
-export type ReportKind = "USER" | "MESSAGE" | "POST";
+export type ReportKind = "USER" | "MESSAGE" | "POST" | "COMMENT";
 export type ReportReason =
   | "SPAM"
   | "INAPPROPRIATE_AVATAR"
@@ -1401,6 +1401,7 @@ export interface AdminReport {
   resolvedBy: string | null;
   actionId: number | null;
   post: AdminReportedPost | null;
+  commentExists: boolean;
 }
 
 export interface AdminModerationAction {
