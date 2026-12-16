@@ -8,6 +8,8 @@ import { progressKeys } from "../../progress/useProgress";
 import { sessionClock } from "./sessionClock";
 import type { StudySessionDto, StudySessionResult, StudySessionTaskDto } from "../../../types";
 
+export type { Phase } from "./sessionClock";
+
 export function useSessionControls(session: StudySessionDto, receivedAt: number) {
   const qc = useQueryClient();
   const confirm = useConfirm();

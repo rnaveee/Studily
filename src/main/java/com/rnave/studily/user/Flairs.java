@@ -29,7 +29,10 @@ public class Flairs {
     }
 
     public FlairRef refOf(User u) {
-        String code = u.getEquippedFlairCode();
+        return refOf(u.getEquippedFlairCode());
+    }
+
+    public FlairRef refOf(String code) {
         if (code == null) {
             return null;
         }

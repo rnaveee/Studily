@@ -128,6 +128,32 @@ class EmailVerificationFilterTest {
     }
 
     @Test
+    void activityEndpoints_areBlockedForUnverifiedUsers() throws Exception {
+        authenticateAs(false);
+        for (String path : new String[] {"/api/activity/friends", "/api/activity/friends/9/session"}) {
+            HttpServletResponse response = mock(HttpServletResponse.class);
+            StringWriter body = new StringWriter();
+            when(response.getWriter()).thenReturn(new PrintWriter(body));
+
+            filter.doFilter(requestFor(path), response, filterChain);
+
+            verify(response).setStatus(HttpServletResponse.SC_FORBIDDEN);
+            assertThat(body.toString()).contains("EMAIL_UNVERIFIED").contains(EmailVerificationFilter.MESSAGE);
+        }
+        verify(filterChain, never()).doFilter(any(), any());
+    }
+
+    @Test
+    void activityEndpoints_areAllowedForVerifiedUsers() throws Exception {
+        authenticateAs(true);
+
+        filter.doFilter(requestFor("/api/activity/friends"), mock(HttpServletResponse.class), filterChain);
+        filter.doFilter(requestFor("/api/activity/friends/9/session"), mock(HttpServletResponse.class), filterChain);
+
+        verify(filterChain, times(2)).doFilter(any(), any());
+    }
+
+    @Test
     void messagingRemainsGatedWithItsOwnMessage() throws Exception {
         authenticateAs(false);
         HttpServletResponse response = mock(HttpServletResponse.class);
