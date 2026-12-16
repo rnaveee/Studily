@@ -44,7 +44,7 @@ export function useRoomPreview(code: string, enabled: boolean) {
     queryKey: roomKeys.preview(code),
     queryFn: () => api.get<RoomPreview>(`/study-rooms/${code}/preview`),
     enabled,
-    staleTime: 0,
+    staleTime: POLL_MS / 2,
     retry: retryUnlessRefused,
     refetchInterval: (q) => (q.state.data ? POLL_MS : false),
   });

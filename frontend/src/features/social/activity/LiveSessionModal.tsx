@@ -46,7 +46,7 @@ export default function LiveSessionModal({ friend, onClose }: { friend: FriendAc
 
       {ended ? (
         <p role="status" className="py-8 text-center text-[13px] text-fg-2">
-          This session has ended.
+          This session is paused or has ended.
         </p>
       ) : data ? (
         <LiveSessionView session={data} receivedAt={dataUpdatedAt} />

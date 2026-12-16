@@ -396,7 +396,9 @@ function PrivacySection() {
           <label key={key} className="flex items-center justify-between gap-4 p-4">
             <span>
               <span className="block text-[14px] font-medium text-fg">{label}</span>
-              <span className="mt-0.5 block text-[12px] text-fg-3">{hint}</span>
+              <span className="mt-0.5 block text-[12px] text-fg-3">
+                {locked ? "Turn on \"Show friends when I'm studying\" to use this." : hint}
+              </span>
             </span>
             <Toggle
               checked={!locked && (current[key] ?? true)}
