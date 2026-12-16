@@ -31,6 +31,7 @@ import type {
 
 const PREF_ROWS: { key: keyof NotificationPrefs; label: string; hint: string }[] = [
   { key: "messages", label: "DMs + group chats", hint: "New messages from friends and groups" },
+  { key: "socialFeed", label: "Social feed", hint: "Likes and comments on your posts" },
   { key: "classReminders", label: "Class reminders", hint: "1 hour before each class" },
   { key: "eventDayOf", label: "Day of events", hint: "The morning of a calendar event" },
   { key: "itemWeekAhead", label: "Assignments and exams", hint: "7 days before a due date" },

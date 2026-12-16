@@ -1,27 +1,30 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
 import type { LucideIcon } from "lucide-react";
+import { isAt } from "../lib/paths";
 
-type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean };
+type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean; also?: string[] };
 type SubLink = { label: string; to: string };
 
 export default function MobileFooter({
   nav,
   subLinks,
   dots,
+  dotLabels,
   hidden,
   onCopyrightTap,
 }: {
   nav: NavItem[];
   subLinks: SubLink[];
   dots: Record<string, boolean>;
+  dotLabels: Record<string, string>;
   hidden: boolean;
   onCopyrightTap: () => void;
 }) {
   const { pathname } = useLocation();
   if (hidden) return null;
 
-  const activeIndex = nav.findIndex(({ to, end }) =>
-    end ? pathname === to : pathname === to || pathname.startsWith(`${to}/`),
+  const activeIndex = nav.findIndex(({ to, end, also = [] }) =>
+    end ? pathname === to : isAt(pathname, [to, ...also]),
   );
 
   return (
@@ -47,7 +50,7 @@ export default function MobileFooter({
             }}
           />
         )}
-        {nav.map(({ to, label, icon: Icon, end }) => (
+        {nav.map(({ to, label, icon: Icon, end, also }) => (
           <NavLink
             key={to}
             to={to}
@@ -56,7 +59,7 @@ export default function MobileFooter({
             className={({ isActive }) =>
               [
                 "press flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-medium transition-colors",
-                isActive ? "text-accent" : "text-fg-3",
+                isActive || isAt(pathname, also) ? "text-accent" : "text-fg-3",
               ].join(" ")
             }
           >
@@ -66,7 +69,10 @@ export default function MobileFooter({
                 <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-red" />
               )}
             </span>
-            <span>{label}</span>
+            <span>
+              {label}
+              {dots[to] && <span className="sr-only">, {dotLabels[to]}</span>}
+            </span>
           </NavLink>
         ))}
       </nav>

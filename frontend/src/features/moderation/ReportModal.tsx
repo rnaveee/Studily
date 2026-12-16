@@ -8,7 +8,10 @@ import type { ReportReason } from "../../types";
 
 type Target =
   | { kind: "USER"; userId: number; name: string }
-  | { kind: "MESSAGE"; messageId: number; name: string };
+  | { kind: "MESSAGE"; messageId: number; name: string }
+  | { kind: "POST"; postId: number; name: string };
+
+const TITLE = { MESSAGE: "Report message", POST: "Report post" };
 
 function Footer({ done, canSubmit, pending, onSubmit }: { done: boolean; canSubmit: boolean; pending: boolean; onSubmit: () => void }) {
   const close = useModalClose();
@@ -46,6 +49,7 @@ export default function ReportModal({ target, onClose }: { target: Target; onClo
         kind: target.kind,
         userId: target.kind === "USER" ? target.userId : undefined,
         messageId: target.kind === "MESSAGE" ? target.messageId : undefined,
+        postId: target.kind === "POST" ? target.postId : undefined,
         reason,
         details: details.trim() || undefined,
       }),
@@ -55,7 +59,7 @@ export default function ReportModal({ target, onClose }: { target: Target; onClo
   return (
     <Modal
       onClose={onClose}
-      title={target.kind === "USER" ? `Report @${target.name}` : "Report message"}
+      title={target.kind === "USER" ? `Report @${target.name}` : TITLE[target.kind]}
       size="md"
       footer={
         <Footer done={done} canSubmit={valid} pending={submit.isPending} onSubmit={() => submit.mutate()} />
@@ -68,7 +72,7 @@ export default function ReportModal({ target, onClose }: { target: Target; onClo
           <div className="grid gap-2" role="radiogroup" aria-label="Reason for report">
             {options.map((r) => {
               const active = reason === r.value;
-              const label = target.kind === "MESSAGE" && r.messageLabel ? r.messageLabel : r.label;
+              const label = target.kind !== "USER" && r.messageLabel ? r.messageLabel : r.label;
               return (
                 <button
                   key={r.value}

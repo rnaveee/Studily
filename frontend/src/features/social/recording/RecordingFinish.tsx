@@ -302,7 +302,7 @@ function FinishBody({
               <button
                 type="button"
                 onClick={() => download(video, "timelapse")}
-                className="btn btn-primary min-w-[calc(50%-4px)] flex-1"
+                className={`btn min-w-[calc(50%-4px)] flex-1 ${actions ? "btn-ghost" : "btn-primary"}`}
                 style={{ minHeight: 44 }}
               >
                 <Download size={15} aria-hidden />
@@ -313,7 +313,7 @@ function FinishBody({
               <button
                 type="button"
                 onClick={() => download(photo, "photo")}
-                className={`btn min-w-[calc(50%-4px)] flex-1 ${video ? "btn-ghost" : "btn-primary"}`}
+                className={`btn min-w-[calc(50%-4px)] flex-1 ${video || actions ? "btn-ghost" : "btn-primary"}`}
                 style={{ minHeight: 44 }}
               >
                 <Download size={15} aria-hidden />
