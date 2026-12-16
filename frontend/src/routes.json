@@ -135,6 +135,7 @@
     "/imports/:id",
     "/messages",
     "/messages/:id",
+    "/rooms/:code",
     "/study",
     "/study/flashcards",
     "/flashcards",

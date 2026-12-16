@@ -7,6 +7,8 @@ import { api, ApiError } from "../../../lib/api";
 import { ringtoneLabel, unlockAudio } from "../../../lib/ringtones";
 import { useSessionSounds } from "../../../lib/sessionSounds";
 import { progressKeys } from "../../progress/useProgress";
+import RecordPrompt from "../../social/recording/RecordPrompt";
+import { beginRecording, canRecord, discardPrepared } from "../../social/recording/recorder";
 import AlarmSoundsEditor from "./AlarmSoundsEditor";
 import { formatMinutes } from "./sessionFormat";
 import type { StartStudySessionRequest, StudySessionDto, StudySessionMode } from "../../../types";
@@ -54,18 +56,23 @@ function StartForm({ initialTasks }: { initialTasks?: string[] }) {
   );
   const [draft, setDraft] = useState("");
   const [soundsOpen, setSoundsOpen] = useState(false);
+  const [askRecord, setAskRecord] = useState(false);
   const sounds = useSessionSounds();
   const draftRef = useRef<HTMLInputElement>(null);
   const nextId = useRef(MAX_TASKS);
 
   const start = useMutation({
-    mutationFn: (req: StartStudySessionRequest) => api.post<StudySessionDto>("/study-sessions", req),
-    onSuccess: (session) => {
+    mutationFn: ({ req }: { req: StartStudySessionRequest; record: boolean }) =>
+      api.post<StudySessionDto>("/study-sessions", req),
+    onSuccess: (session, { record }) => {
+      if (record) beginRecording(session);
       qc.setQueryData(progressKeys.activeSession, session);
       qc.invalidateQueries({ queryKey: progressKeys.history });
       close();
     },
     onError: (err) => {
+      discardPrepared();
+      setAskRecord(false);
       if (err instanceof ApiError && err.status === 409) {
         qc.invalidateQueries({ queryKey: progressKeys.activeSession });
         close();
@@ -82,21 +89,29 @@ function StartForm({ initialTasks }: { initialTasks?: string[] }) {
 
   function submit() {
     unlockAudio();
+    if (canRecord()) setAskRecord(true);
+    else startNow(false);
+  }
+
+  function startNow(record: boolean) {
     const pending = draft.trim();
     const list = [...tasks.map((t) => t.text), ...(pending && tasks.length < MAX_TASKS ? [pending] : [])]
       .map((t) => t.trim())
       .filter(Boolean)
       .slice(0, MAX_TASKS);
-    start.mutate(
-      mode === "POMODORO"
-        ? { mode, blocks, tasks: list }
-        : { mode, minutes, tasks: list },
-    );
+    start.mutate({
+      req: mode === "POMODORO" ? { mode, blocks, tasks: list } : { mode, minutes, tasks: list },
+      record,
+    });
   }
 
   const focus = mode === "POMODORO" ? blocks * POMO_BLOCK : minutes;
   const breaks = mode === "POMODORO" ? (blocks - 1) * POMO_BREAK : 0;
   const full = tasks.length >= MAX_TASKS;
+
+  if (askRecord) {
+    return <RecordPrompt onSkip={() => startNow(false)} onReady={() => startNow(true)} />;
+  }
 
   return (
     <>

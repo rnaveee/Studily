@@ -15,6 +15,7 @@ import SupportStudilyPage from "./features/support/SupportStudilyPage";
 import InviteLanding from "./features/support/InviteLanding";
 import InstallPage from "./features/static/InstallPage";
 import ChangelogPage from "./features/static/ChangelogPage";
+import RoomPage from "./features/social/rooms/RoomPage";
 import NotFoundPage from "./features/static/NotFoundPage";
 import LoginPage from "./features/auth/LoginPage";
 import SignupPage from "./features/auth/SignupPage";
@@ -184,6 +185,7 @@ export const appRoutes = (
       <Route path="/imports/:id" element={<ImportReviewPage />} />
       <Route path="/messages" element={<VerifyGate><MessagesPage /></VerifyGate>} />
       <Route path="/messages/:id" element={<VerifyGate><ConversationPage /></VerifyGate>} />
+      <Route path="/rooms/:code" element={<VerifyGate><RoomPage /></VerifyGate>} />
       <Route path="/study" element={<LearnPage />} />
       <Route path="/study/flashcards" element={<FlashcardsPage />} />
       <Route path="/flashcards" element={<Navigate to="/study/flashcards" replace />} />

@@ -1228,6 +1228,7 @@ export interface StudySessionDto {
   blocks: StudySessionBlockDto[];
   userPausedAt: string | null;
   serverNow: string;
+  roomCode?: string | null;
 }
 
 export interface StudySessionSummaryDto {
