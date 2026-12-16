@@ -2,11 +2,12 @@ import { useSyncExternalStore } from "react";
 import { toast } from "../../../lib/toast";
 import type { StudySessionDto } from "../../../types";
 import {
+  cameraPermission,
   cameraProblem,
   cameraSupported,
-  CAMERA_PROBLEM_TEXT,
   findWideLens,
   openCamera,
+  problemText,
   setZoom,
   stopStream,
   trackFacing,
@@ -212,7 +213,7 @@ function start(meta: RecordingMeta, camera: PreparedCamera) {
       paused: false,
       busy: false,
       failures: 0,
-      nextAt: Date.now(),
+      nextAt: performance.now(),
       release: () => {},
     };
     recordings.set(meta.sessionId, meta);
@@ -232,7 +233,7 @@ function attach(recording: ActiveRecording): () => void {
   const { track } = recording;
   const onMute = () => refreshPhase(recording);
   const onUnmute = () => {
-    recording.nextAt = Date.now() + WARM_UP_MS;
+    recording.nextAt = performance.now() + WARM_UP_MS;
     refreshPhase(recording);
   };
   const onEnded = () => {
@@ -380,7 +381,7 @@ async function grab(recording: ActiveRecording): Promise<boolean> {
 
 async function capture(recording: ActiveRecording) {
   const { track, meta } = recording;
-  const now = Date.now();
+  const now = performance.now();
   if (active !== recording || recording.busy || recording.paused) return;
   if (track.muted || track.readyState !== "live" || now < recording.nextAt - 50) return;
   recording.busy = true;
@@ -393,7 +394,7 @@ async function capture(recording: ActiveRecording) {
     if (active !== recording || recording.paused) return;
     const next: RecordingMeta = {
       ...meta,
-      updatedAt: now,
+      updatedAt: Date.now(),
       nextSeq: meta.nextSeq + 1,
       count: meta.count + 1,
       bytes: meta.bytes + data.byteLength,
@@ -463,12 +464,7 @@ function recover(recording: ActiveRecording, returning: boolean) {
 }
 
 async function resumeIfAllowed() {
-  try {
-    const permission = await navigator.permissions.query({ name: "camera" as PermissionName });
-    if (permission.state === "granted") await reopen(false);
-  } catch {
-    return;
-  }
+  if ((await cameraPermission())?.state === "granted") await reopen(false);
 }
 
 async function reopen(tell: boolean) {
@@ -494,7 +490,7 @@ async function reopen(tell: boolean) {
     }
     start(meta, { stream, deviceId: meta.deviceId, facing: trackFacing(track) ?? meta.facing, lens: meta.lens });
   } catch (error) {
-    if (tell) toast.error(CAMERA_PROBLEM_TEXT[cameraProblem(error)]);
+    if (tell) toast.error(problemText(cameraProblem(error)));
   } finally {
     if (state.resuming) update({ resuming: false });
   }
@@ -532,7 +528,7 @@ function setPaused(recording: ActiveRecording, paused: boolean) {
   recording.paused = paused;
   recording.track.enabled = !paused;
   if (!paused) {
-    recording.nextAt = Date.now() + WARM_UP_MS;
+    recording.nextAt = performance.now() + WARM_UP_MS;
     recording.video.play().catch(() => {});
   }
   refreshPhase(recording);
@@ -602,10 +598,17 @@ export async function syncAccount(nextUserId: number | null): Promise<void> {
     }
     const metas = await listRecordings();
     if (run !== accountRun) return;
-    const oldest = Date.now() - KEEP_MS;
+    const now = Date.now();
     for (const meta of metas) {
-      if (meta.userId !== nextUserId || meta.updatedAt < oldest) await removeRecording(meta.sessionId);
-      else if (run === accountRun && !recordings.has(meta.sessionId)) recordings.set(meta.sessionId, meta);
+      if (meta.userId !== nextUserId || now - meta.updatedAt > KEEP_MS) {
+        await removeRecording(meta.sessionId);
+        continue;
+      }
+      if (meta.updatedAt > now) {
+        meta.updatedAt = now;
+        await saveRecording(meta);
+      }
+      if (run === accountRun && !recordings.has(meta.sessionId)) recordings.set(meta.sessionId, meta);
     }
   } catch {
     return;

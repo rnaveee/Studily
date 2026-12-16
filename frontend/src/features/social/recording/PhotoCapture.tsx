@@ -3,28 +3,47 @@ import { Camera, ImagePlus, RefreshCw, X } from "lucide-react";
 import { downscalePhoto, isImageFile } from "../../studilybot/photo";
 import CameraPreview from "./CameraPreview";
 import {
-  CAMERA_PROBLEM_TEXT,
   cameraProblem,
   cameraSupported,
   listCameras,
   openCamera,
+  problemText,
   stopStream,
   trackFacing,
   type CameraChoice,
+  type CameraProblem,
 } from "./camera";
 import { FramePainter, toJpeg } from "./frame";
+import { useCameraGranted, WaitingForCamera } from "./permission";
+
+type CloseReason = CameraProblem | "stopped" | "photo";
 
 const PHOTO_LIMIT = { short: 1200, long: 1600 };
 const PHOTO_QUALITY = 0.88;
+
+function closeText(reason: CloseReason): string {
+  if (reason === "stopped") return "Your camera turned off.";
+  if (reason === "photo") return "We couldn't take that photo. Try again.";
+  return problemText(reason);
+}
 
 export default function PhotoCapture({ onPhoto }: { onPhoto: (photo: Blob) => void }) {
   const [shooting, setShooting] = useState(false);
   const [reading, setReading] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const [blocked, setBlocked] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  useCameraGranted(() => {
+    if (!blocked) return;
+    setBlocked(false);
+    setProblem(null);
+    setShooting(true);
+  });
 
   async function pickFile(file: File | undefined) {
     if (!file) return;
+    setBlocked(false);
     setProblem(null);
     if (!isImageFile(file)) {
       setProblem("That file isn't a picture.");
@@ -49,7 +68,8 @@ export default function PhotoCapture({ onPhoto }: { onPhoto: (photo: Blob) => vo
         }}
         onClose={(reason) => {
           setShooting(false);
-          setProblem(reason ?? null);
+          setBlocked(reason === "denied");
+          setProblem(reason ? closeText(reason) : null);
         }}
       />
     );
@@ -62,6 +82,7 @@ export default function PhotoCapture({ onPhoto }: { onPhoto: (photo: Blob) => vo
           <button
             type="button"
             onClick={() => {
+              setBlocked(false);
               setProblem(null);
               setShooting(true);
             }}
@@ -104,7 +125,7 @@ export default function PhotoCapture({ onPhoto }: { onPhoto: (photo: Blob) => vo
   );
 }
 
-function PhotoBooth({ onPhoto, onClose }: { onPhoto: (photo: Blob) => void; onClose: (problem?: string) => void }) {
+function PhotoBooth({ onPhoto, onClose }: { onPhoto: (photo: Blob) => void; onClose: (reason?: CloseReason) => void }) {
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [canFlip, setCanFlip] = useState(false);
   const [busy, setBusy] = useState(true);
@@ -133,14 +154,14 @@ function PhotoBooth({ onPhoto, onClose }: { onPhoto: (photo: Blob) => void; onCl
         }
         live.current = next;
         next.getVideoTracks()[0].addEventListener("ended", () => {
-          if (live.current === next) close.current("Your camera turned off.");
+          if (live.current === next) close.current("stopped");
         });
         setStream(next);
         setBusy(false);
         const cameras = await listCameras();
         if (turn === run.current) setCanFlip(cameras.length > 1);
       } catch (error) {
-        if (turn === run.current) close.current(CAMERA_PROBLEM_TEXT[cameraProblem(error)]);
+        if (turn === run.current) close.current(cameraProblem(error));
       }
     },
     [release],
@@ -178,7 +199,7 @@ function PhotoBooth({ onPhoto, onClose }: { onPhoto: (photo: Blob) => void; onCl
       painter.paint(video, video.videoWidth, video.videoHeight);
       onPhoto(await toJpeg(painter.canvas, PHOTO_QUALITY));
     } catch {
-      close.current("We couldn't take that photo. Try again.");
+      close.current("photo");
     }
   }
 
@@ -191,7 +212,7 @@ function PhotoBooth({ onPhoto, onClose }: { onPhoto: (photo: Blob) => void; onCl
       {stream ? (
         <CameraPreview stream={stream} lens="normal" label="Photo preview" />
       ) : (
-        <p className="px-6 text-center text-[13px] text-white/80">Waiting for your camera…</p>
+        <WaitingForCamera />
       )}
       <button
         type="button"

@@ -20,7 +20,7 @@ import {
   type FinishedMedia,
 } from "./recorder";
 import type { RecordingMeta } from "./store";
-import type { StudySessionRecap } from "../../../types";
+import type { StudySessionDto, StudySessionRecap } from "../../../types";
 
 export interface RecordingFinishProps {
   sessionId: number;
@@ -67,12 +67,17 @@ export default function RecordingFinish({ sessionId, onDone, actions }: Recordin
   );
 }
 
-function elapsedMinutes(from: string, to: number): number {
-  return Math.max(1, Math.round((to - Date.parse(from)) / 60_000));
+function lengthLabel(meta: RecordingMeta, session: StudySessionDto | undefined): string | null {
+  if (session && session.creditedMinutes > 0) return `Studied ${formatMinutes(session.creditedMinutes)}`;
+  const onServer = session?.endedAt ? Date.parse(session.endedAt) - Date.parse(session.startedAt) : NaN;
+  const elapsed = onServer > 0 ? onServer : meta.updatedAt - meta.createdAt;
+  return elapsed > 0 ? `Session ${formatMinutes(Math.max(1, elapsed / 60_000))}` : null;
 }
 
-function formatStart(iso: string): string {
-  return new Date(iso).toLocaleString(undefined, {
+function startLabel(iso: string | undefined): string | null {
+  const start = new Date(iso ?? NaN);
+  if (Number.isNaN(start.getTime())) return null;
+  return start.toLocaleString(undefined, {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -82,7 +87,8 @@ function formatStart(iso: string): string {
 }
 
 function fileName(meta: RecordingMeta, kind: "timelapse" | "photo", type: string): string {
-  const day = new Date(meta.startedAt);
+  const started = new Date(meta.startedAt);
+  const day = Number.isNaN(started.getTime()) ? new Date() : started;
   const stamp = [day.getFullYear(), day.getMonth() + 1, day.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
   const extension = type.includes("mp4") ? "mp4" : type.includes("webm") ? "webm" : "jpg";
   return `studily-${kind}-${stamp}.${extension}`;
@@ -138,15 +144,13 @@ function FinishBody({
         })
         .catch(() => null);
       const session = recap?.session;
-      const ended = session?.endedAt ? Date.parse(session.endedAt) : meta.updatedAt;
-      const minutes = session?.creditedMinutes || elapsedMinutes(meta.startedAt, ended);
       const { renderClip } = await import("./clip");
       const clip = await renderClip(
         meta,
         {
           ...person.current,
-          length: `Studied ${formatMinutes(minutes)}`,
-          started: formatStart(meta.startedAt),
+          length: lengthLabel(meta, session),
+          started: startLabel(session?.startedAt) ?? startLabel(meta.startedAt),
         },
         (fraction) => {
           if (!control.signal.aborted) setProgress(fraction);

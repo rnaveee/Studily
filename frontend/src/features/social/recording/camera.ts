@@ -1,3 +1,5 @@
+import { isIos, isStandalone } from "../../../lib/pwa";
+
 export type Facing = "user" | "environment";
 export type Lens = "normal" | "wide" | "fisheye";
 export type CameraProblem = "denied" | "missing" | "busy" | "failed";
@@ -32,12 +34,45 @@ export function cameraProblem(error: unknown): CameraProblem {
   return "failed";
 }
 
-export const CAMERA_PROBLEM_TEXT: Record<CameraProblem, string> = {
-  denied: "Camera access is blocked. Allow it for Studily in your browser settings, then try again.",
+function deniedText(): string {
+  if (isIos()) {
+    if (isStandalone()) {
+      return "Camera access is blocked. In your device's Settings, open Safari, then Camera, and allow it. Then reopen Studily.";
+    }
+    if (/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent)) {
+      return "Camera access is blocked. In your device's Settings, open this browser and turn on Camera, then reload the page.";
+    }
+    return "Camera access is blocked. Open the page menu in the address bar, choose Website Settings and allow Camera, then reload.";
+  }
+  if (isStandalone()) {
+    return "Camera access is blocked. Allow Camera for Studily in the app menu or your device settings, then reopen it.";
+  }
+  return "Camera access is blocked. Select the icon next to the address bar, allow Camera, then reload the page.";
+}
+
+const PROBLEM_TEXT: Record<Exclude<CameraProblem, "denied">, string> = {
   missing: "We couldn't find a camera on this device.",
   busy: "Your camera is being used by another app. Close it there, then try again.",
   failed: "Your camera didn't start.",
 };
+
+export function problemText(problem: CameraProblem): string {
+  return problem === "denied" ? deniedText() : PROBLEM_TEXT[problem];
+}
+
+export function waitingHint(): string {
+  return isIos() || isStandalone()
+    ? "Look for a message asking to use your camera, and allow it."
+    : "Your browser may be asking in the address bar. Look for a camera icon there and allow it.";
+}
+
+export async function cameraPermission(): Promise<PermissionStatus | null> {
+  try {
+    return await navigator.permissions.query({ name: "camera" as PermissionName });
+  } catch {
+    return null;
+  }
+}
 
 export function stopStream(stream: MediaStream | null | undefined) {
   stream?.getTracks().forEach((track) => track.stop());

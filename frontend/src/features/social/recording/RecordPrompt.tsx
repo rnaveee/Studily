@@ -4,11 +4,11 @@ import { CameraOff, Video } from "lucide-react";
 import SegmentedToggle from "../../../components/SegmentedToggle";
 import CameraPreview from "./CameraPreview";
 import {
-  CAMERA_PROBLEM_TEXT,
   cameraProblem,
   findWideLens,
   listCameras,
   openCamera,
+  problemText,
   setZoom,
   stopStream,
   trackFacing,
@@ -18,6 +18,7 @@ import {
   type Lens,
   type WideLens,
 } from "./camera";
+import { useCameraGranted, WaitingForCamera } from "./permission";
 import { checkStorage, discardPrepared, prepareCamera } from "./recorder";
 
 export interface RecordPromptProps {
@@ -31,6 +32,7 @@ interface LiveCamera {
   facing: Facing | null;
 }
 
+const GRANT_GRACE_MS = 1500;
 const STORAGE_PROBLEM = "This browser isn't letting Studily save a recording on this device.";
 
 export default function RecordPrompt({ onSkip, onReady }: RecordPromptProps) {
@@ -101,9 +103,12 @@ function CameraSetup({ leaving, onSkip, onReady }: { leaving: boolean; onSkip: (
   const [wide, setWide] = useState<WideLens>({ kind: "effect" });
   const [lens, setLens] = useState<Lens>("normal");
   const [problem, setProblem] = useState<string | null>(null);
+  const [blocked, setBlocked] = useState(false);
   const [busy, setBusy] = useState(true);
   const run = useRef(0);
   const handedOver = useRef(false);
+  const waiting = useRef(true);
+  waiting.current = busy && !camera && !leaving;
   const normalId = useRef<string | null>(null);
   const selectId = useId();
 
@@ -111,6 +116,7 @@ function CameraSetup({ leaving, onSkip, onReady }: { leaving: boolean; onSkip: (
     const turn = ++run.current;
     setBusy(true);
     setProblem(null);
+    setBlocked(false);
     discardPrepared();
     setCamera(null);
     try {
@@ -149,8 +155,9 @@ function CameraSetup({ leaving, onSkip, onReady }: { leaving: boolean; onSkip: (
       if (turn !== run.current) return;
       discardPrepared();
       setCamera(null);
+      setBlocked(cameraProblem(error) === "denied");
       const storage = error instanceof Error && error.message === STORAGE_PROBLEM;
-      setProblem(storage ? STORAGE_PROBLEM : CAMERA_PROBLEM_TEXT[cameraProblem(error)]);
+      setProblem(storage ? STORAGE_PROBLEM : problemText(cameraProblem(error)));
     } finally {
       if (turn === run.current) setBusy(false);
     }
@@ -163,6 +170,18 @@ function CameraSetup({ leaving, onSkip, onReady }: { leaving: boolean; onSkip: (
       if (!handedOver.current) discardPrepared();
     };
   }, [open]);
+
+  useCameraGranted(() => {
+    if (leaving || handedOver.current) return;
+    if (blocked) {
+      void open({}, "normal");
+      return;
+    }
+    const turn = run.current;
+    window.setTimeout(() => {
+      if (turn === run.current && waiting.current) void open({}, "normal");
+    }, GRANT_GRACE_MS);
+  });
 
   async function pickLens(next: Lens) {
     if (!camera || next === lens) return;
@@ -206,7 +225,7 @@ function CameraSetup({ leaving, onSkip, onReady }: { leaving: boolean; onSkip: (
           {camera ? (
             <CameraPreview stream={camera.stream} lens={lens} label="Camera preview" />
           ) : (
-            <p className="px-6 text-center text-[13px] text-white/80">Waiting for your camera…</p>
+            <WaitingForCamera />
           )}
         </div>
       )}

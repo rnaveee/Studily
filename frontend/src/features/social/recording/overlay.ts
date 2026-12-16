@@ -5,8 +5,8 @@ const FACE = "#4f46e5";
 export interface ClipLabel {
   name: string;
   avatarUrl: string | null;
-  length: string;
-  started: string;
+  length: string | null;
+  started: string | null;
 }
 
 async function loadLogo(): Promise<HTMLImageElement | null> {
@@ -31,11 +31,16 @@ async function loadFace(url: string | null): Promise<ImageBitmap | null> {
   }
 }
 
+function characters(text: string): string[] {
+  if (typeof Intl.Segmenter !== "function") return Array.from(text);
+  return Array.from(new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text), (part) => part.segment);
+}
+
 function fit(context: CanvasRenderingContext2D, text: string, max: number): string {
   if (context.measureText(text).width <= max) return text;
-  let cut = text;
-  while (cut.length > 1 && context.measureText(`${cut}…`).width > max) cut = cut.slice(0, -1);
-  return `${cut}…`;
+  const kept = characters(text);
+  while (kept.length > 1 && context.measureText(`${kept.join("")}…`).width > max) kept.pop();
+  return `${kept.join("")}…`;
 }
 
 export async function buildOverlay(width: number, height: number, label: ClipLabel): Promise<HTMLCanvasElement> {
@@ -92,7 +97,7 @@ export async function buildOverlay(width: number, height: number, label: ClipLab
     context.fillStyle = "#ffffff";
     context.font = `700 ${40 * unit}px ${SANS}`;
     context.textAlign = "center";
-    context.fillText((label.name || "?").charAt(0).toUpperCase(), cx, cy + 2 * unit);
+    context.fillText((characters(label.name.trim())[0] ?? "?").toUpperCase(), cx, cy + 2 * unit);
   }
   context.restore();
 
@@ -102,10 +107,14 @@ export async function buildOverlay(width: number, height: number, label: ClipLab
   context.fillStyle = "#ffffff";
   context.textAlign = "left";
   context.textBaseline = "alphabetic";
-  context.font = `700 ${36 * unit}px ${SANS}`;
-  context.fillText(fit(context, label.length, max), left, cy - 4 * unit);
-  context.fillStyle = "rgba(255,255,255,0.86)";
-  context.font = `500 ${25 * unit}px ${SANS}`;
-  context.fillText(fit(context, label.started, max), left, cy + 31 * unit);
+  if (label.length) {
+    context.font = `700 ${36 * unit}px ${SANS}`;
+    context.fillText(fit(context, label.length, max), left, label.started ? cy - 4 * unit : cy + 13 * unit);
+  }
+  if (label.started) {
+    context.fillStyle = "rgba(255,255,255,0.86)";
+    context.font = `500 ${25 * unit}px ${SANS}`;
+    context.fillText(fit(context, label.started, max), left, label.length ? cy + 31 * unit : cy + 9 * unit);
+  }
   return canvas;
 }
