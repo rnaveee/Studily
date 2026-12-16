@@ -1,11 +1,12 @@
-import { useState, type ReactNode } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useEffect, useState, type ReactNode } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { Check, Copy, DoorClosed, ImageDown, Link2, Share2, Users, Zap } from "lucide-react";
 import Avatar from "../../../components/Avatar";
 import QueryError from "../../../components/QueryError";
 import { Skeleton } from "../../../components/Skeleton";
 import { ApiError } from "../../../lib/api";
 import { useAuth } from "../../../lib/auth";
+import { forgetRoom } from "../../../lib/next";
 import { toast } from "../../../lib/toast";
 import ActiveSessionCard from "../../learn/sessions/ActiveSessionCard";
 import { formatMinutes } from "../../learn/sessions/sessionFormat";
@@ -20,9 +21,30 @@ import { isMissing, MAX_PEOPLE, useRoom, useRoomPreview } from "./useRoom";
 import type { Room, RoomPreview } from "./types";
 
 export default function RoomPage() {
+  const { user, guest } = useAuth();
   const enabled = useProgressEnabled();
   const code = cleanRoomCode(useParams().code ?? "");
+  const settled = !!user?.emailVerified && user.welcomed !== false;
 
+  useEffect(() => {
+    if (settled) forgetRoom();
+  }, [settled]);
+
+  if (!user && guest) {
+    return (
+      <Notice icon={<Users size={20} />} title="Sign in to join this study room">
+        <p>You're looking around as a guest. Log in or make a free account and we'll bring you back here.</p>
+        <div className="flex gap-2">
+          <Link to="/login" className="btn btn-ghost min-h-[44px] flex-1">
+            Log in
+          </Link>
+          <Link to="/signup" className="btn btn-primary min-h-[44px] flex-1">
+            Sign up
+          </Link>
+        </div>
+      </Notice>
+    );
+  }
   if (!enabled) return <NotFoundPage />;
   if (code.length !== ROOM_CODE_LENGTH) return <RoomMissing />;
   return <RoomGate key={code} code={code} />;

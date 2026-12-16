@@ -13,6 +13,7 @@ import {
   demoWeights,
 } from "./demo";
 import { SUSPENDED_EVENT } from "./moderation";
+import { rememberRoom } from "./next";
 
 const TOKEN_KEY = "studily.token";
 const GUEST_KEY = "studily.guest";
@@ -205,6 +206,7 @@ async function request<T>(method: string, path: string, body?: unknown, keepaliv
       setToken(null);
       setAdminToken(null);
       setGuestMode(false);
+      rememberRoom(window.location.pathname);
       if (window.location.pathname !== "/login") window.location.replace("/login?expired=1");
       throw new ApiError(401, "Session expired");
     }
