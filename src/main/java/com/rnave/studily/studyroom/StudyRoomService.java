@@ -178,6 +178,7 @@ public class StudyRoomService {
                 .filter(s -> StudySessionService.OPEN.contains(s.getStatus()))
                 .toList();
         Map<Long, StudySession> openByUser = byUser(open);
+        boolean viewerIn = openByUser.containsKey(viewerId);
         List<Long> openIds = open.stream().map(StudySession::getId).toList();
         Map<Long, List<StudySessionBlock>> blocks = blockRepository.findBySessionIdInOrderByBlockIndex(openIds).stream()
                 .collect(Collectors.groupingBy(b -> b.getSession().getId()));
@@ -188,14 +189,15 @@ public class StudyRoomService {
                 .map(StudyRoomMember::getUser)
                 .map(u -> {
                     StudySession session = openByUser.get(u.getId());
+                    RoomMemberSessionDto shown = session == null ? null : RoomMemberSessionDto.from(session,
+                            blocks.getOrDefault(session.getId(), List.of()),
+                            tasks.getOrDefault(session.getId(), List.of()), now);
                     return new RoomMemberDto(u.getId(), u.getUsername(), u.getName(), AvatarUrls.of(u),
                             flairs.refOf(u),
                             session != null && StudySessionService.isRunning(session),
                             session != null,
                             minutes.getOrDefault(u.getId(), 0),
-                            session == null ? null : RoomMemberSessionDto.from(session,
-                                    blocks.getOrDefault(session.getId(), List.of()),
-                                    tasks.getOrDefault(session.getId(), List.of()), now));
+                            shown == null || viewerIn ? shown : shown.withoutTaskText());
                 })
                 .sorted(Comparator.comparing(RoomMemberDto::inRoom).reversed())
                 .toList();

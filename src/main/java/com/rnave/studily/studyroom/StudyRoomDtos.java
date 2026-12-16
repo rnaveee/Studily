@@ -67,6 +67,11 @@ public class StudyRoomDtos {
                     (int) tasks.stream().filter(t -> t.getDoneAt() != null).count(), tasks.size(),
                     tasks.stream().map(RoomTaskDto::from).toList(), s.getUserPausedAt(), now);
         }
+
+        RoomMemberSessionDto withoutTaskText() {
+            return new RoomMemberSessionDto(mode, status, plannedBlocks, blockMinutes, breakMinutes, currentBlock,
+                    startedAt, blocks, creditedMinutes, tasksDone, tasksTotal, List.of(), userPausedAt, serverNow);
+        }
     }
 
     public record RoomMemberDto(
