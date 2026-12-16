@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { Check, Clock, Coffee, Pause, Play, Plus, X } from "lucide-react";
 import { formatMs } from "../../../lib/pomodoro";
-import type { Phase } from "./useSessionControls";
+import type { ClockSession, Phase } from "./sessionClock";
 import type { StudySessionDto, StudySessionTaskDto } from "../../../types";
 
 const MAX_TASKS = 10;
@@ -107,7 +107,7 @@ export function BlockRow({
   startMs,
   dueMs,
 }: {
-  session: StudySessionDto;
+  session: ClockSession & Pick<StudySessionDto, "plannedBlocks" | "creditedMinutes">;
   phase: Phase;
   now: number;
   startMs: number;

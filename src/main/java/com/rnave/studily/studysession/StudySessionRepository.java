@@ -48,4 +48,10 @@ public interface StudySessionRepository extends JpaRepository<StudySession, Long
                                    @Param("minMinutes") int minMinutes);
 
     boolean existsByUserIdAndStatus(Long userId, StudySessionStatus status);
+
+    long countByRoomIdAndStatusIn(Long roomId, Collection<StudySessionStatus> s);
+
+    List<StudySession> findByRoomIdAndStatusIn(Long roomId, Collection<StudySessionStatus> s);
+
+    List<StudySession> findByRoomId(Long roomId);
 }

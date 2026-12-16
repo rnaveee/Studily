@@ -5,6 +5,7 @@ import { ArrowRight, CalendarDays, Camera, Check, ChevronDown, Globe, PencilLine
 import Modal from "../../components/Modal";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
+import { takeNext } from "../../lib/next";
 import { applyDelta } from "../../lib/progressDelta";
 import { welcomeTour } from "../../lib/welcomeTour";
 import CanvasImportForm from "../canvas/CanvasImportForm";
@@ -523,7 +524,7 @@ function FinishSlide() {
       </p>
       <button
         type="button"
-        onClick={() => navigate("/dashboard", { replace: true })}
+        onClick={() => navigate(takeNext() ?? "/dashboard", { replace: true })}
         className="btn btn-primary btn-lg mt-8 w-full sm:w-auto"
         style={{ minHeight: 48 }}
       >

@@ -154,6 +154,35 @@ class EmailVerificationFilterTest {
     }
 
     @Test
+    void roomEndpoints_areBlockedForUnverifiedUsers() throws Exception {
+        authenticateAs(false);
+        for (String path : new String[] {"/api/study-rooms", "/api/study-rooms/ABCD2345",
+                "/api/study-rooms/ABCD2345/preview", "/api/study-rooms/ABCD2345/join",
+                "/api/study-rooms/ABCD2345/leave"}) {
+            HttpServletResponse response = mock(HttpServletResponse.class);
+            StringWriter body = new StringWriter();
+            when(response.getWriter()).thenReturn(new PrintWriter(body));
+
+            filter.doFilter(requestFor(path), response, filterChain);
+
+            verify(response).setStatus(HttpServletResponse.SC_FORBIDDEN);
+            assertThat(body.toString()).contains("EMAIL_UNVERIFIED").contains(EmailVerificationFilter.ROOM_MESSAGE);
+        }
+        verify(filterChain, never()).doFilter(any(), any());
+    }
+
+    @Test
+    void roomEndpoints_areAllowedForVerifiedUsers() throws Exception {
+        authenticateAs(true);
+
+        filter.doFilter(requestFor("/api/study-rooms"), mock(HttpServletResponse.class), filterChain);
+        filter.doFilter(requestFor("/api/study-rooms/ABCD2345/join"), mock(HttpServletResponse.class), filterChain);
+        filter.doFilter(requestFor("/api/study-rooms/ABCD2345"), mock(HttpServletResponse.class), filterChain);
+
+        verify(filterChain, times(3)).doFilter(any(), any());
+    }
+
+    @Test
     void messagingRemainsGatedWithItsOwnMessage() throws Exception {
         authenticateAs(false);
         HttpServletResponse response = mock(HttpServletResponse.class);

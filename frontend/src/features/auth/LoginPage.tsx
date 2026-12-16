@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../lib/auth";
 import { ApiError } from "../../lib/api";
-import { takeNext } from "../../lib/next";
+import { peekNext, takeNext } from "../../lib/next";
 
 export default function LoginPage() {
   const { user, login, continueAsGuest } = useAuth();
@@ -12,20 +12,22 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [destination, setDestination] = useState("/dashboard");
 
   useEffect(() => {
     if (params.get("expired") === "1") setError("Your session expired. Please sign in again.");
   }, [params]);
 
-  if (user) return <Navigate to="/dashboard" replace />;
+  if (user) return <Navigate to={destination} replace />;
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     setBusy(true);
+    setDestination(peekNext() ?? "/dashboard");
     try {
       await login(email, password);
-      navigate(takeNext() ?? "/dashboard");
+      takeNext();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Login failed");
     } finally {
