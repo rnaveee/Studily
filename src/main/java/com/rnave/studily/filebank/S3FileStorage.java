@@ -1,5 +1,6 @@
 package com.rnave.studily.filebank;
 
+import org.springframework.core.io.InputStreamSource;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
 import software.amazon.awssdk.core.checksums.RequestChecksumCalculation;
@@ -11,6 +12,9 @@ import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.net.URI;
 
 public class S3FileStorage implements FileStorage {
@@ -44,6 +48,32 @@ public class S3FileStorage implements FileStorage {
                         .contentType(contentType)
                         .build(),
                 RequestBody.fromBytes(data));
+    }
+
+    @Override
+    public void put(String key, InputStreamSource source, long size, String contentType) {
+        s3.putObject(PutObjectRequest.builder()
+                        .bucket(bucket)
+                        .key(key)
+                        .contentType(contentType)
+                        .build(),
+                RequestBody.fromContentProvider(() -> newStream(source), size, contentType));
+    }
+
+    @Override
+    public InputStream open(String key) {
+        return s3.getObject(GetObjectRequest.builder()
+                .bucket(bucket)
+                .key(key)
+                .build());
+    }
+
+    private static InputStream newStream(InputStreamSource source) {
+        try {
+            return source.getInputStream();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     @Override

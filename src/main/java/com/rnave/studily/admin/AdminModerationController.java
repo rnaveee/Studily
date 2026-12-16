@@ -7,14 +7,20 @@ import com.rnave.studily.admin.AdminDtos.ModerationResult;
 import com.rnave.studily.admin.AdminDtos.Paged;
 import com.rnave.studily.admin.AdminDtos.ReportCase;
 import com.rnave.studily.admin.AdminDtos.ReportGroupRow;
+import com.rnave.studily.admin.AdminDtos.ReportRow;
+import com.rnave.studily.feed.FeedMediaKind;
+import com.rnave.studily.feed.FeedMediaResponses;
 import com.rnave.studily.moderation.ModerationService;
+import com.rnave.studily.moderation.ReportedPostService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import org.springframework.core.io.Resource;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -25,18 +31,26 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+import java.util.Locale;
+
 @RestController
 @RequestMapping("/api/admin")
 public class AdminModerationController {
 
     private final AdminReportService reportService;
     private final ModerationService moderationService;
+    private final ReportedPostService reportedPosts;
+    private final FeedMediaResponses mediaResponses;
     private final AdminAuditService auditService;
 
     public AdminModerationController(AdminReportService reportService, ModerationService moderationService,
+                                     ReportedPostService reportedPosts, FeedMediaResponses mediaResponses,
                                      AdminAuditService auditService) {
         this.reportService = reportService;
         this.moderationService = moderationService;
+        this.reportedPosts = reportedPosts;
+        this.mediaResponses = mediaResponses;
         this.auditService = auditService;
     }
 
@@ -67,6 +81,23 @@ public class AdminModerationController {
                 .header(HttpHeaders.CONTENT_DISPOSITION, "inline")
                 .header("X-Content-Type-Options", "nosniff")
                 .body(evidence.data());
+    }
+
+    @GetMapping("/reports/deleted-accounts")
+    public List<ReportRow> deletedAccountPosts() {
+        return reportService.deletedAccountPosts();
+    }
+
+    @GetMapping("/reports/{id}/post/{kind:video|poster|photo}")
+    public ResponseEntity<Resource> postMedia(@PathVariable Long id, @PathVariable String kind) {
+        return mediaResponses.of(reportedPosts.media(id, FeedMediaKind.valueOf(kind.toUpperCase(Locale.ROOT))));
+    }
+
+    @DeleteMapping("/reports/{id}/post")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removePost(@PathVariable Long id, HttpServletRequest request) {
+        auditService.record(AdminController.admin(request), request, "POST_REMOVE", "report:" + id, null);
+        reportedPosts.remove(AdminController.admin(request), id);
     }
 
     @PostMapping("/users/{id}/moderation")

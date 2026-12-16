@@ -35,6 +35,8 @@ public class NotificationPrefsController {
         updated.setItemWeekAhead(body.itemWeekAhead());
         updated.setExamDayOf(body.examDayOf());
         updated.setExamCountdown(body.examCountdown() == null || body.examCountdown());
+        updated.setSocialFeed(body.socialFeed() == null
+                ? prefsService.prefsFor(currentUser.id()).isSocialFeed() : body.socialFeed());
         return PrefsDto.from(prefsService.update(currentUser.id(), updated));
     }
 
@@ -44,12 +46,13 @@ public class NotificationPrefsController {
             @NotNull Boolean eventDayOf,
             @NotNull Boolean itemWeekAhead,
             @NotNull Boolean examDayOf,
-            Boolean examCountdown) {
+            Boolean examCountdown,
+            Boolean socialFeed) {
 
         static PrefsDto from(NotificationPrefs prefs) {
             return new PrefsDto(prefs.isMessages(), prefs.isClassReminders(),
                     prefs.isEventDayOf(), prefs.isItemWeekAhead(), prefs.isExamDayOf(),
-                    prefs.isExamCountdown());
+                    prefs.isExamCountdown(), prefs.isSocialFeed());
         }
     }
 }

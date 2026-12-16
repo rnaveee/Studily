@@ -3,14 +3,14 @@ import { Page, Section } from "./shell";
 
 export default function PrivacyPage() {
   return (
-    <Page title="Privacy Policy" intro="Last updated December 15, 2026">
+    <Page title="Privacy Policy" intro="Last updated December 16, 2026">
       <Section title="What we collect">
         <p>Studily stores the information you give it so the app can work:</p>
         <ul className="list-disc space-y-1.5 pl-5">
           <li><span className="font-medium text-fg">Account info</span>: name, email, username, and password (stored only as a secure hash).</li>
           <li><span className="font-medium text-fg">Profile info</span>: school, year, major, bio, and profile picture, if you choose to add them.</li>
           <li><span className="font-medium text-fg">Academic data</span>: your semesters, courses, class schedule, assignments, exams, and notes.</li>
-          <li><span className="font-medium text-fg">Social data</span>: friend requests and friendships within the app.</li>
+          <li><span className="font-medium text-fg">Social data</span>: friend requests and friendships within the app, the study sessions you post, and your likes and comments.</li>
         </ul>
       </Section>
 
@@ -45,9 +45,34 @@ export default function PrivacyPage() {
         <p>
           The pictures, the timelapse made from them and any photo you add are kept in your browser on your
           own device. They are <span className="font-medium text-fg">not sent to Studily</span> unless you
-          post them. If you share or download them, you decide where they go. Leftover pictures are deleted
+          post them to Social. When you post, only the finished timelapse, its cover picture and your photo are
+          sent, never the still pictures. If you share or download them, you decide where they go. Leftover pictures are deleted
           from your device when you finish with the recording, when you sign out, or the next time you open
           Studily after 7 days.
+        </p>
+      </Section>
+
+      <Section title="Posts on Social">
+        <p>
+          When you post a study session, Studily stores the clip and its cover picture, the photo if you added
+          one, when the session started and how long you studied. Location data is removed from photos before
+          they're saved. Files are kept in private cloud storage and have no public link.
+        </p>
+        <p>
+          <span className="font-medium text-fg">Only your current friends can see your posts.</span> If you stop
+          being friends with someone, they can't see your posts anymore. If someone reports a post, the Studily
+          team can look at it.
+        </p>
+        <p>
+          Everyone who can see a post can see its comments, who wrote them, and how many likes it has. You can
+          delete your own comments and any comment on your posts. The person who posted is told who liked it or
+          commented.
+        </p>
+        <p>
+          You can delete a post anytime. It disappears right away, and its files, likes and comments are
+          deleted within a few minutes. Deleting your account deletes all your posts, likes and comments too.
+          If a post has been reported, it's kept out of sight until we've reviewed the report, and then it's
+          deleted.
         </p>
       </Section>
 

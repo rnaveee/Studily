@@ -1,9 +1,13 @@
 package com.rnave.studily.filebank;
 
+import org.springframework.core.io.InputStreamSource;
+
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.regex.Pattern;
 
 public final class LocalFileStorage implements FileStorage {
@@ -30,6 +34,20 @@ public final class LocalFileStorage implements FileStorage {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    @Override
+    public void put(String key, InputStreamSource source, long size, String contentType) throws IOException {
+        Path target = resolve(key);
+        Files.createDirectories(target.getParent());
+        try (InputStream in = source.getInputStream()) {
+            Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);
+        }
+    }
+
+    @Override
+    public InputStream open(String key) throws IOException {
+        return Files.newInputStream(resolve(key));
     }
 
     @Override

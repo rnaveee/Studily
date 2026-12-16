@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Bell, CalendarClock, ChevronRight, Inbox, Megaphone, UserPlus, X, type LucideIcon } from "lucide-react";
+import { Bell, CalendarClock, ChevronRight, Heart, Inbox, Megaphone, MessageCircle, UserPlus, X, type LucideIcon } from "lucide-react";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { formatDateTimeFull, timeAgo } from "../lib/format";
@@ -21,6 +21,8 @@ const TYPE_STYLE: Partial<Record<NotificationKind, { icon: LucideIcon; color: st
   FRIEND_REQUEST: { icon: UserPlus, color: "var(--green)", fallback: "New friend request" },
   FEED_REVIEW: { icon: Inbox, color: "var(--orange)", fallback: "New items to review" },
   FEED_UPDATE: { icon: CalendarClock, color: "var(--blue-vivid)", fallback: "Deadlines changed" },
+  POST_LIKE: { icon: Heart, color: "var(--red)", fallback: "New like" },
+  POST_COMMENT: { icon: MessageCircle, color: "var(--accent)", fallback: "New comment" },
 };
 
 type Row =

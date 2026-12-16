@@ -1,5 +1,6 @@
 import RecordingFinish from "./recording/RecordingFinish";
 import { hasRecording } from "./recording/recorder";
+import PostToFeed from "./feed/PostToFeed";
 import RoomEndCard from "./rooms/RoomEndCard";
 
 export function hasAfterSession(sessionId: number, roomCode: string | null): boolean {
@@ -16,5 +17,7 @@ export default function AfterSession({
   onDone: () => void;
 }) {
   if (roomCode !== null) return <RoomEndCard sessionId={sessionId} roomCode={roomCode} onDone={onDone} />;
-  return <RecordingFinish sessionId={sessionId} onDone={onDone} />;
+  return (
+    <RecordingFinish sessionId={sessionId} onDone={onDone} actions={<PostToFeed sessionId={sessionId} />} />
+  );
 }
