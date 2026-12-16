@@ -70,13 +70,14 @@ export default function ActiveSessionCard({
       <div className="mt-3 grid grid-cols-1 items-center gap-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-6">
         <Ring {...ringProps} />
 
-        <div className="min-w-0 space-y-3">
+        <div className="session-controls min-w-0 space-y-3">
           {blocks}
-          {actions}
+          <div className="session-live">
+            <div className="min-w-0 space-y-3">{actions}</div>
+            <SelfView session={session} covered={expanded} />
+          </div>
         </div>
       </div>
-
-      <SelfView session={session} covered={expanded} />
 
       <div className="mt-4 border-t border-line pt-3">{tasks}</div>
 
