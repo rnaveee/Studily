@@ -255,6 +255,25 @@ class StudyRoomLifecycleTest extends StudyRoomIntegrationTest {
     }
 
     @Test
+    void room_keepsTodoTextFromSomeoneWhoLeft() {
+        User host = newUser("host");
+        User guest = newUser("guest");
+        RoomEntryDto entry = create(host, 1, "host secret");
+        join(guest, entry.room().code(), 1, "guest secret");
+
+        assertThat(member(view(guest, entry.room().code()), host).session().tasks())
+                .extracting(t -> t.text()).containsExactly("host secret");
+
+        leave(guest, entry.room().code());
+        RoomDto afterLeaving = view(guest, entry.room().code());
+
+        assertThat(member(afterLeaving, host).session().tasks()).isEmpty();
+        assertThat(member(afterLeaving, host).session().tasksTotal()).isEqualTo(1);
+        assertThat(member(view(host, entry.room().code()), host).session().tasks())
+                .extracting(t -> t.text()).containsExactly("host secret");
+    }
+
+    @Test
     void leave_endsTheCallersSessionOnly() {
         User host = newUser("host");
         User guest = newUser("guest");
