@@ -45,7 +45,8 @@ export default function PrivacyPage() {
         <p>
           The pictures, the timelapse made from them and any photo you add are kept in your browser on your
           own device. They are <span className="font-medium text-fg">not sent to Studily</span> unless you
-          post them. If you share or download them, you decide where they go. Leftover pictures are deleted
+          post them to Social. When you post, only the finished timelapse, its cover picture and your photo are
+          sent, never the still pictures. If you share or download them, you decide where they go. Leftover pictures are deleted
           from your device when you finish with the recording, when you sign out, or the next time you open
           Studily after 7 days.
         </p>
@@ -55,7 +56,7 @@ export default function PrivacyPage() {
         <p>
           When you post a study session, Studily stores the clip and its cover picture, the photo if you added
           one, when the session started and how long you studied. Location data is removed from photos before
-          they're saved. Files are kept in private storage at our hosting provider.
+          they're saved. Files are kept in private cloud storage and have no public link.
         </p>
         <p>
           <span className="font-medium text-fg">Only your current friends can see your posts.</span> If you stop
@@ -68,9 +69,10 @@ export default function PrivacyPage() {
           commented.
         </p>
         <p>
-          You can delete a post anytime. It disappears right away with its likes and comments, and its files are deleted within a few
-          minutes. Deleting your account deletes all your posts, likes and comments too. If a post has been reported, its files are
-          kept until we've reviewed the report, and then they're deleted.
+          You can delete a post anytime. It disappears right away, and its files, likes and comments are
+          deleted within a few minutes. Deleting your account deletes all your posts, likes and comments too.
+          If a post has been reported, it's kept out of sight until we've reviewed the report, and then it's
+          deleted.
         </p>
       </Section>
 
