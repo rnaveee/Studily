@@ -3,7 +3,7 @@ import { Page, Section } from "./shell";
 
 export default function TermsPage() {
   return (
-    <Page title="Terms of Service" intro="Last updated October 14, 2026">
+    <Page title="Terms of Service" intro="Last updated December 15, 2026">
       <Section title="1. Accepting these terms">
         <p>
           By creating an account or using Studily, you agree to these Terms of Service and to the{" "}
@@ -55,7 +55,27 @@ export default function TermsPage() {
         </p>
       </Section>
 
-      <Section title="6. Changes and contact">
+      <div id="recording">
+        <Section title="6. Recording study sessions">
+          <p>
+            You can choose to record a study session with your camera. Studily takes still pictures during
+            the session and turns them into a short timelapse. It never records sound. The pictures, the
+            timelapse and any photo you add stay on your device until you post or share them.
+          </p>
+          <p>
+            <span className="font-medium text-fg">You are responsible for what you record.</span> That
+            means everyone who appears in the picture, and having permission both from them and to record
+            in the place where you are. Libraries, cafés, workplaces and other private establishments can
+            have their own rules about cameras.
+          </p>
+          <p>
+            Studily is not liable for recordings made in private establishments, or for recordings made,
+            posted or shared without the permission they needed.
+          </p>
+        </Section>
+      </div>
+
+      <Section title="7. Changes and contact">
         <p>
           These terms may be updated as Studily grows; meaningful changes will be reflected on this
           page. Questions? Email{" "}

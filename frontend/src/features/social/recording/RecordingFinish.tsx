@@ -1,11 +1,340 @@
-import { useEffect } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Download, RotateCcw, Share2, Trash2 } from "lucide-react";
+import Modal, { useModalClose } from "../../../components/Modal";
+import { api } from "../../../lib/api";
+import { useAuth } from "../../../lib/auth";
+import { useConfirm } from "../../../lib/confirm";
+import { prefersReducedMotion } from "../../../lib/motion";
+import { downloadImage } from "../../../lib/shareImage";
+import { toast } from "../../../lib/toast";
+import { formatMinutes } from "../../learn/sessions/sessionFormat";
+import PhotoCapture from "./PhotoCapture";
+import {
+  discardRecording,
+  getFinishedMedia,
+  getRecording,
+  isMediaSaved,
+  markMediaSaved,
+  setFinishedMedia,
+  type FinishedMedia,
+} from "./recorder";
+import type { RecordingMeta } from "./store";
+import type { StudySessionRecap } from "../../../types";
 
 export interface RecordingFinishProps {
   sessionId: number;
   onDone: () => void;
+  actions?: ReactNode;
 }
 
-export default function RecordingFinish({ onDone }: RecordingFinishProps) {
-  useEffect(onDone, [onDone]);
-  return null;
+const NO_MEDIA: FinishedMedia = { video: null, poster: null, photo: null, width: 0, height: 0, durationMs: 0 };
+
+export default function RecordingFinish({ sessionId, onDone, actions }: RecordingFinishProps) {
+  const confirm = useConfirm();
+  const [meta] = useState(() => getRecording(sessionId));
+
+  useEffect(() => {
+    if (!meta) onDone();
+  }, [meta, onDone]);
+
+  if (!meta) return null;
+
+  async function beforeClose() {
+    if (isMediaSaved(sessionId)) return true;
+    return confirm({
+      title: "Leave without saving?",
+      message: "Your recording only exists on this device and will be deleted.",
+      confirmLabel: "Delete and leave",
+      cancelLabel: "Stay",
+      danger: true,
+    });
+  }
+
+  return (
+    <Modal
+      title="Your study timelapse"
+      size="md"
+      variant="sheet"
+      beforeClose={beforeClose}
+      onClose={() => {
+        void discardRecording(sessionId);
+        onDone();
+      }}
+    >
+      <FinishBody meta={meta} actions={actions} beforeClose={beforeClose} />
+    </Modal>
+  );
+}
+
+function elapsedMinutes(from: string, to: number): number {
+  return Math.max(1, Math.round((to - Date.parse(from)) / 60_000));
+}
+
+function formatStart(iso: string): string {
+  return new Date(iso).toLocaleString(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+function fileName(meta: RecordingMeta, kind: "timelapse" | "photo", type: string): string {
+  const day = new Date(meta.startedAt);
+  const stamp = [day.getFullYear(), day.getMonth() + 1, day.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+  const extension = type.includes("mp4") ? "mp4" : type.includes("webm") ? "webm" : "jpg";
+  return `studily-${kind}-${stamp}.${extension}`;
+}
+
+function useObjectUrl(blob: Blob | null): string | null {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!blob) {
+      setUrl(null);
+      return;
+    }
+    const next = URL.createObjectURL(blob);
+    setUrl(next);
+    return () => URL.revokeObjectURL(next);
+  }, [blob]);
+  return url;
+}
+
+function FinishBody({
+  meta,
+  actions,
+  beforeClose,
+}: {
+  meta: RecordingMeta;
+  actions?: ReactNode;
+  beforeClose: () => Promise<boolean>;
+}) {
+  const { sessionId } = meta;
+  const qc = useQueryClient();
+  const { user } = useAuth();
+  const close = useModalClose();
+  const [media, setMedia] = useState<FinishedMedia | null>(() => getFinishedMedia(sessionId));
+  const [progress, setProgress] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [sharing, setSharing] = useState(false);
+  const person = useRef({ name: user?.name || user?.username || "", avatarUrl: user?.avatarUrl ?? null });
+
+  useEffect(() => {
+    if (getFinishedMedia(sessionId)?.video) return;
+    const control = new AbortController();
+    setFailed(false);
+    setProgress(0);
+
+    async function render() {
+      const recap = await qc
+        .fetchQuery({
+          queryKey: ["study-session", "recap", sessionId],
+          queryFn: () => api.get<StudySessionRecap>(`/study-sessions/${sessionId}/recap`),
+          staleTime: Infinity,
+          retry: 1,
+        })
+        .catch(() => null);
+      const session = recap?.session;
+      const ended = session?.endedAt ? Date.parse(session.endedAt) : meta.updatedAt;
+      const minutes = session?.creditedMinutes || elapsedMinutes(meta.startedAt, ended);
+      const { renderClip } = await import("./clip");
+      const clip = await renderClip(
+        meta,
+        {
+          ...person.current,
+          length: `Studied ${formatMinutes(minutes)}`,
+          started: formatStart(meta.startedAt),
+        },
+        (fraction) => {
+          if (!control.signal.aborted) setProgress(fraction);
+        },
+        control.signal,
+      );
+      if (control.signal.aborted) return;
+      const next = { ...clip, photo: getFinishedMedia(sessionId)?.photo ?? null };
+      setFinishedMedia(sessionId, next);
+      setMedia(next);
+    }
+
+    render().catch(() => {
+      if (!control.signal.aborted) setFailed(true);
+    });
+    return () => control.abort();
+  }, [attempt, meta, qc, sessionId]);
+
+  function setPhoto(photo: Blob | null) {
+    const next = { ...(getFinishedMedia(sessionId) ?? NO_MEDIA), photo };
+    setFinishedMedia(sessionId, next);
+    setMedia(next);
+  }
+
+  const video = media?.video ?? null;
+  const photo = media?.photo ?? null;
+  const videoUrl = useObjectUrl(video);
+  const posterUrl = useObjectUrl(media?.poster ?? null);
+  const photoUrl = useObjectUrl(photo);
+
+  const files = useMemo(
+    () => [
+      ...(video ? [new File([video], fileName(meta, "timelapse", video.type), { type: video.type })] : []),
+      ...(photo ? [new File([photo], fileName(meta, "photo", photo.type), { type: photo.type })] : []),
+    ],
+    [video, photo, meta],
+  );
+  const canShare =
+    files.length > 0 && typeof navigator.share === "function" && navigator.canShare?.({ files }) === true;
+
+  function download(blob: Blob, kind: "timelapse" | "photo") {
+    downloadImage(blob, fileName(meta, kind, blob.type));
+    markMediaSaved(sessionId);
+  }
+
+  async function share() {
+    setSharing(true);
+    try {
+      await navigator.share({ files });
+      markMediaSaved(sessionId);
+    } catch (error) {
+      const cancelled = error instanceof DOMException && error.name === "AbortError";
+      if (!cancelled) toast.error("Sharing didn't work. Try downloading instead.");
+    } finally {
+      setSharing(false);
+    }
+  }
+
+  async function leave() {
+    if (await beforeClose()) close();
+  }
+
+  const percent = Math.round(progress * 100);
+  const settled = video !== null || failed;
+
+  return (
+    <>
+      {video && videoUrl ? (
+        <video
+          src={videoUrl}
+          poster={posterUrl ?? undefined}
+          controls
+          playsInline
+          muted
+          loop
+          autoPlay={!prefersReducedMotion()}
+          preload="auto"
+          aria-label="Your study timelapse"
+          className="max-h-[46vh] w-full rounded-xl bg-black object-contain"
+        />
+      ) : failed ? (
+        <div role="alert" className="flex flex-col items-center gap-3 rounded-xl bg-surface-hi px-5 py-8 text-center">
+          <p className="max-w-xs text-[13px] leading-relaxed text-fg-2">
+            We couldn't make your clip. Keep this page open and in front, then try again.
+          </p>
+          <button
+            type="button"
+            onClick={() => setAttempt((n) => n + 1)}
+            className="btn btn-ghost"
+            style={{ minHeight: 44 }}
+          >
+            <RotateCcw size={14} aria-hidden />
+            Try again
+          </button>
+        </div>
+      ) : (
+        <div className="rounded-xl bg-surface-hi px-5 py-9">
+          <div className="mb-3 flex items-baseline justify-between text-[13px]">
+            <span className="font-medium text-fg">Making your clip</span>
+            <span className="tabular-nums text-fg-2">{percent}%</span>
+          </div>
+          <div
+            role="progressbar"
+            aria-label="Making your clip"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={percent}
+            className="h-2 overflow-hidden rounded-full bg-surface"
+            style={{ boxShadow: "var(--control-inset)" }}
+          >
+            <div className="h-full rounded-full bg-accent" style={{ width: `${percent}%` }} />
+          </div>
+          <p className="mt-3 text-[12px] text-fg-3">
+            This happens on your device. Keep this page open until it's done.
+          </p>
+        </div>
+      )}
+
+      {settled && (
+        <section className="space-y-2">
+          <h3 className="text-[13px] font-semibold text-fg">
+            Photo <span className="font-normal text-fg-3">(optional)</span>
+          </h3>
+          {photo && photoUrl ? (
+            <div className="relative overflow-hidden rounded-xl bg-black">
+              <img src={photoUrl} alt="From this study session" className="max-h-[34vh] w-full object-contain" />
+              <button
+                type="button"
+                onClick={() => setPhoto(null)}
+                aria-label="Remove photo"
+                className="absolute right-1.5 top-1.5 grid h-11 w-11 place-items-center text-white"
+              >
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-black/60">
+                  <Trash2 size={15} aria-hidden />
+                </span>
+              </button>
+            </div>
+          ) : (
+            <PhotoCapture onPhoto={setPhoto} />
+          )}
+        </section>
+      )}
+
+      {files.length > 0 && (
+        <div className="space-y-2">
+          {actions}
+          <div className="flex flex-wrap gap-2">
+            {video && (
+              <button
+                type="button"
+                onClick={() => download(video, "timelapse")}
+                className="btn btn-primary min-w-[calc(50%-4px)] flex-1"
+                style={{ minHeight: 44 }}
+              >
+                <Download size={15} aria-hidden />
+                {photo ? "Download clip" : "Download"}
+              </button>
+            )}
+            {photo && (
+              <button
+                type="button"
+                onClick={() => download(photo, "photo")}
+                className={`btn min-w-[calc(50%-4px)] flex-1 ${video ? "btn-ghost" : "btn-primary"}`}
+                style={{ minHeight: 44 }}
+              >
+                <Download size={15} aria-hidden />
+                Download photo
+              </button>
+            )}
+            {canShare && (
+              <button
+                type="button"
+                onClick={() => void share()}
+                disabled={sharing}
+                className="btn btn-ghost min-w-[calc(50%-4px)] flex-1"
+                style={{ minHeight: 44 }}
+              >
+                <Share2 size={15} aria-hidden />
+                Share
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      <button type="button" onClick={() => void leave()} className="btn btn-ghost w-full" style={{ minHeight: 44 }}>
+        Done
+      </button>
+    </>
+  );
 }

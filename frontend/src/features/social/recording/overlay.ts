@@ -1,0 +1,111 @@
+const SANS = '-apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif';
+const MONO = '"SF Mono", "Fira Code", "Cascadia Code", ui-monospace, monospace';
+const FACE = "#4f46e5";
+
+export interface ClipLabel {
+  name: string;
+  avatarUrl: string | null;
+  length: string;
+  started: string;
+}
+
+async function loadLogo(): Promise<HTMLImageElement | null> {
+  try {
+    const image = new Image();
+    image.src = "/studily-3a.svg";
+    await image.decode();
+    return image;
+  } catch {
+    return null;
+  }
+}
+
+async function loadFace(url: string | null): Promise<ImageBitmap | null> {
+  if (!url) return null;
+  try {
+    const response = await fetch(url);
+    if (!response.ok) return null;
+    return await createImageBitmap(await response.blob());
+  } catch {
+    return null;
+  }
+}
+
+function fit(context: CanvasRenderingContext2D, text: string, max: number): string {
+  if (context.measureText(text).width <= max) return text;
+  let cut = text;
+  while (cut.length > 1 && context.measureText(`${cut}…`).width > max) cut = cut.slice(0, -1);
+  return `${cut}…`;
+}
+
+export async function buildOverlay(width: number, height: number, label: ClipLabel): Promise<HTMLCanvasElement> {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Canvas isn't available");
+  const [logo, face] = await Promise.all([loadLogo(), loadFace(label.avatarUrl)]);
+  const unit = Math.min(width, height) / 720;
+  const pad = 32 * unit;
+
+  const shade = (from: number, to: number, strength: number) => {
+    const gradient = context.createLinearGradient(0, from, 0, to);
+    gradient.addColorStop(0, `rgba(8,9,14,${strength})`);
+    gradient.addColorStop(1, "rgba(8,9,14,0)");
+    context.fillStyle = gradient;
+    context.fillRect(0, Math.min(from, to), width, Math.abs(to - from));
+  };
+  shade(0, 150 * unit, 0.5);
+  shade(height, height - 210 * unit, 0.7);
+
+  context.shadowColor = "rgba(8,9,14,0.55)";
+  context.shadowBlur = 8 * unit;
+  context.fillStyle = "#ffffff";
+  context.textAlign = "left";
+
+  const mark = 68 * unit;
+  if (logo) context.drawImage(logo, pad - 10 * unit, pad - 12 * unit, mark, mark);
+  context.textBaseline = "middle";
+  context.font = `800 ${38 * unit}px ${MONO}`;
+  context.fillText("Studily", pad + (logo ? mark - 6 * unit : 0), pad + mark / 2 - 10 * unit);
+
+  const size = 84 * unit;
+  const cx = pad + size / 2;
+  const cy = height - pad - size / 2;
+  context.beginPath();
+  context.arc(cx, cy, size / 2 + 3 * unit, 0, Math.PI * 2);
+  context.fill();
+  context.shadowColor = "transparent";
+  context.save();
+  context.beginPath();
+  context.arc(cx, cy, size / 2, 0, Math.PI * 2);
+  context.clip();
+  if (face) {
+    const scale = Math.max(size / face.width, size / face.height);
+    const w = face.width * scale;
+    const h = face.height * scale;
+    context.drawImage(face, cx - w / 2, cy - h / 2, w, h);
+    face.close();
+  } else {
+    context.fillStyle = FACE;
+    context.fillRect(cx - size / 2, cy - size / 2, size, size);
+    context.fillStyle = "#ffffff";
+    context.font = `700 ${40 * unit}px ${SANS}`;
+    context.textAlign = "center";
+    context.fillText((label.name || "?").charAt(0).toUpperCase(), cx, cy + 2 * unit);
+  }
+  context.restore();
+
+  const left = pad + size + 20 * unit;
+  const max = width - left - pad;
+  context.shadowColor = "rgba(8,9,14,0.55)";
+  context.fillStyle = "#ffffff";
+  context.textAlign = "left";
+  context.textBaseline = "alphabetic";
+  context.font = `700 ${36 * unit}px ${SANS}`;
+  context.fillText(fit(context, label.length, max), left, cy - 4 * unit);
+  context.fillStyle = "rgba(255,255,255,0.86)";
+  context.font = `500 ${25 * unit}px ${SANS}`;
+  context.fillText(fit(context, label.started, max), left, cy + 31 * unit);
+  return canvas;
+}
