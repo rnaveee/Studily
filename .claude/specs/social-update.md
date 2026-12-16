@@ -15,7 +15,7 @@ If the contract is wrong or missing something, choose the smallest sensible opti
 - CLAUDE.md applies. **No code comments** in Java, TS, SQL or CSS. Match surrounding idiom (constructor injection, Lombok entities, records in `*Dtos.java`, exceptions from `config/`, `CurrentUser`, `PageResponse`, `SlidingWindowRateLimiter`; react-query, `lib/api.ts`, `Modal`, `Toggle`, `SegmentedToggle`, `lib/toast`, lucide, CSS tokens).
 - Reuse design tokens. Layouts must work at 375px and 1280px, in light and dark, with 44px touch targets, labels on icon buttons and `prefers-reduced-motion` respected.
 - Copy is short, plain and has no exclamation-heavy marketing tone. No em dashes in UI copy.
-- Flyway is forward-only. Only use your assigned number: V87 activity, V88 rooms, V89 feed. `ddl-auto=validate`, so entities match SQL exactly. Timestamps are `TIMESTAMPTZ`/`Instant`. User FKs are `ON DELETE CASCADE`.
+- Flyway is forward-only. Only use your assigned number: V88 activity, V89 rooms, V90 feed. `ddl-auto=validate`, so entities match SQL exactly. Timestamps are `TIMESTAMPTZ`/`Instant`. User FKs are `ON DELETE CASCADE`.
 - Every endpoint checks ownership or friendship server-side. Someone who may not see a thing gets 404, not 403. Unverified users are refused the way `friend/` does it.
 - WebSocket events are sent after commit (pattern: `ConversationService` `afterCommit`).
 
@@ -59,7 +59,7 @@ Stubs the lead created. Keep the export names and props, and replace the bodies:
 
 ## 6. Features
 
-### 6.1 Study activity (`social-activity`, V87)
+### 6.1 Study activity (`social-activity`, V88)
 DDL: `users` gets `share_online_status`, `share_session_status`, `share_session_view`, all `BOOLEAN NOT NULL DEFAULT TRUE`. `PrivacyDto` gains `shareOnlineStatus`, `shareSessionStatus`, `shareSessionView` (nullable in the request: a missing value keeps the current one, so an old open tab can't break).
 
 ```
@@ -75,7 +75,7 @@ GET /api/activity/friends/{userId}/session -> {userId, username, name, avatarUrl
 - Live view: `Modal` with a ticking clock corrected with `serverNow`, the block progress bar, block x of y, paused and break states, to-do count. Refetch every 10 s. A 404 shows "session has ended".
 - Settings > Privacy: three toggles. "Let friends view my session" is disabled while session status is off.
 
-### 6.2 Multiplayer sessions (`social-rooms`, V88)
+### 6.2 Multiplayer sessions (`social-rooms`, V89)
 DDL: `study_rooms(id, code VARCHAR(8) UNIQUE, host_user_id NULL ON DELETE SET NULL, mode, planned_blocks, created_at, last_active_at, closed_at NULL)`, `study_room_members(room_id, user_id, joined_at, left_at NULL, PK(room_id,user_id))`, `study_sessions.room_id NULL REFERENCES study_rooms ON DELETE SET NULL`, and `group_bonus` on `study_session_blocks` (`NUMERIC(3,2) NOT NULL DEFAULT 0`). Index the FKs.
 
 ```
@@ -106,7 +106,7 @@ room = {code, createdAt, closed, boostPercent, serverNow, members:[{userId, user
 - Export for the feed: `getFinishedMedia(sessionId) -> {video: Blob|null, poster: Blob|null, photo: Blob|null, width, height, durationMs} | null`, and an `actions` slot in the finish screen where the feed adds Post.
 - Terms and Privacy: what the camera records, no audio, stays on the device until posted or shared, the user is responsible for everyone in frame and for having permission to record where they are, Studily is not liable for recordings made in private establishments. Update the "Last updated" dates.
 
-### 6.4 Social feed (`social-feed`, V89)
+### 6.4 Social feed (`social-feed`, V90)
 DDL: `feed_posts(id, user_id, session_id UNIQUE NULL ON DELETE SET NULL, started_at, studied_minutes, video_key, video_type, poster_key, photo_key, width, height, created_at, deleted_at NULL)`, all sizes stored. `reports.post_id BIGINT NULL ON DELETE SET NULL`, and `ReportKind.POST`. A delete trigger queues every non-null key in `storage_trash`.
 
 ```
@@ -126,10 +126,10 @@ post = {id, user:{id,username,name,avatarUrl,flair}, startedAt, studiedMinutes, 
 - Update Privacy for what a post stores and who sees it.
 
 ## 7. File ownership
-- **activity:** `activity/**`, `user/User.java`, `user/PrivacyPrefsController.java`, V87, `features/social/activity/**`, `SettingsPage.tsx`.
-- **rooms:** `studyroom/**`, `studysession/**`, V88, `features/social/rooms/**`, `features/learn/sessions/**`, `lib/ws.ts`.
+- **activity:** `activity/**`, `user/User.java`, `user/PrivacyPrefsController.java`, V88, `features/social/activity/**`, `SettingsPage.tsx`.
+- **rooms:** `studyroom/**`, `studysession/**`, V89, `features/social/rooms/**`, `features/learn/sessions/**`, `lib/ws.ts`.
 - **recording:** `config/SecurityConfig.java`, `features/social/recording/**`, `package.json` and lockfile, `TermsPage.tsx`, `PrivacyPage.tsx`.
-- **feed (after the others merge):** `feed/**`, `moderation/**`, admin report files, V89, `features/social/feed/**`, `Layout.tsx`, `MobileFooter.tsx`, and anything above it has to touch.
+- **feed (after the others merge):** `feed/**`, `moderation/**`, admin report files, V90, `features/social/feed/**`, `Layout.tsx`, `MobileFooter.tsx`, and anything above it has to touch.
 - **lead:** scaffold, CI, changelog. Anyone may append their own types to `types/index.ts` or keep them in their feature folder (preferred).
 
 ## 8. Tests
