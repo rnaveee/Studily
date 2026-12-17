@@ -11,6 +11,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.time.ZoneId;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -110,7 +111,8 @@ class FeedShareIntegrationTest extends FeedIntegrationTest {
         assertThat(preview.author()).isEqualTo(author.getName());
         assertThat(preview.image()).isEqualTo(FeedMediaKind.POSTER);
         assertThat(preview.hasVideo()).isTrue();
-        assertThat(preview.startedAt().getHour()).isEqualTo(7);
+        assertThat(preview.startedAt().getZone()).isEqualTo(ZoneId.of("America/Vancouver"));
+        assertThat(preview.startedAt().toInstant()).isEqualTo(T0.minusSeconds(7200));
 
         author.setSuspendedUntil(T0.plusSeconds(86400));
         userRepository.save(author);
