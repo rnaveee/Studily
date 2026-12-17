@@ -1,6 +1,7 @@
 package com.rnave.studily.feed;
 
 import com.rnave.studily.activity.ActivityRepository;
+import com.rnave.studily.activity.ActivityRepository.FriendRow;
 import com.rnave.studily.config.BadRequestException;
 import com.rnave.studily.config.ConflictException;
 import com.rnave.studily.config.CurrentUser;
@@ -19,6 +20,10 @@ import com.rnave.studily.feed.FeedLikeRepository.LikeCount;
 import com.rnave.studily.feed.FeedMediaKind.StoredMedia;
 import com.rnave.studily.filebank.FileStorage;
 import com.rnave.studily.filebank.PendingUploads;
+import com.rnave.studily.friend.FriendDtos.RelationDto;
+import com.rnave.studily.friend.FriendDtos.RelationshipStatus;
+import com.rnave.studily.friend.FriendRequest;
+import com.rnave.studily.friend.FriendRequestRepository;
 import com.rnave.studily.progress.PostRewardService;
 import com.rnave.studily.progress.ProgressDtos.PostRewardDto;
 import com.rnave.studily.studysession.StudySession;
@@ -76,6 +81,7 @@ public class FeedService {
     private final PostRewardService postRewards;
     private final UserRepository users;
     private final ActivityRepository activityRepository;
+    private final FriendRequestRepository friendRequests;
     private final StudySessionRepository sessionRepository;
     private final AttachmentProcessor images;
     private final FileStorage storage;
@@ -89,6 +95,7 @@ public class FeedService {
     public FeedService(FeedPostRepository posts, FeedAccess access, FeedLikeRepository likes,
                        FeedCommentRepository comments, FeedNotifier notifier, PostRewardService postRewards,
                        UserRepository users, ActivityRepository activityRepository,
+                       FriendRequestRepository friendRequests,
                        StudySessionRepository sessionRepository, AttachmentProcessor images, FileStorage storage,
                        PendingUploads uploads, CurrentUser currentUser, Flairs flairs, JdbcTemplate jdbc,
                        PlatformTransactionManager transactionManager, Clock clock) {
@@ -100,6 +107,7 @@ public class FeedService {
         this.postRewards = postRewards;
         this.users = users;
         this.activityRepository = activityRepository;
+        this.friendRequests = friendRequests;
         this.sessionRepository = sessionRepository;
         this.images = images;
         this.storage = storage;
@@ -114,21 +122,24 @@ public class FeedService {
     @Transactional(readOnly = true)
     public PageResponse<FeedPostDto> page(Long userId, Long before, int size) {
         User me = currentUser.entity();
+        Instant now = clock.instant();
         Map<Long, FeedAuthorDto> authors = new HashMap<>();
+        Map<Long, RelationDto> relations = new HashMap<>();
         authors.put(me.getId(), FeedAuthorDto.from(me, flairs));
-        activityRepository.findFriends(me.getId(), clock.instant())
-                .forEach(friend -> authors.put(friend.userId(), FeedAuthorDto.from(friend, flairs)));
-        if (userId != null && !authors.containsKey(userId)) {
-            throw new NotFoundException("User not found");
+        relations.put(me.getId(), RelationDto.SELF);
+        for (FriendRow friend : activityRepository.findFriends(me.getId(), now)) {
+            authors.put(friend.userId(), FeedAuthorDto.from(friend, flairs));
+            relations.put(friend.userId(), new RelationDto(RelationshipStatus.FRIENDS, null));
         }
         int limit = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
-        List<FeedPost> found = posts.findByUserIdInAndIdLessThanAndDeletedAtIsNullOrderByIdDesc(
-                userId == null ? authors.keySet() : Set.of(userId), before == null ? Long.MAX_VALUE : before, Limit.of(limit + 1));
+        long cursor = before == null ? Long.MAX_VALUE : before;
+        List<FeedPost> found = find(userId, authors.keySet(), cursor, now, Limit.of(limit + 1));
         List<FeedPost> shown = found.stream().limit(limit).toList();
+        addOthers(shown, me.getId(), authors, relations);
         Map<Long, FeedReactions> reactions = reactions(shown, me.getId());
         List<FeedPostDto> items = shown.stream()
                 .map(post -> FeedPostDto.from(post, authors.get(post.getUserId()), me.getId(),
-                        reactions.get(post.getId())))
+                        reactions.get(post.getId()), relations.getOrDefault(post.getUserId(), RelationDto.NONE)))
                 .toList();
         return new PageResponse<>(items, found.size() > limit);
     }
@@ -138,11 +149,22 @@ public class FeedService {
         Long me = currentUser.id();
         FeedPost post = access.visiblePost(id, me).orElseThrow(() -> new NotFoundException(NOT_FOUND));
         User author = users.findById(post.getUserId()).orElseThrow(() -> new NotFoundException(NOT_FOUND));
+        RelationDto relation = author.getId().equals(me) ? RelationDto.SELF
+                : RelationDto.of(friendRequests.findBetween(me, author.getId()).orElse(null), me);
         return FeedPostDto.from(post, FeedAuthorDto.from(author, flairs), me,
-                reactions(List.of(post), me).get(id));
+                reactions(List.of(post), me).get(id), relation);
     }
 
-    public CreatedPostDto create(Long sessionId, MultipartFile video, MultipartFile poster, MultipartFile photo) {
+    @Transactional
+    public FeedPostDto setVisibility(Long id, FeedPostVisibility visibility) {
+        if (posts.changeVisibility(id, currentUser.id(), visibility) == 0) {
+            throw new NotFoundException(NOT_FOUND);
+        }
+        return get(id);
+    }
+
+    public CreatedPostDto create(Long sessionId, FeedPostVisibility visibility, MultipartFile video,
+                                 MultipartFile poster, MultipartFile photo) {
         if (!storage.configured()) {
             throw new ServiceUnavailableException("Posting isn't available right now.");
         }
@@ -158,6 +180,7 @@ public class FeedService {
         FeedPost post = new FeedPost();
         post.setUserId(me.getId());
         post.setSessionId(session.getId());
+        post.setVisibility(visibility);
         post.setStartedAt(session.getStartedAt());
         post.setStudiedMinutes(session.getCreditedMinutes());
 
@@ -190,7 +213,8 @@ public class FeedService {
         }
         PostRewardDto reward = store(post, files, me);
         return new CreatedPostDto(
-                FeedPostDto.from(post, FeedAuthorDto.from(me, flairs), me.getId(), FeedReactions.NONE), reward);
+                FeedPostDto.from(post, FeedAuthorDto.from(me, flairs), me.getId(), FeedReactions.NONE,
+                        RelationDto.SELF), reward);
     }
 
     @Transactional
@@ -206,6 +230,35 @@ public class FeedService {
         return access.visiblePost(id, currentUser.id())
                 .flatMap(kind::of)
                 .orElseThrow(() -> new NotFoundException(NOT_FOUND));
+    }
+
+    private List<FeedPost> find(Long userId, Set<Long> circle, long before, Instant now, Limit limit) {
+        if (userId == null) {
+            return posts.findFeed(circle, before, now, limit);
+        }
+        if (circle.contains(userId)) {
+            return posts.findByUserIdAndIdLessThanAndDeletedAtIsNullOrderByIdDesc(userId, before, limit);
+        }
+        access.activeUser(userId).orElseThrow(() -> new NotFoundException("User not found"));
+        return posts.findByUserIdAndVisibilityAndIdLessThanAndDeletedAtIsNullOrderByIdDesc(
+                userId, FeedPostVisibility.PUBLIC, before, limit);
+    }
+
+    private void addOthers(List<FeedPost> shown, Long me, Map<Long, FeedAuthorDto> authors,
+                           Map<Long, RelationDto> relations) {
+        Set<Long> others = shown.stream()
+                .map(FeedPost::getUserId)
+                .filter(id -> !authors.containsKey(id))
+                .collect(Collectors.toSet());
+        if (others.isEmpty()) {
+            return;
+        }
+        users.findAllById(others).forEach(user -> authors.put(user.getId(), FeedAuthorDto.from(user, flairs)));
+        for (FriendRequest request : friendRequests.findBetweenAny(me, others)) {
+            Long requester = request.getRequester().getId();
+            relations.put(requester.equals(me) ? request.getAddressee().getId() : requester,
+                    RelationDto.of(request, me));
+        }
     }
 
     private Map<Long, FeedReactions> reactions(List<FeedPost> shown, Long viewerId) {

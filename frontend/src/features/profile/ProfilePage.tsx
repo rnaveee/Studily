@@ -145,7 +145,7 @@ export default function ProfilePage() {
             <ProfilePosts
               userId={user.id}
               title="Your posts"
-              emptyHint="Record a study session and post it to Social, and it will show here for your friends."
+              emptyHint="Record a study session and post it to Social, and it will show here for the people who can see it."
             />
           )}
           <MySessions />

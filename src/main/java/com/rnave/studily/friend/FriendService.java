@@ -8,6 +8,7 @@ import com.rnave.studily.config.NotFoundException;
 import com.rnave.studily.config.PageResponse;
 import com.rnave.studily.friend.FriendDtos.FriendRequestDto;
 import com.rnave.studily.friend.FriendDtos.PublicUserDto;
+import com.rnave.studily.friend.FriendDtos.RelationDto;
 import com.rnave.studily.friend.FriendDtos.RelationshipDto;
 import com.rnave.studily.friend.FriendDtos.RelationshipStatus;
 import com.rnave.studily.notification.NotificationDispatcher;
@@ -226,18 +227,8 @@ public class FriendService {
     }
 
     private RelationshipDto toRelationshipDto(User other, Long me, FriendRequest relation) {
-        if (relation == null) {
-            return new RelationshipDto(PublicUserDto.from(other, flairs), RelationshipStatus.NONE, null);
-        }
-        RelationshipStatus status;
-        if (relation.getStatus() == FriendRequestStatus.ACCEPTED) {
-            status = RelationshipStatus.FRIENDS;
-        } else if (relation.getRequester().getId().equals(me)) {
-            status = RelationshipStatus.OUTGOING_PENDING;
-        } else {
-            status = RelationshipStatus.INCOMING_PENDING;
-        }
-        return new RelationshipDto(PublicUserDto.from(other, flairs), status, relation.getId());
+        RelationDto relationDto = RelationDto.of(relation, me);
+        return new RelationshipDto(PublicUserDto.from(other, flairs), relationDto.status(), relationDto.requestId());
     }
 
     private FriendRequestDto toDto(FriendRequest f, Long me) {

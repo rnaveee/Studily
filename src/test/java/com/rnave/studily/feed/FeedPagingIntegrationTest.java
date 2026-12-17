@@ -260,7 +260,7 @@ class FeedPagingIntegrationTest extends FeedIntegrationTest {
     }
 
     @Test
-    void postsOfSomeoneWhoIsNotAFriendAreNotFound() {
+    void friendsOnlyPostsOfSomeoneWhoIsNotAFriendAreLeftOutOfTheirPage() {
         User me = newUser("me");
         User stranger = newUser("stranger");
         User pending = newUser("pending");
@@ -269,8 +269,9 @@ class FeedPagingIntegrationTest extends FeedIntegrationTest {
         postVideo(pending);
 
         as(me);
-        for (Long id : List.of(stranger.getId(), pending.getId(), Long.MAX_VALUE)) {
-            assertThatThrownBy(() -> feed.page(id, null, 12)).isInstanceOf(NotFoundException.class);
+        for (User other : List.of(stranger, pending)) {
+            assertThat(feed.page(other.getId(), null, 12).items()).isEmpty();
         }
+        assertThatThrownBy(() -> feed.page(Long.MAX_VALUE, null, 12)).isInstanceOf(NotFoundException.class);
     }
 }

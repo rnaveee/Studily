@@ -46,7 +46,7 @@ class PostRewardIntegrationTest extends FeedIntegrationTest {
 
     private CreatedPostDto post(User user, StudySession session) {
         as(user);
-        return feed.create(session.getId(), null, null, photo());
+        return feed.create(session.getId(), FeedPostVisibility.FRIENDS, null, null, photo());
     }
 
     private PostRewardDto postNewSession(User user) {

@@ -96,8 +96,8 @@ const SLIDES: WhatsNewSlide[] = [
   },
   {
     eyebrow: "Studily feed",
-    title: "Post it for your friends",
-    body: "The new Social page shows your friends' study posts. Like them, leave a comment, or open one for a bigger view. Only your friends can see what you post. Your messages moved here too: use the button at the top of Social.",
+    title: "Post it to Social",
+    body: "The new Social page shows study posts from your friends and public posts from other students. Like them, leave a comment, or open one for a bigger view. Your posts are for friends only unless you make them public. Your messages moved here too: use the button at the top of Social.",
     visual: <FeedVisual />,
   },
   {

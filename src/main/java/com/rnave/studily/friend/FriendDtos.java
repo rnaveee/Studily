@@ -48,4 +48,25 @@ public class FriendDtos {
             RelationshipStatus status,
             Long requestId) {
     }
+
+    public record RelationDto(RelationshipStatus status, Long requestId) {
+
+        public static final RelationDto SELF = new RelationDto(RelationshipStatus.SELF, null);
+        public static final RelationDto NONE = new RelationDto(RelationshipStatus.NONE, null);
+
+        public static RelationDto of(FriendRequest relation, Long viewerId) {
+            if (relation == null) {
+                return NONE;
+            }
+            RelationshipStatus status;
+            if (relation.getStatus() == FriendRequestStatus.ACCEPTED) {
+                status = RelationshipStatus.FRIENDS;
+            } else if (relation.getRequester().getId().equals(viewerId)) {
+                status = RelationshipStatus.OUTGOING_PENDING;
+            } else {
+                status = RelationshipStatus.INCOMING_PENDING;
+            }
+            return new RelationDto(status, relation.getId());
+        }
+    }
 }

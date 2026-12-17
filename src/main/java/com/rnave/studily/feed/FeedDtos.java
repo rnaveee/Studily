@@ -1,12 +1,15 @@
 package com.rnave.studily.feed;
 
 import com.rnave.studily.activity.ActivityRepository.FriendRow;
+import com.rnave.studily.friend.FriendDtos.RelationDto;
+import com.rnave.studily.friend.FriendDtos.RelationshipStatus;
 import com.rnave.studily.progress.ProgressDtos.PostRewardDto;
 import com.rnave.studily.user.AvatarUrls;
 import com.rnave.studily.user.FlairRef;
 import com.rnave.studily.user.Flairs;
 import com.rnave.studily.user.User;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import java.time.Instant;
@@ -39,15 +42,23 @@ public class FeedDtos {
             boolean mine,
             long likeCount,
             boolean liked,
-            long commentCount) {
+            long commentCount,
+            FeedPostVisibility visibility,
+            RelationshipStatus relationship,
+            Long requestId) {
 
-        static FeedPostDto from(FeedPost p, FeedAuthorDto author, Long viewerId, FeedReactions reactions) {
+        static FeedPostDto from(FeedPost p, FeedAuthorDto author, Long viewerId, FeedReactions reactions,
+                                RelationDto relation) {
             return new FeedPostDto(
                     p.getId(), author, p.getStartedAt(), p.getStudiedMinutes(), p.getVideoKey() != null,
                     p.getPosterKey() != null, p.getPhotoKey() != null, p.getWidth(), p.getHeight(),
                     p.getCreatedAt(), author.id().equals(viewerId),
-                    reactions.likeCount(), reactions.liked(), reactions.commentCount());
+                    reactions.likeCount(), reactions.liked(), reactions.commentCount(),
+                    p.getVisibility(), relation.status(), relation.requestId());
         }
+    }
+
+    public record VisibilityRequest(@NotNull FeedPostVisibility visibility) {
     }
 
     public record ShareLinkDto(String token) {

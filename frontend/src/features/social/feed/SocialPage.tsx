@@ -80,7 +80,7 @@ function StartStudying() {
           <Brain size={17} aria-hidden />
         </span>
         <span className="min-w-0 flex-1 text-[13.5px] font-medium leading-snug text-fg">
-          Start a study session and post it for your friends to see!
+          Start a study session and post it for others to see!
         </span>
         <ArrowRight size={16} className="shrink-0 text-fg-3" aria-hidden />
       </Link>
@@ -173,8 +173,8 @@ function EmptyFeed() {
 
   if (guest) {
     return (
-      <Empty icon={<Film size={22} aria-hidden />} title="See what your friends are studying">
-        <p>Make a free account, add your friends, and their study sessions show up here.</p>
+      <Empty icon={<Film size={22} aria-hidden />} title="See what people are studying">
+        <p>Make a free account to see study sessions from your friends and other students.</p>
         <Link to="/signup" className="btn btn-primary mt-4" style={{ minHeight: 44 }}>
           Sign up
         </Link>
@@ -184,7 +184,7 @@ function EmptyFeed() {
   if (friends.data?.length === 0) {
     return (
       <Empty icon={<UserPlus size={22} aria-hidden />} title="Add friends to fill your feed">
-        <p>When your friends post a study session, you'll see it here. Only friends can see your posts, unless you share a link to one.</p>
+        <p>When your friends post a study session, you'll see it here, along with public posts from other students.</p>
         <Link to="/friends" className="btn btn-primary mt-4" style={{ minHeight: 44 }}>
           Find friends
         </Link>

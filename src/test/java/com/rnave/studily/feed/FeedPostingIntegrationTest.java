@@ -32,7 +32,7 @@ class FeedPostingIntegrationTest extends FeedIntegrationTest {
     private FeedPostDto create(User user, StudySession session, MultipartFile video, MultipartFile poster,
                                MultipartFile photo) {
         as(user);
-        return feed.create(session.getId(), video, poster, photo).post();
+        return feed.create(session.getId(), FeedPostVisibility.FRIENDS, video, poster, photo).post();
     }
 
     private static MultipartFile file(String name, String type, byte[] bytes) {
@@ -166,7 +166,7 @@ class FeedPostingIntegrationTest extends FeedIntegrationTest {
         User author = newUser("author");
         as(author);
 
-        assertThatThrownBy(() -> feed.create(Long.MAX_VALUE, null, null, photo())).isInstanceOf(NotFoundException.class);
+        assertThatThrownBy(() -> feed.create(Long.MAX_VALUE, FeedPostVisibility.FRIENDS, null, null, photo())).isInstanceOf(NotFoundException.class);
     }
 
     @Test
@@ -230,7 +230,7 @@ class FeedPostingIntegrationTest extends FeedIntegrationTest {
                     as(author);
                     go.await();
                     try {
-                        return feed.create(session.getId(), video(), poster(), null).post();
+                        return feed.create(session.getId(), FeedPostVisibility.FRIENDS, video(), poster(), null).post();
                     } catch (RuntimeException e) {
                         return e;
                     }

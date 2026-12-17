@@ -170,6 +170,49 @@ class FeedHttpIntegrationTest extends FeedIntegrationTest {
     }
 
     @Test
+    void anUploadCanPickWhoSeesItAndLeavingItOutMeansFriendsOnly() throws Exception {
+        User author = newUser("author");
+        Map<String, FilePart> photo = parts("photo", "image/jpeg", jpeg(10, 10));
+
+        HttpResponse<byte[]> open = send("POST", "/api/feed/posts?visibility=PUBLIC&sessionId="
+                        + endedSession(author, 20).getId(), tokenFor(author), Map.of(),
+                HttpRequest.BodyPublishers.ofString("--b\r\nContent-Disposition: form-data; name=\"photo\"; "
+                        + "filename=\"f\"\r\nContent-Type: image/jpeg\r\n\r\n"
+                        + new String(jpeg(10, 10), StandardCharsets.ISO_8859_1) + "\r\n--b--\r\n",
+                        StandardCharsets.ISO_8859_1), "multipart/form-data; boundary=b");
+        HttpResponse<byte[]> unset = upload(author, endedSession(author, 20).getId(), photo);
+
+        assertThat(open.statusCode()).isEqualTo(201);
+        assertThat(body(open)).contains("\"visibility\":\"PUBLIC\"");
+        assertThat(unset.statusCode()).isEqualTo(201);
+        assertThat(body(unset)).contains("\"visibility\":\"FRIENDS\"");
+    }
+
+    @Test
+    void changingWhoSeesAPostNeedsAVerifiedAuthorAndARealChoice() throws Exception {
+        User author = newUser("author");
+        User friend = friendOf(author);
+        User unverified = newUser("unverified");
+        unverified.setEmailVerified(false);
+        userRepository.save(unverified);
+        FeedPostDto post = postVideo(author);
+        String path = "/api/feed/posts/" + post.id() + "/visibility";
+        String open = "{\"visibility\":\"PUBLIC\"}";
+
+        assertThat(send("PUT", path, null, Map.of(), HttpRequest.BodyPublishers.ofString(open), "application/json")
+                .statusCode()).isEqualTo(401);
+        assertThat(json("PUT", path, unverified, open).statusCode()).isEqualTo(403);
+        assertThat(json("PUT", path, friend, open).statusCode()).isEqualTo(404);
+        assertThat(json("PUT", path, author, "{}").statusCode()).isEqualTo(400);
+        assertThat(json("PUT", path, author, "{\"visibility\":\"EVERYONE\"}").statusCode()).isEqualTo(400);
+        assertThat(stored(post.id()).getVisibility()).isEqualTo(FeedPostVisibility.FRIENDS);
+
+        HttpResponse<byte[]> changed = json("PUT", path, author, open);
+        assertThat(changed.statusCode()).isEqualTo(200);
+        assertThat(body(changed)).contains("\"visibility\":\"PUBLIC\"");
+    }
+
+    @Test
     void suspendedViewersAreRefusedEvenForAFriendsPost() throws Exception {
         User author = newUser("author");
         User friend = friendOf(author);
@@ -208,8 +251,8 @@ class FeedHttpIntegrationTest extends FeedIntegrationTest {
     void aPhotoIsServedAsImageJpegAndAWebmAsWebm() throws Exception {
         User author = newUser("author");
         as(author);
-        FeedPostDto photo = feed.create(endedSession(author, 20).getId(), null, null, photo()).post();
-        FeedPostDto clip = feed.create(endedSession(author, 20).getId(),
+        FeedPostDto photo = feed.create(endedSession(author, 20).getId(), FeedPostVisibility.FRIENDS, null, null, photo()).post();
+        FeedPostDto clip = feed.create(endedSession(author, 20).getId(), FeedPostVisibility.FRIENDS,
                 new org.springframework.mock.web.MockMultipartFile("video", "c.webm", "video/webm", webm()), null, null).post();
 
         HttpResponse<byte[]> picture = get("/api/feed/posts/" + photo.id() + "/photo", author);

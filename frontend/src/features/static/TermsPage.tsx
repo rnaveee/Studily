@@ -3,7 +3,7 @@ import { Page, Section } from "./shell";
 
 export default function TermsPage() {
   return (
-    <Page title="Terms of Service" intro="Last updated December 16, 2026">
+    <Page title="Terms of Service" intro="Last updated December 17, 2026">
       <Section title="1. Accepting these terms">
         <p>
           By creating an account or using Studily, you agree to these Terms of Service and to the{" "}
@@ -64,8 +64,9 @@ export default function TermsPage() {
           </p>
           <p>
             If you post to Social, the timelapse and photo are uploaded to Studily and kept in private
-            storage. Only your current friends can see them, and the Studily team can if someone reports the
-            post. You can delete a post anytime, and we can remove posts and comments that break these terms.
+            storage. Only your current friends can see them, unless you make the post public, which lets every
+            signed-in Studily user with a verified email see it. The Studily team can look at a post if someone
+            reports it. You can delete a post anytime, and we can remove posts and comments that break these terms.
             The{" "}
             <Link to="/privacy" className="text-accent transition-colors hover:text-accent-2">
               Privacy Policy

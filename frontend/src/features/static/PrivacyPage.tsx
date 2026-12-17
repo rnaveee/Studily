@@ -64,9 +64,16 @@ export default function PrivacyPage() {
           they're saved. Files are kept in private cloud storage.
         </p>
         <p>
-          <span className="font-medium text-fg">Only your current friends can see your posts</span>, unless you
-          share a link to one. If you stop being friends with someone, they can't see your posts anymore. If someone reports a post or a
-          comment, the Studily team can look at it.
+          Posts are <span className="font-medium text-fg">for your current friends only</span> unless you make
+          one public or share a link to it. If you stop being friends with someone, they can't see your
+          friends only posts anymore. If someone reports a post or a comment, the Studily team can look at it.
+        </p>
+        <p>
+          You pick who can see each post when you post it, and you can change it later. A{" "}
+          <span className="font-medium text-fg">public post</span> can be seen, liked and commented on by every
+          signed-in Studily user with a verified email, and it shows on your profile for them. Making a post
+          public also makes the comments already on it visible to them. If you change it back to friends only,
+          other people lose access right away.
         </p>
         <p>
           When you tap Share on your own post, Studily creates a link. Anyone who has that link, with or without
