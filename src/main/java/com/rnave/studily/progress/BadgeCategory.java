@@ -6,5 +6,6 @@ public enum BadgeCategory {
     TENURE,
     STUDY,
     FLASHCARDS,
+    RECORDING,
     COSMETIC
 }

@@ -7,7 +7,9 @@ import { useAuth } from "../../../lib/auth";
 import { useUnreadMessages } from "../../messages/useUnreadMessages";
 import FriendsStrip from "../activity/FriendsStrip";
 import { useFriendActivity } from "../activity/useActivity";
+import { usePostingProgress } from "../../progress/useProgress";
 import PostCard from "./PostCard";
+import PostingRewards from "./PostingRewards";
 import SinglePost from "./SinglePost";
 import { useFeed } from "./useFeed";
 
@@ -49,13 +51,26 @@ export default function SocialPage() {
 function Home() {
   return (
     <>
-      <div className="-mt-4 empty:hidden">
+      <div className="-mt-5 mb-1 empty:hidden">
         <FriendsStrip />
       </div>
 
+      <StartStudying />
+
+      <Feed />
+    </>
+  );
+}
+
+function StartStudying() {
+  const { data: posting } = usePostingProgress();
+  const next = posting?.rewards.find((reward) => reward.day === posting.daysPosted + 1);
+
+  return (
+    <div className="card overflow-hidden">
       <Link
         to="/study"
-        className="card flex min-h-[56px] items-center gap-3 px-4 py-3 transition-colors hover:bg-surface-hi"
+        className="flex min-h-[56px] items-center gap-3 px-4 py-3 transition-colors hover:bg-surface-hi"
       >
         <span
           className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-accent"
@@ -68,9 +83,8 @@ function Home() {
         </span>
         <ArrowRight size={16} className="shrink-0 text-fg-3" aria-hidden />
       </Link>
-
-      <Feed />
-    </>
+      {posting && next && <PostingRewards posting={posting} next={next} />}
+    </div>
   );
 }
 

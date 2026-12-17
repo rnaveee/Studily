@@ -199,12 +199,12 @@ abstract class FeedIntegrationTest {
 
     FeedPostDto postPhoto(User author) {
         as(author);
-        return feed.create(endedSession(author, 30).getId(), null, null, photo());
+        return feed.create(endedSession(author, 30).getId(), null, null, photo()).post();
     }
 
     FeedPostDto postVideo(User author) {
         as(author);
-        return feed.create(endedSession(author, 30).getId(), video(), poster(), null);
+        return feed.create(endedSession(author, 30).getId(), video(), poster(), null).post();
     }
 
     FeedPost stored(Long id) {

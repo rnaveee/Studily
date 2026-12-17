@@ -47,7 +47,7 @@ class ProgressControllerTest {
                 mock(CoinTransactionRepository.class), mock(ChestRepository.class), userRepository, badgeService,
                 mock(FlairService.class), new UserTimeZones(userRepository, "UTC"), mock(CurrentUser.class),
                 Clock.fixed(NOW, ZoneOffset.UTC));
-        controller = new ProgressController(service);
+        controller = new ProgressController(service, mock(PostRewardService.class));
 
         User other = new User();
         other.setId(2L);

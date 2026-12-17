@@ -32,7 +32,8 @@ class BadgeControllerTest {
         userBadgeRepository = mock(UserBadgeRepository.class);
         BadgeService service = new BadgeService(mock(BadgeRepository.class), userBadgeRepository, userRepository,
                 mock(UserProgressRepository.class), mock(FriendRequestRepository.class),
-                mock(StudySessionRepository.class), mock(FlashcardRunRepository.class), mock(ProgressService.class),
+                mock(StudySessionRepository.class), mock(FlashcardRunRepository.class),
+                mock(PostDayRepository.class), mock(ProgressService.class),
                 mock(CurrentUser.class), Clock.fixed(Instant.parse("2026-10-07T18:00:00Z"), ZoneOffset.UTC),
                 "https://badges.studily.ca/badges/v1", "2026-10-11");
         controller = new BadgeController(service);

@@ -20,7 +20,8 @@ export type FlairArtKind =
   | "comet"
   | "candy"
   | "pixel"
-  | "gem";
+  | "gem"
+  | "flash";
 
 export interface ArtItem {
   d: string;
@@ -73,6 +74,7 @@ export const ART_KINDS: Record<string, FlairArtKind> = {
   ring_candy: "candy",
   ring_pixel: "pixel",
   ring_gem: "gem",
+  ring_flash: "flash",
 };
 
 export function flairArtKind(code: string | null | undefined): FlairArtKind | null {
@@ -870,6 +872,75 @@ export function buildFlairArt(kind: FlairArtKind, small: boolean, still: boolean
     front = [
       layer([item({ d: facets, fill: "#ffffff", op: 0.4 }), item({ d: cuts, stroke: "#ffffff", sw: 0.8, op: 0.8 })]),
       layer([...gems, ...glints], 60),
+    ];
+  } else if (kind === "flash") {
+    stops = ["#6a7086", "#343848", "#171923", "#454a5d"];
+    let ticks = "";
+    let marks = "";
+    for (let i = 0; i < 48; i++) {
+      const a = i * 7.5;
+      if (i % 4 === 0) marks += `M${pt(pol(82.5, a))}L${pt(pol(89.5, a))}`;
+      else ticks += `M${pt(pol(85.5, a))}L${pt(pol(89.5, a))}`;
+    }
+    const corner = "M-19 0L-5 0Q0 0 0 5L0 19";
+    const corners = [0, 1, 2, 3].map((i) =>
+      item({ d: corner, stroke: "#ff4d5e", sw: 4.5, tf: `rotate(${i * 90}) translate(84 -84)` }),
+    );
+    const BURST = [0, 45, 90, 135, 180, 225, 270, 315]
+      .map((a, i) => {
+        const long = i % 2 === 0;
+        const l = pol(long ? 2.6 : 2.2, a - 45);
+        const r = pol(long ? 2.6 : 2.2, a + 45);
+        return `M${pt(l)}L${pt(pol(long ? 19 : 10, a))}L${pt(r)}L0 0Z`;
+      })
+      .join("");
+    const FL: [number, number, number, boolean][] = [
+      [22, 94, 1.05, true],
+      [205, 96, 0.9, false],
+      [112, 93, 1.15, true],
+      [290, 95, 1, false],
+      [158, 97, 0.85, false],
+      [248, 93, 1.1, true],
+      [68, 96, 0.9, false],
+    ];
+    const pops: ArtItem[] = [];
+    FL.forEach(([a, r, k, shown], i) => {
+      const tf = `translate(${pt(pol(r, a))}) rotate(${(i * 29) % 45}) scale(${k})`;
+      const beat = {
+        tf,
+        sv: "0;0;0;0;0;0;1.2;0.9;0.5;0",
+        dur: 5.6,
+        begin: f(i * 0.8 - 5.6),
+      };
+      const op = quiet && !shown ? 0 : 1;
+      pops.push(item({ ...beat, d: circle(16), fill: "#6f9bff", op: op * 0.5, ov: "0;0;0;0;0;0;0.65;0.45;0.15;0" }));
+      pops.push(item({ ...beat, d: BURST, fill: "#ffffff", stroke: "#4f7cf0", sw: 1.3, op, ov: "0;0;0;0;0;0;1;0.85;0.4;0" }));
+      pops.push(item({ ...beat, d: circle(4.6), fill: "#ffffff", op, ov: "0;0;0;0;0;0;1;0.9;0.5;0" }));
+    });
+    const recAt = `translate(${pt(pol(88, 45))})`;
+    const rec = [
+      item({ d: circle(small ? 15 : 10.5), fill: "#171923", stroke: "#c3cadb", sw: 1.6, tf: recAt }),
+      item({ d: circle(small ? 9.5 : 6), fill: "#ff3347", tf: recAt, ov: "1;1;0.25;1", dur: 1.8 }),
+    ];
+    const halo = [118, 110, 102].map((r, i) =>
+      item({ d: circle(r), fill: "#7d9dff", op: 0.07, ov: "0.04;0.1;0.04", dur: 3.2, begin: f(-i * 0.3) }),
+    );
+    back = [layer(halo), layer(corners)];
+    front = [
+      layer([
+        item({ d: circle(91), stroke: "#c3cadb", sw: 1.6 }),
+        item({ d: circle(81), stroke: "#8f97ab", sw: 1.4 }),
+      ]),
+      layer([
+        item({ d: ticks, stroke: "#aab2c6", sw: 1.1 }),
+        item({ d: marks, stroke: "#ffffff", sw: 1.8 }),
+      ], 90),
+      layer([
+        item({ d: circle(86), stroke: "#8f7bff", sw: 7, dash: "46 495", op: 0.5 }),
+        item({ d: circle(86), stroke: "#5ad1ff", sw: 4, dash: "20 520.4", op: 0.6 }),
+      ], -14),
+      layer(pops),
+      layer(rec),
     ];
   }
 

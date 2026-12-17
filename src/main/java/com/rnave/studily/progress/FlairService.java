@@ -20,6 +20,7 @@ import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -138,6 +139,15 @@ public class FlairService {
         userFlair.setSource(source);
         userFlair.setAcquiredAt(clock.instant());
         return userFlairRepository.save(userFlair);
+    }
+
+    @Transactional
+    public Optional<FlairDto> grantIfMissing(Long userId, String code) {
+        if (userFlairRepository.existsByUserIdAndFlairCode(userId, code)) {
+            return Optional.empty();
+        }
+        return flairRepository.findById(code)
+                .map(flair -> toDto(flair, grant(userId, flair, FlairSource.EARNED), false));
     }
 
     @Transactional(readOnly = true)

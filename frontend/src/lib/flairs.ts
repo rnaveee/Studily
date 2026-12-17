@@ -223,5 +223,6 @@ export const RARITY_COLOR: Record<FlairRarity, string> = {
 export function unlockHint(flair: FlairDto): string {
   if (flair.unlock === "SHOP") return flair.priceCoins != null ? `${flair.priceCoins.toLocaleString()} coins in the Shop` : "In the Shop";
   if (flair.unlock === "CHEST") return "Found in chests";
+  if (flair.unlock === "POST") return "Post on 7 different days";
   return flair.streakDays != null ? `Reach a ${flair.streakDays}-day streak` : "Keep a study streak going";
 }

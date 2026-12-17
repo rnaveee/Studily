@@ -51,6 +51,7 @@ public class BadgeService {
     private final FriendRequestRepository friendRequestRepository;
     private final StudySessionRepository studySessionRepository;
     private final FlashcardRunRepository flashcardRunRepository;
+    private final PostDayRepository postDayRepository;
     private final ProgressService progressService;
     private final CurrentUser currentUser;
     private final Clock clock;
@@ -61,7 +62,7 @@ public class BadgeService {
                         UserRepository userRepository, UserProgressRepository userProgressRepository,
                         FriendRequestRepository friendRequestRepository,
                         StudySessionRepository studySessionRepository,
-                        FlashcardRunRepository flashcardRunRepository,
+                        FlashcardRunRepository flashcardRunRepository, PostDayRepository postDayRepository,
                         @Lazy ProgressService progressService, CurrentUser currentUser, Clock clock,
                         @Value("${app.progress.badge-base-url}") String badgeBaseUrl,
                         @Value("${app.progress.og-cutoff}") String ogCutoff) {
@@ -72,6 +73,7 @@ public class BadgeService {
         this.friendRequestRepository = friendRequestRepository;
         this.studySessionRepository = studySessionRepository;
         this.flashcardRunRepository = flashcardRunRepository;
+        this.postDayRepository = postDayRepository;
         this.progressService = progressService;
         this.currentUser = currentUser;
         this.clock = clock;
@@ -253,6 +255,7 @@ public class BadgeService {
         private final Supplier<Boolean> completedSession;
         private final Supplier<Long> studyMinutes;
         private final Supplier<Long> completedRuns;
+        private final Supplier<Integer> postDays;
 
         Stats(User user, UserProgress progress) {
             this.user = user;
@@ -267,6 +270,7 @@ public class BadgeService {
             this.completedRuns = memo(() -> flashcardRunRepository
                     .countByUserIdAndCompletedAtIsNotNullAndCardCountGreaterThanEqualAndXpReasonNotIn(
                             userId, MIN_RUN_CARDS, INELIGIBLE_RUN_REASONS));
+            this.postDays = memo(() -> postDayRepository.countByUserId(userId));
         }
 
         @Override
@@ -317,6 +321,11 @@ public class BadgeService {
         @Override
         public long completedRuns() {
             return completedRuns.get();
+        }
+
+        @Override
+        public int postDays() {
+            return postDays.get();
         }
     }
 

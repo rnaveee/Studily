@@ -32,7 +32,7 @@ class FeedPostingIntegrationTest extends FeedIntegrationTest {
     private FeedPostDto create(User user, StudySession session, MultipartFile video, MultipartFile poster,
                                MultipartFile photo) {
         as(user);
-        return feed.create(session.getId(), video, poster, photo);
+        return feed.create(session.getId(), video, poster, photo).post();
     }
 
     private static MultipartFile file(String name, String type, byte[] bytes) {
@@ -230,7 +230,7 @@ class FeedPostingIntegrationTest extends FeedIntegrationTest {
                     as(author);
                     go.await();
                     try {
-                        return feed.create(session.getId(), video(), poster(), null);
+                        return feed.create(session.getId(), video(), poster(), null).post();
                     } catch (RuntimeException e) {
                         return e;
                     }

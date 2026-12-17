@@ -119,7 +119,7 @@ class FeedPendingUploadsIntegrationTest extends FeedIntegrationTest {
         }
         long started = System.nanoTime();
 
-        FeedPostDto post = feed.create(endedSession(author, 10).getId(), null, null, photo());
+        FeedPostDto post = feed.create(endedSession(author, 10).getId(), null, null, photo()).post();
 
         assertThat(post.hasPhoto()).isTrue();
         assertThat((System.nanoTime() - started) / 1_000_000_000L).isLessThan(10);
@@ -137,7 +137,7 @@ class FeedPendingUploadsIntegrationTest extends FeedIntegrationTest {
         storage.failWhen(key -> false);
         long started = System.nanoTime();
 
-        FeedPostDto post = feed.create(endedSession(author, 10).getId(), video(), poster(), photo());
+        FeedPostDto post = feed.create(endedSession(author, 10).getId(), video(), poster(), photo()).post();
 
         assertThat(post.hasPoster()).isTrue();
         assertThat((System.nanoTime() - started) / 1_000_000_000L).isLessThan(10);

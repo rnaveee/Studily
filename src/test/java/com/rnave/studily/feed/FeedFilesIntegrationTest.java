@@ -78,7 +78,7 @@ class FeedFilesIntegrationTest extends FeedIntegrationTest {
     void aPostWithAllThreeFilesLosesAllThree() {
         User author = newUser("author");
         as(author);
-        FeedPostDto all = feed.create(endedSession(author, 30).getId(), video(), poster(), photo());
+        FeedPostDto all = feed.create(endedSession(author, 30).getId(), video(), poster(), photo()).post();
         List<String> keys = keysOf(all.id());
         assertThat(keys).hasSize(3);
 

@@ -3,17 +3,19 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle, Send } from "lucide-react";
 import { api, ApiError } from "../../../lib/api";
 import { useAuth } from "../../../lib/auth";
+import { applyDelta } from "../../../lib/progressDelta";
 import { getFinishedMedia, markMediaSaved, type FinishedMedia } from "../recording/recorder";
+import PostedReward from "./PostedReward";
 import { feedKeys } from "./useFeed";
-import type { FeedPost } from "./types";
-import type { StudySessionRecap } from "../../../types";
+import type { CreatedPost } from "./types";
+import type { PostReward, StudySessionRecap } from "../../../types";
 
 const MAX_CLIP_BYTES = 25 * 1024 * 1024;
 
 type Step =
   | { name: "ready"; problem?: string }
   | { name: "sending"; fraction: number }
-  | { name: "posted"; before: boolean };
+  | { name: "posted"; before: boolean; reward: PostReward | null };
 
 function postForm(sessionId: number, { video, poster, photo }: FinishedMedia): FormData {
   const form = new FormData();
@@ -49,23 +51,28 @@ export default function PostToFeed({ sessionId }: { sessionId: number }) {
     sending.current = control;
     setStep({ name: "sending", fraction: 0 });
     try {
-      await api.upload<FeedPost>("/feed/posts", postForm(sessionId, media), {
+      const created = await api.upload<CreatedPost>("/feed/posts", postForm(sessionId, media), {
         signal: control.signal,
         onProgress: (fraction) => setStep({ name: "sending", fraction }),
       });
-      finish(false);
+      finish(false, created.reward);
     } catch (error) {
       if (control.signal.aborted) setStep({ name: "ready" });
-      else if (error instanceof ApiError && error.status === 409) finish(true);
+      else if (error instanceof ApiError && error.status === 409) finish(true, null);
       else setStep({ name: "ready", problem: error instanceof Error ? error.message : "Posting didn't work. Try again." });
     } finally {
       if (sending.current === control) sending.current = null;
     }
   }
 
-  function finish(before: boolean) {
+  function finish(before: boolean, reward: PostReward | null) {
     markMediaSaved(sessionId);
-    setStep({ name: "posted", before });
+    setStep({ name: "posted", before, reward });
+    applyDelta(reward?.delta, qc, {
+      toastXp: false,
+      shownFlairs: reward?.delta.newFlairs.map((flair) => flair.code),
+      announceBadges: true,
+    });
     void qc.invalidateQueries({ queryKey: feedKeys.posts });
   }
 
@@ -78,10 +85,13 @@ export default function PostToFeed({ sessionId }: { sessionId: number }) {
 
   if (step.name === "posted") {
     return (
-      <p role="status" className="flex min-h-[44px] items-center gap-2 text-[13px] font-medium text-fg">
-        <CheckCircle size={16} className="shrink-0 text-green" aria-hidden />
-        {step.before ? "You already posted this session." : "Posted. Your friends can see it on Social."}
-      </p>
+      <div role="status">
+        <p className="flex min-h-[44px] items-center gap-2 text-[13px] font-medium text-fg">
+          <CheckCircle size={16} className="shrink-0 text-green" aria-hidden />
+          {step.before ? "You already posted this session." : "Posted. Your friends can see it on Social."}
+        </p>
+        {step.reward && <PostedReward reward={step.reward} />}
+      </div>
     );
   }
 

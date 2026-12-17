@@ -57,6 +57,7 @@ class BadgeServiceTest {
     private StudySessionRepository studySessionRepository;
     private FlashcardRunRepository flashcardRunRepository;
     private CoinTransactionRepository coinTransactionRepository;
+    private PostDayRepository postDayRepository;
     private CurrentUser currentUser;
     private BadgeService service;
 
@@ -76,6 +77,7 @@ class BadgeServiceTest {
         studySessionRepository = mock(StudySessionRepository.class);
         flashcardRunRepository = mock(FlashcardRunRepository.class);
         coinTransactionRepository = mock(CoinTransactionRepository.class);
+        postDayRepository = mock(PostDayRepository.class);
         currentUser = mock(CurrentUser.class);
         Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
 
@@ -83,7 +85,8 @@ class BadgeServiceTest {
                 coinTransactionRepository, mock(ChestRepository.class), userRepository, mock(BadgeService.class),
                 mock(FlairService.class), new UserTimeZones(userRepository, "UTC"), currentUser, clock);
         service = new BadgeService(badgeRepository, userBadgeRepository, userRepository, userProgressRepository,
-                friendRequestRepository, studySessionRepository, flashcardRunRepository, progressService,
+                friendRequestRepository, studySessionRepository, flashcardRunRepository, postDayRepository,
+                progressService,
                 currentUser, clock, BASE_URL + "/", "2026-10-11");
 
         seedCatalog();
@@ -126,6 +129,8 @@ class BadgeServiceTest {
                 {"first_session", "STUDY"}, {"streak_7", "STUDY"}, {"streak_30", "STUDY"},
                 {"hours_10", "STUDY"}, {"hours_100", "STUDY"},
                 {"runs_10", "FLASHCARDS"}, {"runs_100", "FLASHCARDS"},
+                {"posts_5", "RECORDING"}, {"posts_10", "RECORDING"}, {"posts_15", "RECORDING"},
+                {"posts_20", "RECORDING"}, {"posts_25", "RECORDING"}, {"posts_30", "RECORDING"},
                 {"cosmetic_spark", "COSMETIC", "300"}, {"cosmetic_comet", "COSMETIC", "600"},
                 {"cosmetic_crown", "COSMETIC", "1200"}};
         int sort = 0;
@@ -206,6 +211,21 @@ class BadgeServiceTest {
 
         progress.setLevel(100);
         assertThat(earnedCodes()).contains("level_20", "level_30", "level_50", "level_75", "level_100");
+    }
+
+    @Test
+    void evaluate_postDayThresholds() {
+        when(postDayRepository.countByUserId(1L)).thenReturn(4);
+        assertThat(earnedCodes()).containsExactly("level_1");
+
+        when(postDayRepository.countByUserId(1L)).thenReturn(5);
+        assertThat(earnedCodes()).containsExactly("level_1", "posts_5");
+
+        when(postDayRepository.countByUserId(1L)).thenReturn(29);
+        assertThat(earnedCodes()).contains("posts_10", "posts_15", "posts_20", "posts_25").doesNotContain("posts_30");
+
+        when(postDayRepository.countByUserId(1L)).thenReturn(30);
+        assertThat(earnedCodes()).contains("posts_30");
     }
 
     @Test
@@ -505,7 +525,7 @@ class BadgeServiceTest {
 
         BadgeSummary summary = service.summary(1L);
 
-        assertThat(summary.total()).isEqualTo(25);
+        assertThat(summary.total()).isEqualTo(31);
         assertThat(summary.count()).isEqualTo(3);
         assertThat(summary.featured()).extracting(BadgeDto::code).containsExactly("og", "level_1");
     }
@@ -516,7 +536,7 @@ class BadgeServiceTest {
 
         List<BadgeDto> badges = service.mine();
 
-        assertThat(badges).hasSize(27);
+        assertThat(badges).hasSize(33);
         assertThat(badges).filteredOn(BadgeDto::owned).extracting(BadgeDto::code).containsExactly("level_1");
         assertThat(badges).filteredOn(b -> b.code().equals("cosmetic_crown"))
                 .singleElement().satisfies(b -> assertThat(b.priceCoins()).isEqualTo(1200));
