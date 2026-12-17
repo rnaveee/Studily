@@ -1,7 +1,9 @@
 import { encodeMp4, recorderType, sleep, untilVisible } from "./encoder";
+import { toJpeg } from "./frame";
 
 const STORY = { width: 1080, height: 1920 };
 const LIVE_STORY = { width: 720, height: 1280 };
+const STILL_STORY = { width: 540, height: 960 };
 const FPS = 30;
 const BITRATE = 6_000_000;
 const DECODE_QUEUE = 4;
@@ -217,5 +219,28 @@ export async function renderStory(clip: Blob, onProgress: Progress, signal: Abor
     return story ?? (await replay(video, onProgress, signal));
   } finally {
     URL.revokeObjectURL(url);
+  }
+}
+
+export async function clipStill(clip: Blob): Promise<Blob> {
+  const url = URL.createObjectURL(clip);
+  try {
+    const video = await openVideo(url);
+    const { canvas, context } = canvasOf(video.videoWidth, video.videoHeight, { alpha: false });
+    context.drawImage(video, 0, 0);
+    return await toJpeg(canvas, 0.85);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+export async function storyStill(still: Blob): Promise<Blob> {
+  const bitmap = await createImageBitmap(still);
+  try {
+    const painter = new StoryPainter(STILL_STORY);
+    painter.paint(bitmap, bitmap.width, bitmap.height);
+    return await toJpeg(painter.canvas, 0.85);
+  } finally {
+    bitmap.close();
   }
 }

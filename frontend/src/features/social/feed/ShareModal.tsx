@@ -1,13 +1,15 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Copy, Download, Link2Off, Share2, Smartphone } from "lucide-react";
+import { Copy, Download, Link2Off, Share2 } from "lucide-react";
 import Modal from "../../../components/Modal";
 import QueryError from "../../../components/QueryError";
 import { Spinner } from "../../../components/Skeleton";
 import { api } from "../../../lib/api";
-import { isTouch } from "../../../lib/isTouch";
 import { downloadImage } from "../../../lib/shareImage";
 import { toast } from "../../../lib/toast";
+import { formatMinutes } from "../../learn/sessions/sessionFormat";
+import AppLogo, { type AppName } from "./AppLogo";
+import FormatPicker, { type FormatOption, type ShareFormat } from "./FormatPicker";
 import { feedKeys } from "./useFeed";
 import { useStoryVideo } from "./useStoryVideo";
 import type { FeedMediaKind, FeedPost } from "./types";
@@ -19,21 +21,41 @@ const EXTENSIONS: Record<string, string> = {
   "image/png": "png",
 };
 const TALL = { minHeight: 44 };
+const LOGOS: AppName[] = ["instagram", "x", "tiktok", "whatsapp", "snapchat"];
 
-type Download = "story" | "video" | "photo";
-
-function fileName(post: FeedPost, kind: Download, type: string): string {
+function fileName(post: FeedPost, format: ShareFormat, type: string): string {
   const day = new Date(post.startedAt).toLocaleDateString("en-CA");
-  return `studily-${kind}-${day}.${EXTENSIONS[type] ?? (kind === "photo" ? "jpg" : "mp4")}`;
+  return `studily-${format}-${day}.${EXTENSIONS[type] ?? (format === "photo" ? "jpg" : "mp4")}`;
 }
 
 function canSendFiles(): boolean {
-  if (!isTouch || typeof navigator.share !== "function") return false;
+  if (typeof navigator.share !== "function") return false;
   return navigator.canShare?.({ files: [new File(["0"], "clip.mp4", { type: "video/mp4" })] }) === true;
 }
 
 function isUpright(post: FeedPost): boolean {
   return post.hasPoster && !!post.width && !!post.height && post.height > post.width;
+}
+
+function formatsOf(post: FeedPost): FormatOption[] {
+  const upright = isUpright(post);
+  return [
+    ...(post.hasVideo && !upright ? [{ value: "story" as const, label: "Story video", hint: "Vertical, fits stories" }] : []),
+    ...(post.hasVideo
+      ? [{ value: "video" as const, label: upright ? "Video" : "Original video", hint: "As you recorded it" }]
+      : []),
+    ...(post.hasPhoto ? [{ value: "photo" as const, label: "Photo", hint: "From this session" }] : []),
+  ];
+}
+
+function webLinks(post: FeedPost, url: string): { app: AppName; label: string; href: string }[] {
+  const text = `I studied for ${formatMinutes(post.studiedMinutes)} on Studily`;
+  const link = encodeURIComponent(url);
+  return [
+    { app: "x", label: "X", href: `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${link}` },
+    { app: "whatsapp", label: "WhatsApp", href: `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}` },
+    { app: "facebook", label: "Facebook", href: `https://www.facebook.com/sharer/sharer.php?u=${link}` },
+  ];
 }
 
 export default function ShareModal({ post, onClose }: { post: FeedPost; onClose: () => void }) {
@@ -45,12 +67,15 @@ export default function ShareModal({ post, onClose }: { post: FeedPost; onClose:
     staleTime: Infinity,
   });
   const url = link.data ? `${window.location.origin}/share/${link.data.token}` : "";
-  const [canShare, setCanShare] = useState(false);
-  const [toInstagram, setToInstagram] = useState(false);
+  const formats = formatsOf(post);
+  const [format, setFormat] = useState<ShareFormat>(formats[0].value);
+  const [canShareLink, setCanShareLink] = useState(false);
+  const [sendsFiles, setSendsFiles] = useState(false);
+  const [showApps, setShowApps] = useState(false);
   const [readyToSend, setReadyToSend] = useState<File | null>(null);
   useEffect(() => {
-    setCanShare(!!navigator.share);
-    setToInstagram(canSendFiles());
+    setCanShareLink(typeof navigator.share === "function");
+    setSendsFiles(canSendFiles());
   }, []);
 
   function load(kind: FeedMediaKind) {
@@ -62,20 +87,26 @@ export default function ShareModal({ post, onClose }: { post: FeedPost; onClose:
   }
 
   const { story, make } = useStoryVideo(() => load("video"));
-  const upright = isUpright(post);
+  const chosen = formats.find((option) => option.value === format) ?? formats[0];
+  const chosenName = chosen.label.toLowerCase();
+
+  async function chosenFile(): Promise<File | null> {
+    const blob = format === "story" ? await make() : await load(format);
+    return blob && new File([blob], fileName(post, format, blob.type), { type: blob.type });
+  }
 
   const download = useMutation({
-    mutationFn: async (kind: Download) => {
-      const blob = kind === "story" ? await make() : await load(kind);
-      if (blob) downloadImage(blob, fileName(post, kind, blob.type));
+    mutationFn: async () => {
+      const file = await chosenFile();
+      if (file) downloadImage(file, file.name);
     },
-    onError: (_error, kind) =>
-      toast.error(kind === "story" ? "Couldn't make the story video. Try the original instead." : "Couldn't download that. Try again."),
+    onError: () =>
+      toast.error(format === "story" ? "Couldn't make the story video. Try the original instead." : "Couldn't download that. Try again."),
   });
 
   async function send(file: File) {
     if (!navigator.canShare({ files: [file] })) {
-      toast.error("Your phone can't send this file to Instagram. Try downloading it.");
+      toast.error("This device can't send that file to other apps. Try downloading it.");
       return;
     }
     try {
@@ -88,10 +119,10 @@ export default function ShareModal({ post, onClose }: { post: FeedPost; onClose:
     }
   }
 
-  const instagram = useMutation({
+  const sendChosen = useMutation({
     mutationFn: async () => {
-      const blob = post.hasVideo ? await make() : await load("photo");
-      if (blob) await send(new File([blob], fileName(post, post.hasVideo ? "story" : "photo", blob.type), { type: blob.type }));
+      const file = await chosenFile();
+      if (file) await send(file);
     },
     onError: () => toast.error("Couldn't get your post ready. Try again."),
   });
@@ -114,15 +145,16 @@ export default function ShareModal({ post, onClose }: { post: FeedPost; onClose:
     }
   }
 
-  const busy = download.isPending || instagram.isPending;
-  const downloads: { kind: Download; label: string }[] = [
-    ...(post.hasVideo && !upright ? [{ kind: "story" as const, label: "Story video" }] : []),
-    ...(post.hasVideo ? [{ kind: "video" as const, label: upright ? "Video" : "Original video" }] : []),
-    ...(post.hasPhoto ? [{ kind: "photo" as const, label: "Photo" }] : []),
-  ];
+  function shareToApps() {
+    if (!sendsFiles) setShowApps((open) => !open);
+    else if (readyToSend) void send(readyToSend);
+    else sendChosen.mutate();
+  }
+
+  const busy = download.isPending || sendChosen.isPending;
 
   return (
-    <Modal onClose={onClose} title="Share post" variant="sheet" size="md">
+    <Modal onClose={onClose} title="Share post" variant="sheet" size="md" solid>
       <Part title="Link">
         {link.isError ? (
           <QueryError onRetry={() => void link.refetch()} />
@@ -131,82 +163,109 @@ export default function ShareModal({ post, onClose }: { post: FeedPost; onClose:
             <Spinner label="Creating link" />
           </div>
         ) : (
-          <>
+          <div className="flex gap-2">
             <input
               readOnly
               value={url}
               aria-label="Post link"
               onFocus={(e) => e.target.select()}
-              className="input w-full"
+              className="input min-w-0 flex-1"
               style={TALL}
             />
-            <div className="flex gap-2">
-              <button type="button" onClick={() => void copy()} className="btn btn-primary flex-1" style={TALL}>
-                <Copy size={15} aria-hidden />
-                Copy link
+            <button type="button" onClick={() => void copy()} className="btn btn-primary shrink-0" style={TALL}>
+              <Copy size={15} aria-hidden />
+              Copy link
+            </button>
+            {canShareLink && (
+              <button
+                type="button"
+                onClick={() => void navigator.share({ url }).catch(() => {})}
+                aria-label="Share link"
+                title="Share link"
+                className="btn btn-ghost w-11 shrink-0 px-0"
+                style={TALL}
+              >
+                <Share2 size={15} aria-hidden />
               </button>
-              {canShare && (
-                <button
-                  type="button"
-                  onClick={() => void navigator.share({ url }).catch(() => {})}
-                  className="btn btn-ghost flex-1"
-                  style={TALL}
-                >
-                  <Share2 size={15} aria-hidden />
-                  Share link
-                </button>
-              )}
-            </div>
-          </>
+            )}
+          </div>
         )}
-        <p className="text-[12px] leading-relaxed text-fg-3">
+        <p className="text-[12px] leading-relaxed text-fg-2">
           Anyone with this link can see this post without a Studily account. Likes and comments stay private.
         </p>
       </Part>
 
-      <Part title="Instagram story">
-        {toInstagram ? (
-          <>
-            <button
-              type="button"
-              onClick={() => (readyToSend ? void send(readyToSend) : instagram.mutate())}
-              disabled={busy}
-              className="btn btn-primary w-full"
-              style={TALL}
-            >
-              <Smartphone size={15} aria-hidden />
-              {readyToSend ? "Ready. Tap to open Instagram" : "Share to Instagram story"}
-            </button>
-            <p className="text-[12px] leading-relaxed text-fg-3">Pick Instagram in the list that opens, then Story.</p>
-          </>
-        ) : (
-          <p className="text-[12px] leading-relaxed text-fg-3">
-            Instagram stories can only be posted from a phone. Open this post on your phone, or download
-            {post.hasVideo ? " the video " : " the photo "}
-            and send it there.
-          </p>
-        )}
+      <Part title={formats.length > 1 ? "Choose what to share" : chosen.label}>
+        <FormatPicker
+          post={post}
+          options={formats}
+          value={format}
+          onChange={(next) => {
+            setFormat(next);
+            setReadyToSend(null);
+          }}
+          load={load}
+          disabled={busy}
+        />
       </Part>
 
       {story.status === "making" && <Making fraction={story.fraction} />}
 
-      <Part title="Download">
-        <div className="flex flex-wrap gap-2">
-          {downloads.map(({ kind, label }) => (
-            <button
-              key={kind}
-              type="button"
-              onClick={() => download.mutate(kind)}
-              disabled={busy}
-              className="btn btn-soft min-w-[calc(50%-4px)] flex-1"
-              style={TALL}
-            >
-              <Download size={15} aria-hidden />
-              {label}
-            </button>
-          ))}
-        </div>
-      </Part>
+      <div className="space-y-2">
+        <button
+          type="button"
+          onClick={shareToApps}
+          disabled={busy}
+          aria-expanded={sendsFiles ? undefined : showApps}
+          className="btn btn-primary w-full"
+          style={TALL}
+        >
+          {readyToSend ? (
+            <>
+              <Share2 size={15} aria-hidden />
+              Ready. Tap to pick an app
+            </>
+          ) : (
+            <>
+              Share on other apps
+              <span className="ml-1 flex items-center gap-2">
+                {LOGOS.map((app) => (
+                  <AppLogo key={app} app={app} />
+                ))}
+              </span>
+            </>
+          )}
+        </button>
+        {showApps && !sendsFiles && (
+          <div className="space-y-2 rounded-xl border border-line p-3">
+            {url && (
+              <div className="flex gap-2">
+                {webLinks(post, url).map(({ app, label, href }) => (
+                  <a
+                    key={app}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-ghost min-w-0 flex-1 px-2"
+                    style={TALL}
+                  >
+                    <AppLogo app={app} size={15} />
+                    {label}
+                  </a>
+                ))}
+              </div>
+            )}
+            <p className="text-[12px] leading-relaxed text-fg-2">
+              These share your link. This browser can't send files to apps, so for Instagram, TikTok and Snapchat,
+              download the {chosenName} and upload it there.
+            </p>
+          </div>
+        )}
+        <button type="button" onClick={() => download.mutate()} disabled={busy} className="btn btn-ghost w-full" style={TALL}>
+          <Download size={15} aria-hidden />
+          Download {chosenName}
+        </button>
+      </div>
 
       {link.data && (
         <button
@@ -252,7 +311,7 @@ function Making({ fraction }: { fraction: number }) {
       >
         <div className="h-full rounded-full bg-accent" style={{ width: `${percent}%` }} />
       </div>
-      <p className="mt-2 text-[12px] text-fg-3">Keep this page open until it's done.</p>
+      <p className="mt-2 text-[12px] text-fg-2">Keep this page open until it's done.</p>
     </div>
   );
 }

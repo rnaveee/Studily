@@ -41,6 +41,7 @@ export default function Modal({
   beforeClose,
   above,
   dismissOnBackdrop = false,
+  solid = false,
 }: {
   onClose: () => void;
   title?: ReactNode;
@@ -56,6 +57,7 @@ export default function Modal({
   beforeClose?: () => boolean | Promise<boolean>;
   above?: ReactNode;
   dismissOnBackdrop?: boolean;
+  solid?: boolean;
 }) {
   const { closing, close } = useDeferredClose(onClose, 170);
   const asking = useRef(false);
@@ -161,7 +163,7 @@ export default function Modal({
           ref={panelRef}
           tabIndex={-1}
           onKeyDown={trapTab}
-          className={`glass relative flex w-full outline-none ${WIDTH[size]} flex-col ${panelAnim} ${
+          className={`glass ${solid ? "glass-solid" : ""} relative flex w-full outline-none ${WIDTH[size]} flex-col ${panelAnim} ${
             sheet ? "mt-auto rounded-b-none sm:m-auto sm:rounded-b-2xl" : "m-auto"
           }`}
           style={
