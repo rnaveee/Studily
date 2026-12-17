@@ -60,23 +60,25 @@ export async function buildOverlay(width: number, height: number, label: ClipLab
     context.fillStyle = gradient;
     context.fillRect(0, Math.min(from, to), width, Math.abs(to - from));
   };
-  shade(0, 150 * unit, 0.5);
-  shade(height, height - 210 * unit, 0.7);
+  shade(height, height - 320 * unit, 0.75);
 
   context.shadowColor = "rgba(8,9,14,0.55)";
   context.shadowBlur = 8 * unit;
   context.fillStyle = "#ffffff";
   context.textAlign = "left";
 
-  const mark = 68 * unit;
-  if (logo) context.drawImage(logo, pad - 10 * unit, pad - 12 * unit, mark, mark);
-  context.textBaseline = "middle";
-  context.font = `800 ${38 * unit}px ${MONO}`;
-  context.fillText("Studily", pad + (logo ? mark - 6 * unit : 0), pad + mark / 2 - 10 * unit);
-
   const size = 84 * unit;
   const cx = pad + size / 2;
   const cy = height - pad - size / 2;
+  const left = pad + size + 20 * unit;
+
+  const mark = 88 * unit;
+  const brandY = cy - size / 2 - 40 * unit;
+  if (logo) context.drawImage(logo, cx - mark / 2, brandY - mark / 2, mark, mark);
+  context.textBaseline = "middle";
+  context.font = `800 ${38 * unit}px ${MONO}`;
+  context.fillText("Studily", logo ? left : pad, brandY);
+
   context.beginPath();
   context.arc(cx, cy, size / 2 + 3 * unit, 0, Math.PI * 2);
   context.fill();
@@ -101,7 +103,6 @@ export async function buildOverlay(width: number, height: number, label: ClipLab
   }
   context.restore();
 
-  const left = pad + size + 20 * unit;
   const max = width - left - pad;
   context.shadowColor = "rgba(8,9,14,0.55)";
   context.fillStyle = "#ffffff";

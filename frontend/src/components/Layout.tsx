@@ -47,7 +47,7 @@ import type { FriendRequestItem } from "../types";
 const NAV = [
   { to: "/dashboard",  label: "Dashboard",  icon: LayoutDashboard, end: true },
   { to: "/semesters",  label: "Semesters",  icon: GraduationCap },
-  { to: "/social",     label: "Social",     icon: Images, also: ["/messages"] },
+  { to: "/social",     label: "Social",     icon: Images, also: ["/messages", "/posts"] },
   { to: "/study",      label: "Study",      icon: Brain },
   { to: "/friends",    label: "Friends",    icon: Users2 },
   { to: "/profile",    label: "Profile",    icon: User },

@@ -134,6 +134,8 @@
     "/courses/:id",
     "/imports/:id",
     "/social",
+    "/posts/:id",
+    "/share/:token",
     "/messages",
     "/messages/:id",
     "/rooms/:code",

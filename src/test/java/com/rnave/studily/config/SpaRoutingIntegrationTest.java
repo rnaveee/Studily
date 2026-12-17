@@ -88,6 +88,14 @@ class SpaRoutingIntegrationTest {
     }
 
     @Test
+    void aDeadShareLinkStillServesTheShell() throws Exception {
+        HttpResponse<String> response = get("/share/not-a-token");
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(response.body()).contains("SHELL");
+        assertThat(response.headers().firstValue("X-Robots-Tag")).contains("noindex");
+    }
+
+    @Test
     void unknownPathsAre404Html() throws Exception {
         for (String path : new String[]{"/made-up", "/courses/42/extra", "/prerender/app.html", "/prerender/"}) {
             HttpResponse<String> response = get(path);

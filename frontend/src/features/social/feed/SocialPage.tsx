@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, Brain, Film, MessageSquare, UserPlus } from "lucide-react";
 import QueryError from "../../../components/QueryError";
 import { Skeleton, Spinner } from "../../../components/Skeleton";
@@ -10,7 +10,6 @@ import { useFriendActivity } from "../activity/useActivity";
 import { usePostingProgress } from "../../progress/useProgress";
 import PostCard from "./PostCard";
 import PostingRewards from "./PostingRewards";
-import SinglePost from "./SinglePost";
 import { useFeed } from "./useFeed";
 
 const GRID = "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3";
@@ -20,6 +19,8 @@ export default function SocialPage() {
   const { guest } = useAuth();
   const [params] = useSearchParams();
   const postId = Number(params.get("post"));
+
+  if (postId > 0 && !guest) return <Navigate to={`/posts/${postId}`} replace />;
 
   return (
     <div className="space-y-5">
@@ -43,7 +44,7 @@ export default function SocialPage() {
         </Link>
       </div>
 
-      {postId > 0 && !guest ? <SinglePost key={postId} postId={postId} /> : <Home />}
+      <Home />
     </div>
   );
 }
@@ -183,7 +184,7 @@ function EmptyFeed() {
   if (friends.data?.length === 0) {
     return (
       <Empty icon={<UserPlus size={22} aria-hidden />} title="Add friends to fill your feed">
-        <p>When your friends post a study session, you'll see it here. Only friends can see each other's posts.</p>
+        <p>When your friends post a study session, you'll see it here. Only friends can see your posts, unless you share a link to one.</p>
         <Link to="/friends" className="btn btn-primary mt-4" style={{ minHeight: 44 }}>
           Find friends
         </Link>

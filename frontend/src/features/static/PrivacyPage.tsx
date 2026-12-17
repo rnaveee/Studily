@@ -3,7 +3,7 @@ import { Page, Section } from "./shell";
 
 export default function PrivacyPage() {
   return (
-    <Page title="Privacy Policy" intro="Last updated December 16, 2026">
+    <Page title="Privacy Policy" intro="Last updated December 17, 2026">
       <Section title="What we collect">
         <p>Studily stores the information you give it so the app can work:</p>
         <ul className="list-disc space-y-1.5 pl-5">
@@ -61,12 +61,18 @@ export default function PrivacyPage() {
         <p>
           When you post a study session, Studily stores the clip and its cover picture, the photo if you added
           one, when the session started and how long you studied. Location data is removed from photos before
-          they're saved. Files are kept in private cloud storage and have no public link.
+          they're saved. Files are kept in private cloud storage.
         </p>
         <p>
-          <span className="font-medium text-fg">Only your current friends can see your posts.</span> If you stop
-          being friends with someone, they can't see your posts anymore. If someone reports a post or a
+          <span className="font-medium text-fg">Only your current friends can see your posts</span>, unless you
+          share a link to one. If you stop being friends with someone, they can't see your posts anymore. If someone reports a post or a
           comment, the Studily team can look at it.
+        </p>
+        <p>
+          When you tap Share on your own post, Studily creates a link. Anyone who has that link, with or without
+          an account, can see the post's clip, photo, date and study time, along with your name, username and
+          profile picture. They can't see likes or comments. You can turn the link off, and deleting the post
+          turns it off too. Copies that people already saved stay with them.
         </p>
         <p>
           Everyone who can see a post can see its comments, who wrote them, and how many likes it has. You can

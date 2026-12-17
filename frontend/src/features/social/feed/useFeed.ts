@@ -1,8 +1,10 @@
+import { useContext } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData, type QueryClient } from "@tanstack/react-query";
 import { api, ApiError } from "../../../lib/api";
 import { useAuth } from "../../../lib/auth";
 import { toast } from "../../../lib/toast";
 import type { Page } from "../../../types";
+import { SharedToken } from "./sharedToken";
 import type { FeedComment, FeedLike, FeedMediaKind, FeedPost } from "./types";
 
 const PAGE_SIZE = 12;
@@ -136,9 +138,11 @@ export function useDeleteComment(postId: number) {
 }
 
 export function useFeedMedia(postId: number, kind: FeedMediaKind | null) {
+  const token = useContext(SharedToken);
+  const base = token ? `/public/posts/${token}` : `/feed/posts/${postId}`;
   return useQuery({
-    queryKey: feedKeys.media(postId, kind),
-    queryFn: () => api.getBlob(`/feed/posts/${postId}/${kind}`),
+    queryKey: token ? (["feed", "shared-media", token, kind] as const) : feedKeys.media(postId, kind),
+    queryFn: () => api.getBlob(`${base}/${kind}`),
     enabled: kind !== null,
     staleTime: Infinity,
     gcTime: kind === "video" ? CLIP_KEEP_MS : STILL_KEEP_MS,

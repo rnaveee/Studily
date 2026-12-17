@@ -44,6 +44,8 @@ import ImportReviewPage from "./features/imports/ImportReviewPage";
 import SemestersPage from "./features/semesters/SemestersPage";
 import GradesPage from "./features/semesters/GradesPage";
 import SocialPage from "./features/social/feed/SocialPage";
+import PostPage from "./features/social/feed/PostPage";
+import SharedPostPage from "./features/social/feed/SharedPostPage";
 import MessagesPage from "./features/messages/MessagesPage";
 import ConversationPage from "./features/messages/ConversationPage";
 import LearnPage from "./features/learn/LearnPage";
@@ -189,6 +191,7 @@ export const appRoutes = (
       <Route path="/courses/:id" element={<CourseDetailPage />} />
       <Route path="/imports/:id" element={<ImportReviewPage />} />
       <Route path="/social" element={<VerifyGate><SocialPage /></VerifyGate>} />
+      <Route path="/posts/:id" element={<VerifyGate><PostPage /></VerifyGate>} />
       <Route path="/messages" element={<VerifyGate><MessagesPage /></VerifyGate>} />
       <Route path="/messages/:id" element={<VerifyGate><ConversationPage /></VerifyGate>} />
       <Route path="/rooms/:code" element={<VerifyGate><RoomPage /></VerifyGate>} />
@@ -242,6 +245,7 @@ export const appRoutes = (
     <Route element={<Layout />}>
       <Route path="/about"   element={<AboutPage />} />
       <Route path="/sets/:id" element={<SharedSetPage />} />
+      <Route path="/share/:token" element={<SharedPostPage />} />
       <Route path="/terms"   element={<TermsPage />} />
       <Route path="/privacy" element={<PrivacyPage />} />
       <Route path="/support" element={<SupportPage />} />

@@ -1,4 +1,4 @@
-import { BoxParser, createFile } from "mp4box";
+import { BoxParser, createFile, MP4BoxBuffer } from "mp4box";
 
 export interface EncodedFrame {
   data: Uint8Array;
@@ -60,4 +60,40 @@ export function muxMp4({
   mdat.setUint32(0, size + 8);
   mdat.setUint32(4, 0x6d646174);
   return new Blob([header, mdat, ...frames.map((frame) => frame.data as BlobPart)], { type: "video/mp4" });
+}
+
+export interface DemuxedClip {
+  config: VideoDecoderConfig;
+  chunks: EncodedVideoChunkInit[];
+  seconds: number;
+}
+
+export function demuxMp4(buffer: ArrayBuffer): DemuxedClip | null {
+  const file = createFile();
+  file.appendBuffer(MP4BoxBuffer.fromArrayBuffer(buffer, 0), true);
+  const track = file.getInfo()?.videoTracks?.[0];
+  if (!track) return null;
+  const samples = file.getTrackSamplesInfo(track.id);
+  const entry = samples[0]?.description as unknown as { avcC?: { start: number; hdr_size: number; size: number } } | undefined;
+  const avcC = entry?.avcC;
+  if (!avcC) return null;
+
+  const micros = (time: number) => Math.round((time * 1_000_000) / track.timescale);
+  const first = samples.reduce((least, sample) => Math.min(least, sample.cts), Infinity);
+  const end = samples.reduce((most, sample) => Math.max(most, sample.cts + sample.duration), 0);
+  return {
+    config: {
+      codec: track.codec,
+      codedWidth: track.video?.width,
+      codedHeight: track.video?.height,
+      description: buffer.slice(avcC.start + avcC.hdr_size, avcC.start + avcC.size),
+    },
+    chunks: samples.map((sample) => ({
+      type: sample.is_sync ? "key" : "delta",
+      timestamp: micros(sample.cts - first),
+      duration: micros(sample.duration),
+      data: new Uint8Array(buffer, sample.offset, sample.size),
+    })),
+    seconds: (end - first) / track.timescale,
+  };
 }

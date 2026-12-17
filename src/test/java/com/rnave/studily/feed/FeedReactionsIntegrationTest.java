@@ -115,7 +115,7 @@ class FeedReactionsIntegrationTest extends FeedIntegrationTest {
         var notification = notificationRepository.findAll().stream()
                 .filter(n -> n.getUser().getId().equals(author.getId())).findFirst().orElseThrow();
         assertThat(notification.getTitle()).isEqualTo(friend.getName() + " liked your post");
-        assertThat(notification.getUrl()).isEqualTo("/social?post=" + post.id());
+        assertThat(notification.getUrl()).isEqualTo("/posts/" + post.id());
         assertThat(notification.getRelatedItemId()).isEqualTo(post.id());
         assertThat(notifications(friend, "POST_LIKE")).isZero();
     }

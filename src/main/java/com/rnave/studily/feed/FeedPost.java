@@ -58,6 +58,9 @@ public class FeedPost {
 
     private Integer height;
 
+    @Column(length = 43)
+    private String shareToken;
+
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 

@@ -1,7 +1,7 @@
+import { encodeMp4, recorderType, sleep, untilVisible } from "./encoder";
 import { toJpeg } from "./frame";
 import { buildOverlay, type ClipLabel } from "./overlay";
 import { frameKeys, readFrame, type RecordingMeta, type StoredFrame } from "./store";
-import type { EncodedFrame } from "./mp4";
 
 export interface RenderedClip {
   video: Blob;
@@ -30,24 +30,6 @@ const TARGET_BYTES = 15 * 1024 * 1024;
 const LIMIT_BYTES = 25 * 1024 * 1024;
 const MAX_BITRATE = 4_000_000;
 const ATTEMPTS = 3;
-const QUEUE = 4;
-const KEYFRAME_SECONDS = 2;
-const CODECS = [
-  "avc1.42e01f",
-  "avc1.42001f",
-  "avc1.420028",
-  "avc1.4d001f",
-  "avc1.4d0028",
-  "avc1.64001f",
-  "avc1.640028",
-];
-const RECORDER_TYPES = [
-  "video/mp4;codecs=avc1.42E01F",
-  "video/mp4",
-  "video/webm;codecs=vp9",
-  "video/webm;codecs=vp8",
-  "video/webm",
-];
 
 function pickEvenly(keys: number[], count: number): number[] {
   if (keys.length <= count) return keys;
@@ -102,88 +84,8 @@ class ClipPainter {
   }
 }
 
-async function encoderConfig(job: RenderJob, bitrate: number): Promise<VideoEncoderConfig | null> {
-  if (typeof VideoEncoder !== "function" || typeof VideoFrame !== "function") return null;
-  for (const codec of CODECS) {
-    const config: VideoEncoderConfig = {
-      codec,
-      width: job.width,
-      height: job.height,
-      bitrate,
-      framerate: job.fps,
-      avc: { format: "avc" },
-    };
-    try {
-      if ((await VideoEncoder.isConfigSupported(config)).supported) return config;
-    } catch {
-      continue;
-    }
-  }
-  return null;
-}
-
-async function encodeMp4(job: RenderJob, bitrate: number): Promise<Blob | null> {
-  const config = await encoderConfig(job, bitrate);
-  if (!config) return null;
-  const { muxMp4 } = await import("./mp4");
-  const painter = new ClipPainter(job);
-  const frames: EncodedFrame[] = [];
-  let description: ArrayBuffer | null = null;
-  let failure: unknown = null;
-  let lastTimestamp = -1;
-  const encoder = new VideoEncoder({
-    output: (chunk, metadata) => {
-      const source = metadata?.decoderConfig?.description;
-      if (source && !description) {
-        const bytes = ArrayBuffer.isView(source)
-          ? new Uint8Array(source.buffer, source.byteOffset, source.byteLength)
-          : new Uint8Array(source);
-        description = bytes.slice().buffer as ArrayBuffer;
-      }
-      if (chunk.timestamp <= lastTimestamp) failure ??= new Error("Frames came out of order");
-      lastTimestamp = chunk.timestamp;
-      const data = new Uint8Array(chunk.byteLength);
-      chunk.copyTo(data);
-      frames.push({ data, key: chunk.type === "key" });
-    },
-    error: (error) => {
-      failure = error;
-    },
-  });
-  try {
-    encoder.configure(config);
-    const keyEvery = Math.round(job.fps * KEYFRAME_SECONDS);
-    for (let i = 0; i < job.keys.length; i++) {
-      await painter.paint(i);
-      while (encoder.encodeQueueSize > QUEUE && !failure) await sleep(4);
-      if (failure) throw failure;
-      const frame = new VideoFrame(painter.canvas, {
-        timestamp: Math.round((i * 1_000_000) / job.fps),
-        duration: Math.round(1_000_000 / job.fps),
-      });
-      encoder.encode(frame, { keyFrame: i % keyEvery === 0 });
-      frame.close();
-      job.onProgress((i + 1) / job.keys.length);
-    }
-    await encoder.flush();
-    if (failure) throw failure;
-    if (!description || frames.length !== job.keys.length) throw new Error("The encoder returned an incomplete clip");
-    return muxMp4({ frames, config: description, width: job.width, height: job.height, fps: job.fps });
-  } finally {
-    if (encoder.state !== "closed") encoder.close();
-  }
-}
-
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => window.setTimeout(resolve, ms));
-}
-
-async function untilVisible() {
-  while (document.hidden) await sleep(250);
-}
-
 async function recordLive(job: RenderJob, bitrate: number): Promise<Blob> {
-  const type = typeof MediaRecorder === "function" ? RECORDER_TYPES.find((t) => MediaRecorder.isTypeSupported(t)) : undefined;
+  const type = recorderType();
   const painter = new ClipPainter(job);
   if (!type || typeof painter.canvas.captureStream !== "function") throw new Error("This browser can't make videos");
   await painter.paint(0);
@@ -232,7 +134,15 @@ async function encodeClip(job: RenderJob): Promise<Blob> {
     let video: Blob | null = null;
     if (!live) {
       try {
-        video = await encodeMp4(job, bitrate);
+        const painter = new ClipPainter(job);
+        video = await encodeMp4({
+          canvas: painter.canvas,
+          frames: job.keys.length,
+          fps: job.fps,
+          bitrate,
+          paint: (index) => painter.paint(index),
+          onProgress: job.onProgress,
+        });
       } catch (error) {
         if (job.signal.aborted) throw error;
       }

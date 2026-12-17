@@ -1,4 +1,6 @@
-import { Heart, MessageCircle } from "lucide-react";
+import { useState } from "react";
+import { Heart, MessageCircle, Share2 } from "lucide-react";
+import ShareModal from "./ShareModal";
 import { useLikePost } from "./useFeed";
 import type { FeedPost } from "./types";
 
@@ -11,11 +13,12 @@ function counted(total: number, one: string, many: string) {
 
 export default function PostActions({ post, onComments }: { post: FeedPost; onComments?: () => void }) {
   const like = useLikePost(post.id);
+  const [sharing, setSharing] = useState(false);
   const likes = counted(post.likeCount, "like", "likes");
   const comments = counted(post.commentCount, "comment", "comments");
 
   return (
-    <div className="flex items-center">
+    <div className="flex flex-1 items-center">
       <button
         type="button"
         onClick={() => {
@@ -44,6 +47,18 @@ export default function PostActions({ post, onComments }: { post: FeedPost; onCo
       ) : (
         <span className="px-2.5 text-[13px] text-fg-3">{comments}</span>
       )}
+      {post.mine && (
+        <button
+          type="button"
+          onClick={() => setSharing(true)}
+          aria-haspopup="dialog"
+          className={`${BUTTON} ml-auto text-fg-2`}
+        >
+          <Share2 size={18} aria-hidden />
+          Share
+        </button>
+      )}
+      {sharing && <ShareModal post={post} onClose={() => setSharing(false)} />}
     </div>
   );
 }

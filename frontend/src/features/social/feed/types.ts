@@ -25,6 +25,12 @@ export interface FeedPost {
   commentCount: number;
 }
 
+export type SharedPost = Pick<
+  FeedPost,
+  "startedAt" | "studiedMinutes" | "hasVideo" | "hasPoster" | "hasPhoto" | "width" | "height"
+> &
+  Pick<FeedAuthor, "username" | "name" | "avatarUrl" | "flair">;
+
 export interface CreatedPost {
   post: FeedPost;
   reward: PostReward | null;

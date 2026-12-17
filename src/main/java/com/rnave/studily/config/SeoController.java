@@ -8,12 +8,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Set;
 import java.util.TreeSet;
 
 @Controller
 public class SeoController {
 
-    private static final String OPEN_SEGMENT = "sets";
+    private static final Set<String> OPEN_SEGMENTS = Set.of("sets", "share");
 
     private final SpaPages pages;
 
@@ -43,7 +44,7 @@ public class SeoController {
         TreeSet<String> blocked = new TreeSet<>();
         for (String pattern : pages.appPatterns()) {
             String first = firstSegment(pattern);
-            if (first.isEmpty() || first.equals(OPEN_SEGMENT)) {
+            if (first.isEmpty() || OPEN_SEGMENTS.contains(first)) {
                 continue;
             }
             String line = "/" + first;

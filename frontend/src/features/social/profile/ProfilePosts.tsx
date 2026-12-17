@@ -1,9 +1,8 @@
-import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Clapperboard, Film, Images } from "lucide-react";
 import QueryError from "../../../components/QueryError";
 import { useObjectUrl } from "../../../lib/useObjectUrl";
 import { formatMinutes, sessionDate } from "../../learn/sessions/sessionFormat";
-import PostViewer from "../feed/PostViewer";
 import { useFeed, useFeedMedia } from "../feed/useFeed";
 import type { FeedPost } from "../feed/types";
 
@@ -17,9 +16,8 @@ export default function ProfilePosts({
   emptyHint: string;
 }) {
   const feed = useFeed(userId);
-  const [openId, setOpenId] = useState<number | null>(null);
+  const navigate = useNavigate();
   const posts = feed.data?.pages.flatMap((page) => page.items) ?? [];
-  const open = posts.find((post) => post.id === openId);
 
   return (
     <section className="card" aria-label={title}>
@@ -44,7 +42,7 @@ export default function ProfilePosts({
           <ul className="grid grid-cols-3 gap-1">
             {posts.map((post) => (
               <li key={post.id}>
-                <PostTile post={post} onOpen={() => setOpenId(post.id)} />
+                <PostTile post={post} onOpen={() => navigate(`/posts/${post.id}`)} />
               </li>
             ))}
           </ul>
@@ -61,7 +59,6 @@ export default function ProfilePosts({
           )}
         </div>
       )}
-      {open && <PostViewer post={open} onClose={() => setOpenId(null)} />}
     </section>
   );
 }
@@ -75,7 +72,6 @@ function PostTile({ post, onOpen }: { post: FeedPost; onOpen: () => void }) {
     <button
       type="button"
       onClick={onOpen}
-      aria-haspopup="dialog"
       aria-label={`Open post from ${sessionDate(post.startedAt)}, studied ${formatMinutes(post.studiedMinutes)}`}
       className="group relative block aspect-square w-full overflow-hidden rounded-lg bg-surface-hi"
     >

@@ -50,6 +50,29 @@ public class FeedDtos {
         }
     }
 
+    public record ShareLinkDto(String token) {
+    }
+
+    public record SharedPostDto(
+            String username,
+            String name,
+            String avatarUrl,
+            FlairRef flair,
+            Instant startedAt,
+            int studiedMinutes,
+            boolean hasVideo,
+            boolean hasPoster,
+            boolean hasPhoto,
+            Integer width,
+            Integer height) {
+
+        static SharedPostDto from(FeedPost p, User author, Flairs flairs) {
+            return new SharedPostDto(author.getUsername(), author.getName(), AvatarUrls.of(author),
+                    flairs.refOf(author), p.getStartedAt(), p.getStudiedMinutes(), p.getVideoKey() != null,
+                    p.getPosterKey() != null, p.getPhotoKey() != null, p.getWidth(), p.getHeight());
+        }
+    }
+
     public record CreatedPostDto(FeedPostDto post, PostRewardDto reward) {
     }
 

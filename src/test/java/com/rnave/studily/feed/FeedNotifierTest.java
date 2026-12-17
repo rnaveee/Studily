@@ -73,7 +73,7 @@ class FeedNotifierTest {
         notifier.liked(post, fan);
 
         verify(dispatcher).dispatch(author, NotificationType.POST_LIKE, 9L, "POST_LIKE:9:2",
-                "Fan Person liked your post", "Your 45 minute study session", "/social?post=9");
+                "Fan Person liked your post", "Your 45 minute study session", "/posts/9");
     }
 
     @Test
@@ -81,7 +81,7 @@ class FeedNotifierTest {
         notifier.commented(post, fan, comment(5L, "great work"));
 
         verify(dispatcher).dispatch(author, NotificationType.POST_COMMENT, 9L, "POST_COMMENT:5",
-                "Fan Person commented on your post", "great work", "/social?post=9");
+                "Fan Person commented on your post", "great work", "/posts/9");
     }
 
     @Test
@@ -129,7 +129,7 @@ class FeedNotifierTest {
 
         verify(dispatcher).dispatch(eq(author), eq(NotificationType.POST_COMMENT), eq(9L), eq("POST_COMMENT:5"),
                 eq("n".repeat(77) + "... commented on your post"),
-                eq("😀".repeat(137) + "..."), eq("/social?post=9"));
+                eq("😀".repeat(137) + "..."), eq("/posts/9"));
     }
 
     @Test

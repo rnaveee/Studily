@@ -43,12 +43,12 @@ class SeoControllerTest {
     }
 
     @Test
-    void robotsListsFirstSegmentsOfAppRoutesExceptSets() {
+    void robotsListsFirstSegmentsOfAppRoutesExceptSetsAndSharedPosts() {
         String robots = controller.robotsTxt();
         TreeSet<String> expected = new TreeSet<>();
         for (JsonNode pattern : routes.get("app")) {
             String first = pattern.asString().substring(1).split("/")[0];
-            if (!first.equals("sets")) {
+            if (!first.equals("sets") && !first.equals("share")) {
                 expected.add("/" + first);
             }
         }
@@ -56,7 +56,7 @@ class SeoControllerTest {
 
         assertThat(robots).startsWith("User-agent: *\nAllow: /\nAllow: /api/public/\nDisallow: /api/\n");
         assertThat(disallows(robots)).containsExactlyInAnyOrderElementsOf(expected);
-        assertThat(robots).contains("Disallow: /dashboard").doesNotContain("/sets");
+        assertThat(robots).contains("Disallow: /dashboard").doesNotContain("/sets").doesNotContain("/share");
         assertThat(robots).endsWith("\nSitemap: " + BASE + "/sitemap.xml\n");
     }
 

@@ -75,6 +75,9 @@ public class SecurityConfig {
                         .addHeaderWriter(new DelegatingRequestMatcherHeaderWriter(
                                 PathPatternRequestMatcher.withDefaults().matcher("/api/public/**"),
                                 new StaticHeadersWriter("X-Robots-Tag", "noindex")))
+                        .addHeaderWriter(new DelegatingRequestMatcherHeaderWriter(
+                                PathPatternRequestMatcher.withDefaults().matcher("/share/**"),
+                                new StaticHeadersWriter("X-Robots-Tag", "noindex")))
                         .referrerPolicy(rp -> rp.policy(ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
                         .permissionsPolicyHeader(pp -> pp.policy(
                                 "accelerometer=(), camera=(self), geolocation=(), gyroscope=(), "

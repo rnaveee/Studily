@@ -64,7 +64,7 @@ public class FeedNotifier {
             }
             String name = by.getName() == null || by.getName().isBlank() ? by.getUsername() : by.getName();
             users.findById(authorId).ifPresent(author -> dispatcher.dispatch(author, type, post.getId(), dedupKey,
-                    shorten(name, MAX_NAME) + action, body, "/social?post=" + post.getId()));
+                    shorten(name, MAX_NAME) + action, body, "/posts/" + post.getId()));
         } catch (RuntimeException e) {
             log.error("Could not send {} notification for post {}", type, post.getId(), e);
         }

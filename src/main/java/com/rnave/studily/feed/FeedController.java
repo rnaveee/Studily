@@ -3,6 +3,7 @@ package com.rnave.studily.feed;
 import com.rnave.studily.config.PageResponse;
 import com.rnave.studily.feed.FeedDtos.CreatedPostDto;
 import com.rnave.studily.feed.FeedDtos.FeedPostDto;
+import com.rnave.studily.feed.FeedDtos.ShareLinkDto;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -23,10 +24,13 @@ public class FeedController {
 
     private final FeedService feedService;
     private final FeedMediaResponses mediaResponses;
+    private final FeedShareService shareService;
 
-    public FeedController(FeedService feedService, FeedMediaResponses mediaResponses) {
+    public FeedController(FeedService feedService, FeedMediaResponses mediaResponses,
+                          FeedShareService shareService) {
         this.feedService = feedService;
         this.mediaResponses = mediaResponses;
+        this.shareService = shareService;
     }
 
     @GetMapping
@@ -54,6 +58,17 @@ public class FeedController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
         feedService.delete(id);
+    }
+
+    @PostMapping("/{id}/share")
+    public ShareLinkDto share(@PathVariable Long id) {
+        return shareService.share(id);
+    }
+
+    @DeleteMapping("/{id}/share")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void unshare(@PathVariable Long id) {
+        shareService.unshare(id);
     }
 
     @GetMapping("/{id}/video")

@@ -19,6 +19,24 @@ public interface FeedPostRepository extends JpaRepository<FeedPost, Long> {
 
     Optional<FeedPost> findByIdAndDeletedAtIsNull(Long id);
 
+    Optional<FeedPost> findByShareTokenAndDeletedAtIsNull(String shareToken);
+
+    @Transactional
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+            update FeedPost p set p.shareToken = coalesce(p.shareToken, :token)
+            where p.id = :id and p.userId = :userId and p.deletedAt is null
+            """)
+    int share(@Param("id") Long id, @Param("userId") Long userId, @Param("token") String token);
+
+    @Transactional
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+            update FeedPost p set p.shareToken = null
+            where p.id = :id and p.userId = :userId and p.deletedAt is null
+            """)
+    int unshare(@Param("id") Long id, @Param("userId") Long userId);
+
     boolean existsBySessionId(Long sessionId);
 
     long countByUserIdAndCreatedAtAfter(Long userId, Instant since);

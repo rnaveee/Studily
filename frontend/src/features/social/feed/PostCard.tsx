@@ -1,11 +1,11 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import Modal from "../../../components/Modal";
 import Comments from "./Comments";
 import PostActions from "./PostActions";
 import PostHeader from "./PostHeader";
 import PostMedia from "./PostMedia";
 import PostStudied from "./PostStudied";
-import PostViewer from "./PostViewer";
 import type { FeedPost } from "./types";
 
 export default function PostCard({
@@ -13,27 +13,25 @@ export default function PostCard({
   playing,
   onPlay,
   onStop,
-  single = false,
 }: {
   post: FeedPost;
   playing: boolean;
   onPlay: () => void;
   onStop: () => void;
-  single?: boolean;
 }) {
   const [slide, setSlide] = useState(0);
   const [commenting, setCommenting] = useState(false);
-  const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
   const name = post.user.name || post.user.username;
 
   function openPost() {
     onStop();
-    setOpen(true);
+    navigate(`/posts/${post.id}`, { state: { slide } });
   }
 
   return (
     <article className="card flex flex-col overflow-hidden" aria-label={`Study session by ${name}`}>
-      <PostHeader post={post} single={single} />
+      <PostHeader post={post} />
 
       <PostMedia
         post={post}
@@ -42,19 +40,15 @@ export default function PostCard({
         playing={playing}
         onPlay={onPlay}
         onStop={onStop}
-        onOpen={single ? undefined : openPost}
+        onOpen={openPost}
       />
 
-      {single ? (
+      <button type="button" onClick={openPost} title="Open post" className="text-left">
         <PostStudied post={post} slide={slide} />
-      ) : (
-        <button type="button" onClick={openPost} aria-haspopup="dialog" title="Open post" className="text-left">
-          <PostStudied post={post} slide={slide} />
-        </button>
-      )}
+      </button>
 
       <footer className="flex min-h-[48px] items-center px-1">
-        <PostActions post={post} onComments={single ? undefined : () => setCommenting(true)} />
+        <PostActions post={post} onComments={() => setCommenting(true)} />
       </footer>
 
       {commenting && (
@@ -62,7 +56,6 @@ export default function PostCard({
           <Comments postId={post.id} />
         </Modal>
       )}
-      {open && <PostViewer post={post} start={slide} onClose={() => setOpen(false)} />}
     </article>
   );
 }
