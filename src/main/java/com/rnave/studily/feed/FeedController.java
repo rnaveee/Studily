@@ -1,6 +1,7 @@
 package com.rnave.studily.feed;
 
 import com.rnave.studily.config.PageResponse;
+import com.rnave.studily.feed.FeedDtos.CreatedPostDto;
 import com.rnave.studily.feed.FeedDtos.FeedPostDto;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
@@ -42,10 +43,10 @@ public class FeedController {
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    public FeedPostDto create(@RequestParam Long sessionId,
-                              @RequestParam(required = false) MultipartFile video,
-                              @RequestParam(required = false) MultipartFile poster,
-                              @RequestParam(required = false) MultipartFile photo) {
+    public CreatedPostDto create(@RequestParam Long sessionId,
+                                 @RequestParam(required = false) MultipartFile video,
+                                 @RequestParam(required = false) MultipartFile poster,
+                                 @RequestParam(required = false) MultipartFile photo) {
         return feedService.create(sessionId, video, poster, photo);
     }
 

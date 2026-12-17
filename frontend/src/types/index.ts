@@ -1052,7 +1052,7 @@ export interface OnboardingStatus {
   courseCount: number;
 }
 
-export type BadgeCategory = "LEVEL" | "SOCIAL" | "TENURE" | "STUDY" | "FLASHCARDS" | "COSMETIC";
+export type BadgeCategory = "LEVEL" | "SOCIAL" | "TENURE" | "STUDY" | "FLASHCARDS" | "RECORDING" | "COSMETIC";
 
 export interface BadgeDto {
   code: string;
@@ -1097,7 +1097,7 @@ export interface PublicProgressDto {
   badgeTotal: number;
 }
 
-export type ChestSource = "LEVEL" | "STREAK" | "SESSION" | "FLASHCARD" | "WELCOME" | "SURVEY";
+export type ChestSource = "LEVEL" | "STREAK" | "SESSION" | "FLASHCARD" | "WELCOME" | "SURVEY" | "POST";
 
 export type ChestTier = "WOOD" | "SILVER" | "GOLD" | "DIAMOND";
 
@@ -1130,9 +1130,28 @@ export interface ProgressDelta {
   chests: ChestDto[];
 }
 
+export interface PostDayReward {
+  day: number;
+  xp: number;
+  chest: ChestTier | null;
+  flairCode: string | null;
+}
+
+export interface PostingProgress {
+  daysPosted: number;
+  postedToday: boolean;
+  rewards: PostDayReward[];
+}
+
+export interface PostReward {
+  day: number;
+  xp: number;
+  delta: ProgressDelta;
+}
+
 export type FlairRarity = "COMMON" | "RARE" | "EPIC" | "LEGENDARY";
 
-export type FlairUnlock = "SHOP" | "CHEST" | "STREAK";
+export type FlairUnlock = "SHOP" | "CHEST" | "STREAK" | "POST";
 
 export interface FlairRef {
   code: string;

@@ -1,6 +1,7 @@
 package com.rnave.studily.feed;
 
 import com.rnave.studily.activity.ActivityRepository.FriendRow;
+import com.rnave.studily.progress.ProgressDtos.PostRewardDto;
 import com.rnave.studily.user.AvatarUrls;
 import com.rnave.studily.user.FlairRef;
 import com.rnave.studily.user.Flairs;
@@ -47,6 +48,9 @@ public class FeedDtos {
                     p.getCreatedAt(), author.id().equals(viewerId),
                     reactions.likeCount(), reactions.liked(), reactions.commentCount());
         }
+    }
+
+    public record CreatedPostDto(FeedPostDto post, PostRewardDto reward) {
     }
 
     public record FeedReactions(long likeCount, boolean liked, long commentCount) {

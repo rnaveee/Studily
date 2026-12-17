@@ -7,5 +7,6 @@ public enum XpSource {
     STUDY_TASK,
     FLASHCARD_RUN,
     FRIEND,
-    CHEST
+    CHEST,
+    POST
 }

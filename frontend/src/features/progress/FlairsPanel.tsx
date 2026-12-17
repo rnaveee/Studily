@@ -1,4 +1,4 @@
-import { Check, Coins, Flame, Gift, Lock, ShoppingBag } from "lucide-react";
+import { Camera, Check, Coins, Flame, Gift, Lock, ShoppingBag } from "lucide-react";
 import Avatar from "../../components/Avatar";
 import { Skeleton } from "../../components/Skeleton";
 import { useAuth } from "../../lib/auth";
@@ -419,6 +419,14 @@ function UnlockHint({ flair, streakBest }: { flair: FlairDto; streakBest: number
       <span className="mt-auto inline-flex items-center gap-1 text-[12px] font-medium text-fg-3">
         <Gift size={12} />
         Found in chests
+      </span>
+    );
+  }
+  if (flair.unlock === "POST") {
+    return (
+      <span className="mt-auto text-balance text-[12px] font-medium leading-snug text-fg-3">
+        <Camera size={12} className="-mt-0.5 mr-1 inline-block" />
+        {unlockHint(flair)}
       </span>
     );
   }

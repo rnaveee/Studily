@@ -29,6 +29,8 @@ public final class BadgeRules {
         long studyMinutes();
 
         long completedRuns();
+
+        int postDays();
     }
 
     private static final Map<String, Predicate<Stats>> RULES = Map.ofEntries(
@@ -55,7 +57,14 @@ public final class BadgeRules {
             entry("hours_10", s -> s.studyMinutes() >= 600),
             entry("hours_100", s -> s.studyMinutes() >= 6000),
             entry("runs_10", s -> s.completedRuns() >= 10),
-            entry("runs_100", s -> s.completedRuns() >= 100));
+            entry("runs_100", s -> s.completedRuns() >= 100),
+            entry("posts_0", s -> true),
+            entry("posts_5", s -> s.postDays() >= 5),
+            entry("posts_10", s -> s.postDays() >= 10),
+            entry("posts_15", s -> s.postDays() >= 15),
+            entry("posts_20", s -> s.postDays() >= 20),
+            entry("posts_25", s -> s.postDays() >= 25),
+            entry("posts_30", s -> s.postDays() >= 30));
 
     private BadgeRules() {
     }

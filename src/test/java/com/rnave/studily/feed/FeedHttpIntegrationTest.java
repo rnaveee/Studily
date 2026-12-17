@@ -208,9 +208,9 @@ class FeedHttpIntegrationTest extends FeedIntegrationTest {
     void aPhotoIsServedAsImageJpegAndAWebmAsWebm() throws Exception {
         User author = newUser("author");
         as(author);
-        FeedPostDto photo = feed.create(endedSession(author, 20).getId(), null, null, photo());
+        FeedPostDto photo = feed.create(endedSession(author, 20).getId(), null, null, photo()).post();
         FeedPostDto clip = feed.create(endedSession(author, 20).getId(),
-                new org.springframework.mock.web.MockMultipartFile("video", "c.webm", "video/webm", webm()), null, null);
+                new org.springframework.mock.web.MockMultipartFile("video", "c.webm", "video/webm", webm()), null, null).post();
 
         HttpResponse<byte[]> picture = get("/api/feed/posts/" + photo.id() + "/photo", author);
         HttpResponse<byte[]> webm = get("/api/feed/posts/" + clip.id() + "/video", author);

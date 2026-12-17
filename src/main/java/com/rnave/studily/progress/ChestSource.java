@@ -7,5 +7,6 @@ public enum ChestSource {
     FLASHCARD,
     WELCOME,
     SURVEY,
-    REFERRAL
+    REFERRAL,
+    POST
 }

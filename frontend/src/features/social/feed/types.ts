@@ -1,4 +1,4 @@
-import type { FlairRef } from "../../../types";
+import type { FlairRef, PostReward } from "../../../types";
 
 export interface FeedAuthor {
   id: number;
@@ -23,6 +23,11 @@ export interface FeedPost {
   likeCount: number;
   liked: boolean;
   commentCount: number;
+}
+
+export interface CreatedPost {
+  post: FeedPost;
+  reward: PostReward | null;
 }
 
 export interface FeedLike {

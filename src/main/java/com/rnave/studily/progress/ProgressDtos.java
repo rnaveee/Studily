@@ -115,6 +115,15 @@ public class ProgressDtos {
             List<ChestDto> chests) {
     }
 
+    public record PostDayRewardDto(int day, int xp, ChestTier chest, String flairCode) {
+    }
+
+    public record PostingProgressDto(int daysPosted, boolean postedToday, List<PostDayRewardDto> rewards) {
+    }
+
+    public record PostRewardDto(int day, int xp, ProgressDelta delta) {
+    }
+
     public record FeaturedBadgesRequest(List<String> codes) {
     }
 

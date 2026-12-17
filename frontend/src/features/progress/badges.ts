@@ -1,11 +1,12 @@
 import type { BadgeCategory, BadgeDto, ChestSource, ChestTier } from "../../types";
 
-export const CATEGORY_ORDER: BadgeCategory[] = ["LEVEL", "STUDY", "FLASHCARDS", "SOCIAL", "TENURE", "COSMETIC"];
+export const CATEGORY_ORDER: BadgeCategory[] = ["LEVEL", "STUDY", "RECORDING", "FLASHCARDS", "SOCIAL", "TENURE", "COSMETIC"];
 
 export const CATEGORY_LABEL: Record<BadgeCategory, string> = {
   LEVEL: "Levels",
   STUDY: "Study sessions",
   FLASHCARDS: "Flashcards",
+  RECORDING: "Recordings",
   SOCIAL: "Friends",
   TENURE: "Membership",
   COSMETIC: "Cosmetics",
@@ -15,6 +16,7 @@ export const CATEGORY_COLOR: Record<BadgeCategory, string> = {
   LEVEL: "var(--accent)",
   STUDY: "var(--orange-vivid)",
   FLASHCARDS: "var(--green)",
+  RECORDING: "var(--accent)",
   SOCIAL: "var(--blue-vivid)",
   TENURE: "var(--amber-vivid)",
   COSMETIC: "var(--red-vivid)",
@@ -24,6 +26,7 @@ const EARN_HINT: Record<BadgeCategory, string> = {
   LEVEL: "Earn XP from study sessions, flashcard runs and new friends to level up.",
   STUDY: "Start a study session on Study and check in after each block.",
   FLASHCARDS: "Finish flashcard runs of 5 or more cards.",
+  RECORDING: "Post your study sessions on Social. Each day you post counts once.",
   SOCIAL: "Add friends on Studily.",
   TENURE: "Unlocks with time as a Studily member.",
   COSMETIC: "",
@@ -33,6 +36,7 @@ const BADGE_TIER: Record<string, number> = {
   level_1: 0, level_5: 1, level_10: 2, level_20: 3, level_30: 4, level_50: 5, level_75: 5, level_100: 6,
   first_session: 0, hours_10: 2, streak_7: 3, hours_100: 4, streak_30: 5,
   runs_10: 1, runs_100: 3,
+  posts_0: 0, posts_5: 1, posts_10: 2, posts_15: 3, posts_20: 4, posts_25: 5, posts_30: 6,
   friends_5: 1, friends_10: 2, friends_20: 3, friends_50: 4, schoolmates_10: 2,
   member_1m: 1, member_6m: 3, member_1y: 4, og: 6,
   cosmetic_spark: 2, cosmetic_comet: 3, cosmetic_crown: 5,
@@ -99,4 +103,5 @@ export const CHEST_SOURCE_LABEL: Record<ChestSource, string> = {
   FLASHCARD: "Flashcard bonus",
   WELCOME: "Welcome gift",
   SURVEY: "Survey reward",
+  POST: "Posting reward",
 };

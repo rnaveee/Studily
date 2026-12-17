@@ -1,3 +1,4 @@
+import math
 import os
 import subprocess
 import sys
@@ -67,6 +68,13 @@ BADGES = [
     ("cosmetic_bruh", "bronze", "photo_bruh", "BRUH"),
     ("feedback", "diamond", "feedback", "FEEDBACK"),
     ("supporter", "obsidian", "heart", "SUPPORTER"),
+    ("posts_0", "wood", "camera", "REC"),
+    ("posts_5", "bronze", "camera", "5 DAYS"),
+    ("posts_10", "silver", "camera", "10 DAYS"),
+    ("posts_15", "gold", "camera", "15 DAYS"),
+    ("posts_20", "diamond", "camera", "20 DAYS"),
+    ("posts_25", "ruby", "camera", "25 DAYS"),
+    ("posts_30", "obsidian", "camera", "30 DAYS"),
 ]
 
 FACE = "M56 300 L256 150 L456 300 L256 450 Z"
@@ -443,6 +451,44 @@ def icon_heart():
     )
 
 
+def reel(x, y, r):
+    holes = "".join(
+        f'<circle cx="{x + r * 0.5 * math.cos(math.radians(a)):.1f}" cy="{y + r * 0.5 * math.sin(math.radians(a)):.1f}" '
+        f'r="{r * 0.19:.1f}" fill="{OUT}"/>'
+        for a in range(-90, 270, 72)
+    )
+    return (
+        f'<circle cx="{x}" cy="{y}" r="{r}" fill="#B9B2FF"/>'
+        f'<path d="M{x} {y - r} A{r} {r} 0 0 1 {x} {y + r} A{r * 1.25} {r * 1.25} 0 0 0 {x} {y - r} Z" fill="#8F84EE"/>'
+        f'<circle cx="{x}" cy="{y}" r="{r}" fill="none" stroke="{OUT}" stroke-width="{SW + 1}"/>'
+        f'{holes}<circle cx="{x}" cy="{y}" r="{r * 0.13:.1f}" fill="{OUT}"/>'
+        f'<path d="M{x - r * 0.72:.1f} {y - r * 0.2:.1f} A{r * 0.75:.1f} {r * 0.75:.1f} 0 0 1 {x - r * 0.2:.1f} {y - r * 0.72:.1f}" '
+        f'fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" opacity="0.65"/>'
+    )
+
+
+def icon_camera():
+    body = "M140 206 L292 206 Q312 206 312 226 L312 328 Q312 348 292 348 L140 348 Q120 348 120 328 L120 226 Q120 206 140 206 Z"
+    hood = "M312 252 L382 212 Q394 206 394 220 L394 334 Q394 348 382 342 L312 302 Z"
+    return (
+        reel(170, 160, 46) + reel(264, 152, 54)
+        + f'<path d="{hood}" fill="#5646D6"/>'
+        '<path d="M312 252 L382 212 Q394 206 394 220 L394 244 L312 270 Z" fill="#8F84FF"/>'
+        f'<path d="{hood}" fill="none" stroke="{OUT}" stroke-width="{SW + 1}" stroke-linejoin="round"/>'
+        f'<path d="{body}" fill="#7C6CFF"/>'
+        '<path d="M120 316 L312 316 L312 328 Q312 348 292 348 L140 348 Q120 348 120 328 Z" fill="#5646D6"/>'
+        '<path d="M140 224 L232 224" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" opacity="0.5"/>'
+        f'<path d="{body}" fill="none" stroke="{OUT}" stroke-width="{SW + 2}" stroke-linejoin="round"/>'
+        f'<circle cx="196" cy="282" r="43" fill="#E4E2F4" stroke="{OUT}" stroke-width="{SW}"/>'
+        f'<circle cx="196" cy="282" r="27" fill="#2A2552" stroke="{OUT}" stroke-width="7"/>'
+        '<path d="M196 305 A23 23 0 0 0 219 282 A30 30 0 0 1 196 305 Z" fill="#4CB8F0"/>'
+        '<circle cx="187" cy="272" r="8" fill="#FFFFFF"/>'
+        '<circle cx="278" cy="246" r="26" fill="#FF3B4E" opacity="0.3"/>'
+        f'<circle cx="278" cy="246" r="16" fill="#FF3B4E" stroke="{OUT}" stroke-width="7"/>'
+        '<circle cx="273" cy="241" r="4.5" fill="#FFFFFF" opacity="0.85"/>'
+    )
+
+
 def photo(name, x, y, w):
     path = PHOTO_DIR / f"{name}.png"
     with Image.open(path) as img:
@@ -454,7 +500,7 @@ ICONS = {
     "arrow": icon_arrow, "brain": icon_brain, "cards": icon_cards, "people": icon_people,
     "bicep": icon_bicep, "double_bicep": icon_double_bicep, "spark": icon_spark,
     "comet": icon_comet, "crown": icon_crown, "warrior": icon_warrior, "feedback": icon_feedback,
-    "heart": icon_heart,
+    "heart": icon_heart, "camera": icon_camera,
     "photo_doge": lambda: photo("cosmetic_doge", 127, 60, 258),
     "photo_mog": lambda: photo("cosmetic_mog", 128, 66, 249),
     "photo_chad_nugget": lambda: photo("cosmetic_chad_nugget", 140, 56, 233),

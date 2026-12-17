@@ -11,6 +11,7 @@ import com.rnave.studily.config.TooManyRequestsException;
 import com.rnave.studily.conversation.AttachmentProcessor;
 import com.rnave.studily.conversation.AttachmentProcessor.Processed;
 import com.rnave.studily.feed.FeedCommentRepository.CommentCount;
+import com.rnave.studily.feed.FeedDtos.CreatedPostDto;
 import com.rnave.studily.feed.FeedDtos.FeedAuthorDto;
 import com.rnave.studily.feed.FeedDtos.FeedPostDto;
 import com.rnave.studily.feed.FeedDtos.FeedReactions;
@@ -18,6 +19,8 @@ import com.rnave.studily.feed.FeedLikeRepository.LikeCount;
 import com.rnave.studily.feed.FeedMediaKind.StoredMedia;
 import com.rnave.studily.filebank.FileStorage;
 import com.rnave.studily.filebank.PendingUploads;
+import com.rnave.studily.progress.PostRewardService;
+import com.rnave.studily.progress.ProgressDtos.PostRewardDto;
 import com.rnave.studily.studysession.StudySession;
 import com.rnave.studily.studysession.StudySessionRepository;
 import com.rnave.studily.studysession.StudySessionStatus;
@@ -70,6 +73,7 @@ public class FeedService {
     private final FeedLikeRepository likes;
     private final FeedCommentRepository comments;
     private final FeedNotifier notifier;
+    private final PostRewardService postRewards;
     private final UserRepository users;
     private final ActivityRepository activityRepository;
     private final StudySessionRepository sessionRepository;
@@ -83,8 +87,8 @@ public class FeedService {
     private final Clock clock;
 
     public FeedService(FeedPostRepository posts, FeedAccess access, FeedLikeRepository likes,
-                       FeedCommentRepository comments, FeedNotifier notifier, UserRepository users,
-                       ActivityRepository activityRepository,
+                       FeedCommentRepository comments, FeedNotifier notifier, PostRewardService postRewards,
+                       UserRepository users, ActivityRepository activityRepository,
                        StudySessionRepository sessionRepository, AttachmentProcessor images, FileStorage storage,
                        PendingUploads uploads, CurrentUser currentUser, Flairs flairs, JdbcTemplate jdbc,
                        PlatformTransactionManager transactionManager, Clock clock) {
@@ -93,6 +97,7 @@ public class FeedService {
         this.likes = likes;
         this.comments = comments;
         this.notifier = notifier;
+        this.postRewards = postRewards;
         this.users = users;
         this.activityRepository = activityRepository;
         this.sessionRepository = sessionRepository;
@@ -137,7 +142,7 @@ public class FeedService {
                 reactions(List.of(post), me).get(id));
     }
 
-    public FeedPostDto create(Long sessionId, MultipartFile video, MultipartFile poster, MultipartFile photo) {
+    public CreatedPostDto create(Long sessionId, MultipartFile video, MultipartFile poster, MultipartFile photo) {
         if (!storage.configured()) {
             throw new ServiceUnavailableException("Posting isn't available right now.");
         }
@@ -183,8 +188,9 @@ public class FeedService {
             setSize(post, image);
             files.add(() -> storage.put(key, image.data(), image.contentType()));
         }
-        return FeedPostDto.from(store(post, files), FeedAuthorDto.from(me, flairs), me.getId(),
-                FeedReactions.NONE);
+        PostRewardDto reward = store(post, files, me);
+        return new CreatedPostDto(
+                FeedPostDto.from(post, FeedAuthorDto.from(me, flairs), me.getId(), FeedReactions.NONE), reward);
     }
 
     @Transactional
@@ -245,7 +251,7 @@ public class FeedService {
         }
     }
 
-    private FeedPost store(FeedPost post, List<Stored> files) {
+    private PostRewardDto store(FeedPost post, List<Stored> files, User author) {
         List<String> keys = Stream.of(post.getVideoKey(), post.getPosterKey(), post.getPhotoKey())
                 .filter(Objects::nonNull)
                 .toList();
@@ -255,15 +261,16 @@ public class FeedService {
             for (Stored file : files) {
                 file.put();
             }
-            transactions.executeWithoutResult(status -> {
+            PostRewardDto reward = transactions.execute(status -> {
                 jdbc.queryForObject("SELECT pg_advisory_xact_lock(?)", Object.class, post.getUserId());
                 requireNewPost(post.getSessionId(), post.getUserId());
                 uploads.claim(keys);
                 post.setCreatedAt(clock.instant());
                 posts.saveAndFlush(post);
+                return postRewards.recordPost(author, post.getSessionId()).orElse(null);
             });
             saved = true;
-            return post;
+            return reward;
         } catch (IOException e) {
             throw new BadRequestException("That upload could not be read.");
         } finally {

@@ -14,6 +14,7 @@ import type {
   FlairEquipResult,
   FlairPurchaseResult,
   Page,
+  PostingProgress,
   ProgressDto,
   PublicProgressDto,
   StreakRestoreResult,
@@ -26,6 +27,7 @@ export const HISTORY_PAGE_SIZE = 20;
 
 export const progressKeys = {
   me: ["progress", "me"] as const,
+  posting: ["progress", "posting"] as const,
   user: (userId: number) => ["progress", userId] as const,
   badges: (who: number | "me") => ["badges", who] as const,
   chests: ["chests"] as const,
@@ -52,6 +54,16 @@ export function useMyProgress() {
       return progress;
     },
     enabled,
+  });
+}
+
+export function usePostingProgress() {
+  const enabled = useProgressEnabled();
+  return useQuery({
+    queryKey: progressKeys.posting,
+    queryFn: () => api.get<PostingProgress>("/progress/posting"),
+    enabled,
+    refetchOnWindowFocus: true,
   });
 }
 
