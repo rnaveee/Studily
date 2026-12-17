@@ -5,6 +5,8 @@ import Modal from "../../../components/Modal";
 import QueryError from "../../../components/QueryError";
 import { Spinner } from "../../../components/Skeleton";
 import { api } from "../../../lib/api";
+import { isTouch } from "../../../lib/isTouch";
+import { isIos } from "../../../lib/pwa";
 import { downloadImage } from "../../../lib/shareImage";
 import { toast } from "../../../lib/toast";
 import { formatMinutes } from "../../learn/sessions/sessionFormat";
@@ -21,7 +23,10 @@ const EXTENSIONS: Record<string, string> = {
   "image/png": "png",
 };
 const TALL = { minHeight: 44 };
+const IOS_PHOTOS_TYPES = ["video/mp4", "image/jpeg", "image/png"];
 const LOGOS: AppName[] = ["instagram", "x", "tiktok", "whatsapp", "snapchat"];
+
+type SheetAction = "send" | "save";
 
 function fileName(post: FeedPost, format: ShareFormat, type: string): string {
   const day = new Date(post.startedAt).toLocaleDateString("en-CA");
@@ -72,10 +77,13 @@ export default function ShareModal({ post, onClose }: { post: FeedPost; onClose:
   const [canShareLink, setCanShareLink] = useState(false);
   const [sendsFiles, setSendsFiles] = useState(false);
   const [showApps, setShowApps] = useState(false);
-  const [readyToSend, setReadyToSend] = useState<File | null>(null);
+  const [savesFromSheet, setSavesFromSheet] = useState(false);
+  const [ready, setReady] = useState<{ file: File; action: SheetAction } | null>(null);
   useEffect(() => {
+    const files = canSendFiles();
     setCanShareLink(typeof navigator.share === "function");
-    setSendsFiles(canSendFiles());
+    setSendsFiles(files);
+    setSavesFromSheet(files && isIos());
   }, []);
 
   function load(kind: FeedMediaKind) {
@@ -98,23 +106,30 @@ export default function ShareModal({ post, onClose }: { post: FeedPost; onClose:
   const download = useMutation({
     mutationFn: async () => {
       const file = await chosenFile();
-      if (file) downloadImage(file, file.name);
+      if (!file) return;
+      if (savesFromSheet && IOS_PHOTOS_TYPES.includes(file.type)) {
+        // Not awaited: iOS can leave share() pending after "Save Video", which would keep the buttons disabled.
+        void openSheet(file, "save");
+        return;
+      }
+      downloadImage(file, file.name);
+      toast.success(isTouch && !isIos() ? "Downloaded. Find it in your gallery under Downloads." : "Saved to your downloads");
     },
     onError: () =>
       toast.error(format === "story" ? "Couldn't make the story video. Try the original instead." : "Couldn't download that. Try again."),
   });
 
-  async function send(file: File) {
+  async function openSheet(file: File, action: SheetAction) {
     if (!navigator.canShare({ files: [file] })) {
       toast.error("This device can't send that file to other apps. Try downloading it.");
       return;
     }
     try {
       await navigator.share({ files: [file] });
-      setReadyToSend(null);
+      setReady(null);
     } catch (error) {
       const name = error instanceof DOMException ? error.name : "";
-      if (name === "NotAllowedError") setReadyToSend(file);
+      if (name === "NotAllowedError") setReady({ file, action });
       else if (name !== "AbortError") toast.error("Sharing didn't work. Try downloading instead.");
     }
   }
@@ -122,7 +137,7 @@ export default function ShareModal({ post, onClose }: { post: FeedPost; onClose:
   const sendChosen = useMutation({
     mutationFn: async () => {
       const file = await chosenFile();
-      if (file) await send(file);
+      if (file) await openSheet(file, "send");
     },
     onError: () => toast.error("Couldn't get your post ready. Try again."),
   });
@@ -147,8 +162,13 @@ export default function ShareModal({ post, onClose }: { post: FeedPost; onClose:
 
   function shareToApps() {
     if (!sendsFiles) setShowApps((open) => !open);
-    else if (readyToSend) void send(readyToSend);
+    else if (ready?.action === "send") void openSheet(ready.file, "send");
     else sendChosen.mutate();
+  }
+
+  function save() {
+    if (ready?.action === "save") void openSheet(ready.file, "save");
+    else download.mutate();
   }
 
   const busy = download.isPending || sendChosen.isPending;
@@ -202,7 +222,7 @@ export default function ShareModal({ post, onClose }: { post: FeedPost; onClose:
           value={format}
           onChange={(next) => {
             setFormat(next);
-            setReadyToSend(null);
+            setReady(null);
           }}
           load={load}
           disabled={busy}
@@ -220,7 +240,7 @@ export default function ShareModal({ post, onClose }: { post: FeedPost; onClose:
           className="btn btn-primary w-full"
           style={TALL}
         >
-          {readyToSend ? (
+          {ready?.action === "send" ? (
             <>
               <Share2 size={15} aria-hidden />
               Ready. Tap to pick an app
@@ -261,10 +281,18 @@ export default function ShareModal({ post, onClose }: { post: FeedPost; onClose:
             </p>
           </div>
         )}
-        <button type="button" onClick={() => download.mutate()} disabled={busy} className="btn btn-ghost w-full" style={TALL}>
+        <button type="button" onClick={save} disabled={busy} className="btn btn-ghost w-full" style={TALL}>
           <Download size={15} aria-hidden />
-          Download {chosenName}
+          {ready?.action === "save"
+            ? "Ready. Tap to save or copy"
+            : `${savesFromSheet ? "Save or copy" : "Download"} ${chosenName}`}
         </button>
+        {savesFromSheet && (
+          <p className="text-[12px] leading-relaxed text-fg-2">
+            In the menu that opens, {format === "photo" ? "Save Image" : "Save Video"} puts it in your camera roll and
+            Copy puts it on your clipboard.
+          </p>
+        )}
       </div>
 
       {link.data && (
