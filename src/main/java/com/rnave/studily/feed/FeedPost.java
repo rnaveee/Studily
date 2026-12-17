@@ -2,6 +2,8 @@ package com.rnave.studily.feed;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -60,6 +62,10 @@ public class FeedPost {
 
     @Column(length = 43)
     private String shareToken;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 16)
+    private FeedPostVisibility visibility = FeedPostVisibility.FRIENDS;
 
     @Column(nullable = false, updatable = false)
     private Instant createdAt;

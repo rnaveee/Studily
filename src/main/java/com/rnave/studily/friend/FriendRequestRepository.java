@@ -4,6 +4,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -29,6 +30,13 @@ public interface FriendRequestRepository extends JpaRepository<FriendRequest, Lo
                or (f.requester.id = :b and f.addressee.id = :a)
             """)
     Optional<FriendRequest> findBetween(@Param("a") Long a, @Param("b") Long b);
+
+    @Query("""
+            select f from FriendRequest f
+            where (f.requester.id = :me and f.addressee.id in :others)
+               or (f.addressee.id = :me and f.requester.id in :others)
+            """)
+    List<FriendRequest> findBetweenAny(@Param("me") Long me, @Param("others") Collection<Long> others);
 
     @Query("""
             select count(f) from FriendRequest f

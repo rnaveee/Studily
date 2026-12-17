@@ -2,10 +2,11 @@ import { useContext } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData, type QueryClient } from "@tanstack/react-query";
 import { api, ApiError } from "../../../lib/api";
 import { useAuth } from "../../../lib/auth";
+import { invalidateProgress } from "../../../lib/progressDelta";
 import { toast } from "../../../lib/toast";
-import type { Page } from "../../../types";
+import type { FriendRequestItem, Page } from "../../../types";
 import { SharedToken } from "./sharedToken";
-import type { FeedComment, FeedLike, FeedMediaKind, FeedPost } from "./types";
+import type { FeedComment, FeedLike, FeedMediaKind, FeedPost, FeedVisibility } from "./types";
 
 const PAGE_SIZE = 12;
 const PROFILE_PAGE_SIZE = 9;
@@ -19,6 +20,7 @@ type CommentPages = InfiniteData<Page<FeedComment>, number | null>;
 export const feedKeys = {
   posts: ["feed", "posts"] as const,
   userPosts: (userId: number) => ["feed", "posts", userId] as const,
+  singles: ["feed", "post"] as const,
   post: (id: number) => ["feed", "post", id] as const,
   comments: (id: number) => ["feed", "comments", id] as const,
   media: (id: number, kind: FeedMediaKind | null) => ["feed", "media", id, kind] as const,
@@ -42,17 +44,26 @@ export function useFeed(userId?: number) {
   });
 }
 
-function patchPost(qc: QueryClient, postId: number, patch: (post: FeedPost) => FeedPost) {
+export function refreshPosts(qc: QueryClient) {
+  void qc.invalidateQueries({ queryKey: feedKeys.posts });
+  void qc.invalidateQueries({ queryKey: feedKeys.singles });
+}
+
+function patchPosts(qc: QueryClient, matches: (post: FeedPost) => boolean, patch: (post: FeedPost) => FeedPost) {
   qc.setQueriesData<FeedPages>({ queryKey: feedKeys.posts }, (feed) =>
     feed && {
       ...feed,
       pages: feed.pages.map((page) => ({
         ...page,
-        items: page.items.map((post) => (post.id === postId ? patch(post) : post)),
+        items: page.items.map((post) => (matches(post) ? patch(post) : post)),
       })),
     },
   );
-  qc.setQueryData<FeedPost>(feedKeys.post(postId), (post) => post && patch(post));
+  qc.setQueriesData<FeedPost>({ queryKey: feedKeys.singles }, (post) => (post && matches(post) ? patch(post) : post));
+}
+
+function patchPost(qc: QueryClient, postId: number, patch: (post: FeedPost) => FeedPost) {
+  patchPosts(qc, (post) => post.id === postId, patch);
 }
 
 export function usePost(postId: number) {
@@ -85,6 +96,44 @@ export function useLikePost(postId: number) {
       }));
       if (isGone(error)) void qc.invalidateQueries({ queryKey: feedKeys.posts });
     },
+  });
+}
+
+export function useSetVisibility(postId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (visibility: FeedVisibility) =>
+      api.put<FeedPost>(`/feed/posts/${postId}/visibility`, { visibility }),
+    onSuccess: (updated) => {
+      patchPost(qc, postId, () => updated);
+      toast.success(updated.visibility === "PUBLIC" ? "Your post is now public" : "Only your friends can see it now");
+    },
+    onError: (error) => {
+      if (isGone(error)) refreshPosts(qc);
+    },
+  });
+}
+
+export function useFollow(userId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.post<FriendRequestItem>("/friends/requests", { userId }),
+    onSuccess: (request) => {
+      const accepted = request.status === "ACCEPTED";
+      patchPosts(
+        qc,
+        (post) => post.user.id === userId,
+        (post) => ({ ...post, relationship: accepted ? "FRIENDS" : "OUTGOING_PENDING", requestId: request.id }),
+      );
+      void qc.invalidateQueries({ queryKey: ["friends"] });
+      void qc.invalidateQueries({ queryKey: ["schoolmates"] });
+      if (accepted) {
+        refreshPosts(qc);
+        invalidateProgress(qc);
+      }
+      toast.success(accepted ? "You're now friends" : "Friend request sent");
+    },
+    onError: () => refreshPosts(qc),
   });
 }
 

@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle, Send } from "lucide-react";
 import { api, ApiError } from "../../../lib/api";
+import SegmentedToggle from "../../../components/SegmentedToggle";
 import { useAuth } from "../../../lib/auth";
 import { applyDelta } from "../../../lib/progressDelta";
 import { getFinishedMedia, markMediaSaved, type FinishedMedia } from "../recording/recorder";
 import PostedReward from "./PostedReward";
 import { feedKeys } from "./useFeed";
-import type { CreatedPost } from "./types";
+import { VISIBILITY_HINT, VISIBILITY_OPTIONS } from "./visibility";
+import type { CreatedPost, FeedVisibility } from "./types";
 import type { PostReward, StudySessionRecap } from "../../../types";
 
 const MAX_CLIP_BYTES = 25 * 1024 * 1024;
@@ -17,9 +19,10 @@ type Step =
   | { name: "sending"; fraction: number }
   | { name: "posted"; before: boolean; reward: PostReward | null };
 
-function postForm(sessionId: number, { video, poster, photo }: FinishedMedia): FormData {
+function postForm(sessionId: number, visibility: FeedVisibility, { video, poster, photo }: FinishedMedia): FormData {
   const form = new FormData();
   form.append("sessionId", String(sessionId));
+  form.append("visibility", visibility);
   if (video) form.append("video", video, "clip");
   if (video && poster) form.append("poster", poster, "poster.jpg");
   if (photo) form.append("photo", photo, "photo.jpg");
@@ -30,6 +33,7 @@ export default function PostToFeed({ sessionId }: { sessionId: number }) {
   const qc = useQueryClient();
   const { user } = useAuth();
   const [step, setStep] = useState<Step>({ name: "ready" });
+  const [visibility, setVisibility] = useState<FeedVisibility>("FRIENDS");
   const sending = useRef<AbortController | null>(null);
   const recap = useQuery({
     queryKey: ["study-session", "recap", sessionId],
@@ -51,7 +55,7 @@ export default function PostToFeed({ sessionId }: { sessionId: number }) {
     sending.current = control;
     setStep({ name: "sending", fraction: 0 });
     try {
-      const created = await api.upload<CreatedPost>("/feed/posts", postForm(sessionId, media), {
+      const created = await api.upload<CreatedPost>("/feed/posts", postForm(sessionId, visibility, media), {
         signal: control.signal,
         onProgress: (fraction) => setStep({ name: "sending", fraction }),
       });
@@ -77,7 +81,7 @@ export default function PostToFeed({ sessionId }: { sessionId: number }) {
   }
 
   if (user && !user.emailVerified) {
-    return <p className="text-[12.5px] text-fg-3">Verify your email to post study sessions for your friends.</p>;
+    return <p className="text-[12.5px] text-fg-3">Verify your email to post study sessions.</p>;
   }
   if (recap.data && recap.data.session.creditedMinutes <= 0) {
     return <p className="text-[12.5px] text-fg-3">This session has no counted study time, so it can't be posted.</p>;
@@ -88,7 +92,11 @@ export default function PostToFeed({ sessionId }: { sessionId: number }) {
       <div role="status">
         <p className="flex min-h-[44px] items-center gap-2 text-[13px] font-medium text-fg">
           <CheckCircle size={16} className="shrink-0 text-green" aria-hidden />
-          {step.before ? "You already posted this session." : "Posted. Your friends can see it on Social."}
+          {step.before
+            ? "You already posted this session."
+            : visibility === "PUBLIC"
+              ? "Posted. Everyone on Studily can see it on Social."
+              : "Posted. Your friends can see it on Social."}
         </p>
         {step.reward && <PostedReward reward={step.reward} />}
       </div>
@@ -130,6 +138,9 @@ export default function PostToFeed({ sessionId }: { sessionId: number }) {
 
   return (
     <div>
+      <div role="group" aria-label="Who can see this post" className="mb-2">
+        <SegmentedToggle className="w-full" options={VISIBILITY_OPTIONS} value={visibility} onChange={setVisibility} />
+      </div>
       <button type="button" onClick={() => void post()} className="btn btn-primary w-full" style={{ minHeight: 44 }}>
         <Send size={15} aria-hidden />
         Post to Social
@@ -139,7 +150,9 @@ export default function PostToFeed({ sessionId }: { sessionId: number }) {
           {step.problem}
         </p>
       ) : (
-        <p className="mt-1.5 text-center text-[12.5px] text-fg-3">Your friends will see it. Nobody else can.</p>
+        <p className="mt-1.5 text-center text-[12.5px] text-fg-3" aria-live="polite">
+          {VISIBILITY_HINT[visibility]}
+        </p>
       )}
     </div>
   );

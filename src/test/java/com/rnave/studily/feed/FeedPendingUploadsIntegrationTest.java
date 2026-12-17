@@ -114,12 +114,12 @@ class FeedPendingUploadsIntegrationTest extends FeedIntegrationTest {
             MockMultipartFile bad = new MockMultipartFile("photo", "x.jpg", "image/jpeg",
                     "<html></html>".getBytes(StandardCharsets.UTF_8));
             Long session = endedSession(author, 10).getId();
-            assertThatThrownBy(() -> feed.create(session, null, null, bad))
+            assertThatThrownBy(() -> feed.create(session, FeedPostVisibility.FRIENDS, null, null, bad))
                     .isInstanceOf(com.rnave.studily.config.BadRequestException.class);
         }
         long started = System.nanoTime();
 
-        FeedPostDto post = feed.create(endedSession(author, 10).getId(), null, null, photo()).post();
+        FeedPostDto post = feed.create(endedSession(author, 10).getId(), FeedPostVisibility.FRIENDS, null, null, photo()).post();
 
         assertThat(post.hasPhoto()).isTrue();
         assertThat((System.nanoTime() - started) / 1_000_000_000L).isLessThan(10);
@@ -132,12 +132,12 @@ class FeedPendingUploadsIntegrationTest extends FeedIntegrationTest {
         storage.failWhen(key -> true);
         for (int i = 0; i < 3; i++) {
             Long session = endedSession(author, 10).getId();
-            assertThatThrownBy(() -> feed.create(session, video(), poster(), null)).isInstanceOf(RuntimeException.class);
+            assertThatThrownBy(() -> feed.create(session, FeedPostVisibility.FRIENDS, video(), poster(), null)).isInstanceOf(RuntimeException.class);
         }
         storage.failWhen(key -> false);
         long started = System.nanoTime();
 
-        FeedPostDto post = feed.create(endedSession(author, 10).getId(), video(), poster(), photo()).post();
+        FeedPostDto post = feed.create(endedSession(author, 10).getId(), FeedPostVisibility.FRIENDS, video(), poster(), photo()).post();
 
         assertThat(post.hasPoster()).isTrue();
         assertThat((System.nanoTime() - started) / 1_000_000_000L).isLessThan(10);

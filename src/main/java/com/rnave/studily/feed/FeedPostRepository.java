@@ -14,8 +14,24 @@ import java.util.Optional;
 
 public interface FeedPostRepository extends JpaRepository<FeedPost, Long> {
 
-    List<FeedPost> findByUserIdInAndIdLessThanAndDeletedAtIsNullOrderByIdDesc(
-            Collection<Long> userIds, Long before, Limit limit);
+    List<FeedPost> findByUserIdAndIdLessThanAndDeletedAtIsNullOrderByIdDesc(Long userId, Long before, Limit limit);
+
+    List<FeedPost> findByUserIdAndVisibilityAndIdLessThanAndDeletedAtIsNullOrderByIdDesc(
+            Long userId, FeedPostVisibility visibility, Long before, Limit limit);
+
+    @Query("""
+            select p from FeedPost p
+            where p.deletedAt is null and p.id < :before
+              and (p.userId in :circle
+                or (p.visibility = com.rnave.studily.feed.FeedPostVisibility.PUBLIC
+                    and exists (
+                        select u.id from User u
+                        where u.id = p.userId and u.banned = false
+                          and (u.suspendedUntil is null or u.suspendedUntil <= :now))))
+            order by p.id desc
+            """)
+    List<FeedPost> findFeed(@Param("circle") Collection<Long> circle, @Param("before") Long before,
+                            @Param("now") Instant now, Limit limit);
 
     Optional<FeedPost> findByIdAndDeletedAtIsNull(Long id);
 
@@ -36,6 +52,15 @@ public interface FeedPostRepository extends JpaRepository<FeedPost, Long> {
             where p.id = :id and p.userId = :userId and p.deletedAt is null
             """)
     int unshare(@Param("id") Long id, @Param("userId") Long userId);
+
+    @Transactional
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+            update FeedPost p set p.visibility = :visibility
+            where p.id = :id and p.userId = :userId and p.deletedAt is null
+            """)
+    int changeVisibility(@Param("id") Long id, @Param("userId") Long userId,
+                         @Param("visibility") FeedPostVisibility visibility);
 
     boolean existsBySessionId(Long sessionId);
 

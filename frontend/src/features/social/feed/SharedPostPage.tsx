@@ -62,6 +62,9 @@ function Shared({ data }: { data: SharedPost }) {
     likeCount: 0,
     liked: false,
     commentCount: 0,
+    visibility: "FRIENDS",
+    relationship: "NONE",
+    requestId: null,
   };
   const [slide, setSlide] = useState(0);
   const [playing, setPlaying] = useState(slidesOf(post)[0] === "clip");

@@ -1,4 +1,6 @@
-import type { FlairRef, PostReward } from "../../../types";
+import type { FlairRef, PostReward, RelationshipStatus } from "../../../types";
+
+export type FeedVisibility = "FRIENDS" | "PUBLIC";
 
 export interface FeedAuthor {
   id: number;
@@ -23,6 +25,9 @@ export interface FeedPost {
   likeCount: number;
   liked: boolean;
   commentCount: number;
+  visibility: FeedVisibility;
+  relationship: RelationshipStatus;
+  requestId: number | null;
 }
 
 export type SharedPost = Pick<

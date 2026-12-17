@@ -12,6 +12,7 @@ import ScheduleCard from "../../components/ScheduleCard";
 import type { Conversation, ProfileSchedule, Relationship } from "../../types";
 import { Spinner } from "../../components/Skeleton";
 import ProfileStatus from "../social/activity/ProfileStatus";
+import { refreshPosts } from "../social/feed/useFeed";
 import ProfilePosts from "../social/profile/ProfilePosts";
 import { FriendSessions } from "../social/profile/ProfileSessions";
 import StatusDot from "../social/activity/StatusDot";
@@ -62,6 +63,7 @@ export default function UserProfilePage() {
     queryClient.invalidateQueries({ queryKey: ["friends"] });
     queryClient.invalidateQueries({ queryKey: ["schoolmates"] });
     queryClient.invalidateQueries({ queryKey: ["friends", "user", id] });
+    refreshPosts(queryClient);
   }
 
   const send = useMutation({
@@ -215,15 +217,19 @@ export default function UserProfilePage() {
           </div>
 
           <div className="min-w-0 space-y-4 lg:space-y-5">
+            {!guest && (
+              <ProfilePosts
+                userId={id}
+                title={`${data.user.name || data.user.username}'s posts`}
+                emptyHint={
+                  data.status === "FRIENDS"
+                    ? `${data.user.name || data.user.username} hasn't posted yet.`
+                    : `${data.user.name || data.user.username} has no public posts.`
+                }
+              />
+            )}
             {!guest && data.status === "FRIENDS" && (
-              <>
-                <ProfilePosts
-                  userId={id}
-                  title={`${data.user.name || data.user.username}'s posts`}
-                  emptyHint={`${data.user.name || data.user.username} hasn't posted yet.`}
-                />
-                <FriendSessions userId={id} name={data.user.name || data.user.username} />
-              </>
+              <FriendSessions userId={id} name={data.user.name || data.user.username} />
             )}
             {schedule.data?.visible && schedule.data.semester ? (
               <ScheduleCard courses={schedule.data.courses} semesterLabel={schedule.data.semester.label} />
