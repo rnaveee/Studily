@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, Plus, Trash2, X } from "lucide-react";
+import { Check, Plus, Trash2, X } from "./icons";
 import { api } from "../lib/api";
 import { useConfirm } from "../lib/confirm";
 import { COURSE_COLORS } from "../lib/courseColors";

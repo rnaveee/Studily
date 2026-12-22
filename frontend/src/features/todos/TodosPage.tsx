@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, ChevronDown, ChevronRight, ListChecks, Pencil, Plus, Trash2 } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, ListChecks, Pencil, Plus, Trash2 } from "../../components/icons";
 import BackButton from "../../components/BackButton";
 import { SkeletonList } from "../../components/Skeleton";
 import { api } from "../../lib/api";

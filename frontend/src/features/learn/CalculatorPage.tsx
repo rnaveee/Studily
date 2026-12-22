@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Delete, History, Sigma, Trash2 } from "lucide-react";
+import { Delete, History, Sigma, Trash2 } from "../../components/icons";
 import BackButton from "../../components/BackButton";
 import Modal from "../../components/Modal";
 import SegmentedToggle from "../../components/SegmentedToggle";

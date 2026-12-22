@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type Ref } from "react";
-import { ChevronLeft, ChevronRight, Play, RotateCcw } from "lucide-react";
+import { ChevronLeft, ChevronRight, Play, RotateCcw } from "../../../components/icons";
 import Lightbox from "../../../components/Lightbox";
 import { prefersReducedMotion } from "../../../lib/motion";
 import { useObjectUrl } from "../../../lib/useObjectUrl";

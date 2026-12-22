@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { AlertTriangle, Check } from "lucide-react";
+import { AlertTriangle, Check } from "../../components/icons";
 import { api } from "../../lib/api";
 import { toast } from "../../lib/toast";
 import { assignCourseColors } from "./scheduleColors";

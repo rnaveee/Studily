@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Heart, MessageCircle, Share2 } from "lucide-react";
+import { Heart, MessageCircle, Share2 } from "../../../components/icons";
 import ShareModal from "./ShareModal";
 import { useLikePost } from "./useFeed";
 import type { FeedPost } from "./types";

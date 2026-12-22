@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, Sparkles } from "lucide-react";
+import { AlertTriangle, Sparkles } from "../../components/icons";
 import Modal from "../../components/Modal";
 import ParseDropzone, { appendFiles, invalidPageRange } from "./ParseDropzone";
 import ParseFeedbackPrompt from "./ParseFeedbackPrompt";

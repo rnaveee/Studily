@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Copy, Download, X } from "lucide-react";
+import { Copy, Download, X } from "./icons";
 import { renderScheduleCard } from "../lib/scheduleImage";
 import { canCopyImages, copyImage, downloadImage, slugFilename } from "../lib/shareImage";
 import { toast } from "../lib/toast";

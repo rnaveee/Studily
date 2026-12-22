@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Copy, Download, Share2 } from "lucide-react";
+import { Copy, Download, Share2 } from "../../../components/icons";
 import Modal, { useModalClose } from "../../../components/Modal";
 import { Skeleton } from "../../../components/Skeleton";
 import { useAuth } from "../../../lib/auth";

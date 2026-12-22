@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { UserPlus } from "lucide-react";
+import { UserPlus } from "../../components/icons";
 import BackButton from "../../components/BackButton";
 import { useHydrated } from "../../components/ClientOnly";
 import { useAuth } from "../../lib/auth";

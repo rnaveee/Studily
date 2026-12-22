@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { Folder, Info } from "lucide-react";
+import { Folder, Info } from "../../components/icons";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import BackButton from "../../components/BackButton";

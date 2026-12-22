@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { Search, Clock } from "lucide-react";
+import { Search, Clock } from "../../components/icons";
 import { api } from "../../lib/api";
 import Avatar from "../../components/Avatar";
 import Modal from "../../components/Modal";

@@ -10,7 +10,7 @@ import {
   Sun,
   Timer,
   Users2,
-} from "lucide-react";
+} from "../../components/icons";
 import { useAuth } from "../../lib/auth";
 import { useTheme } from "../../lib/theme";
 import Reveal from "./Reveal";

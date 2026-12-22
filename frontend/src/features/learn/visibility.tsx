@@ -1,4 +1,4 @@
-import { Globe, Users } from "lucide-react";
+import { Globe, Users } from "../../components/icons";
 import type { FlashcardSetVisibility } from "../../types";
 
 export const VISIBILITY_OPTIONS: { value: FlashcardSetVisibility; label: string }[] = [

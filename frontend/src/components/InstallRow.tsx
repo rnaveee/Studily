@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Download, Share } from "lucide-react";
+import { Download, Share } from "./icons";
 import { isIos, isStandalone } from "../lib/pwa";
 
 type InstallEvent = Event & { prompt: () => Promise<void> };

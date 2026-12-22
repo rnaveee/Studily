@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Megaphone, ShieldPlus } from "lucide-react";
+import { Megaphone, ShieldPlus } from "../../components/icons";
 import { api, ApiError } from "../../lib/api";
 import { toast } from "../../lib/toast";
 import { useConfirm } from "../../lib/confirm";

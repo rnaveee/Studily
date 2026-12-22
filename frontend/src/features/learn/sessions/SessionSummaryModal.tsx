@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Circle, Coins, Sparkles } from "lucide-react";
+import { ArrowLeft, Circle, Coins, Sparkles } from "../../../components/icons";
 import Modal, { useModalClose } from "../../../components/Modal";
 import { Skeleton } from "../../../components/Skeleton";
 import { api } from "../../../lib/api";

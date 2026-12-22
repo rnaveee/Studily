@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Bell, CalendarClock, ChevronRight, Heart, Inbox, Megaphone, MessageCircle, UserPlus, X, type LucideIcon } from "lucide-react";
+import { Bell, CalendarClock, ChevronRight, Heart, Inbox, Megaphone, MessageCircle, UserPlus, X, type IconType } from "./icons";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { formatDateTimeFull, timeAgo } from "../lib/format";
@@ -16,7 +16,7 @@ import type { AppNotification, NotificationKind, Page, UnreadCount } from "../ty
 
 const PAGE_SIZE = 20;
 
-const TYPE_STYLE: Partial<Record<NotificationKind, { icon: LucideIcon; color: string; fallback: string }>> = {
+const TYPE_STYLE: Partial<Record<NotificationKind, { icon: IconType; color: string; fallback: string }>> = {
   ANNOUNCEMENT: { icon: Megaphone, color: "var(--accent)", fallback: "Announcement" },
   FRIEND_REQUEST: { icon: UserPlus, color: "var(--green)", fallback: "New friend request" },
   FEED_REVIEW: { icon: Inbox, color: "var(--orange)", fallback: "New items to review" },

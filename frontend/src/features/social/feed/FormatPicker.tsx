@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { ImageOff } from "lucide-react";
+import { ImageOff } from "../../../components/icons";
 import { useQuery, type QueryKey } from "@tanstack/react-query";
 import { useObjectUrl } from "../../../lib/useObjectUrl";
 

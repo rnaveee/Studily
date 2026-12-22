@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "../../components/icons";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { useTyped } from "../../lib/motion";

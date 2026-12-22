@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { BookOpen, FileText, MailWarning, X } from "lucide-react";
+import { BookOpen, FileText, MailWarning, X } from "../../components/icons";
 import QueryError from "../../components/QueryError";
 import { Skeleton } from "../../components/Skeleton";
 import { ApiError } from "../../lib/api";

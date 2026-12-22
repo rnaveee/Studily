@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { BellRing, Maximize2, Sparkles, Zap } from "lucide-react";
+import { BellRing, Maximize2, Sparkles, Zap } from "./icons";
 import Modal, { hasOpenModal, useModalClose } from "./Modal";
 import { useAuth } from "../lib/auth";
 import { isTouch } from "../lib/isTouch";

@@ -1,4 +1,4 @@
-import { Download } from "lucide-react";
+import { Download } from "../../../components/icons";
 import type { ShareFormat } from "./FormatPicker";
 import type { useSaveFile } from "./saveFile";
 

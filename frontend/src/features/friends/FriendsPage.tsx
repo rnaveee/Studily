@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { Users2, School, Link2, Check, X, UserMinus, Search } from "lucide-react";
+import { Users2, School, Link2, Check, X, UserMinus, Search } from "../../components/icons";
 import { api } from "../../lib/api";
 import { useAuth, useRequireAuth } from "../../lib/auth";
 import { useConfirm } from "../../lib/confirm";

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ShieldCheck, Lock, RefreshCw } from "lucide-react";
+import { ShieldCheck, Lock, RefreshCw } from "../../components/icons";
 import { api, ApiError, setAdminToken } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import BackButton from "../../components/BackButton";

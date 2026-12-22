@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Brain, ListChecks, Play, X } from "lucide-react";
+import { Brain, ListChecks, Play, X } from "../../components/icons";
 import { api } from "../../lib/api";
 import { toast } from "../../lib/toast";
 import { useAuth } from "../../lib/auth";

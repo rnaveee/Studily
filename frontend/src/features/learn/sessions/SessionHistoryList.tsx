@@ -1,4 +1,4 @@
-import { Hourglass, ListChecks, Timer } from "lucide-react";
+import { Hourglass, ListChecks, Timer } from "../../../components/icons";
 import { formatMinutes, MODE_LABEL, sessionDate, STATUS_META } from "./sessionFormat";
 import type { StudySessionSummaryDto } from "../../../types";
 

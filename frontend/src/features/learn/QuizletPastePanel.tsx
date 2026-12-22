@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, ImageOff } from "lucide-react";
+import { AlertTriangle, ImageOff } from "../../components/icons";
 import SegmentedToggle from "../../components/SegmentedToggle";
 import {
   detectFormat,

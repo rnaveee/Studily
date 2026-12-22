@@ -1,5 +1,5 @@
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
-import { X } from "lucide-react";
+import { X } from "../../components/icons";
 import Modal, { hasOpenModal } from "../../components/Modal";
 import ChatConversation from "./ChatConversation";
 

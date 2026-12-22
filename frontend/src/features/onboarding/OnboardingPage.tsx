@@ -9,7 +9,7 @@ import {
   GraduationCap,
   Sparkles,
   User,
-} from "lucide-react";
+} from "../../components/icons";
 import { api, ApiError } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { toast } from "../../lib/toast";

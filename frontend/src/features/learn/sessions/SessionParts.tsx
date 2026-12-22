@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Check, Clock, Coffee, Pause, Play, Plus, X } from "lucide-react";
+import { Check, Clock, Coffee, Pause, Play, Plus, X } from "../../../components/icons";
 import { formatMs } from "../../../lib/pomodoro";
 import type { ClockSession, Phase } from "./sessionClock";
 import type { StudySessionDto, StudySessionTaskDto } from "../../../types";

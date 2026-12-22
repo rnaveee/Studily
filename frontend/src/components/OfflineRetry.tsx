@@ -1,4 +1,4 @@
-import { CloudOff } from "lucide-react";
+import { CloudOff } from "./icons";
 
 export default function OfflineRetry({ onRetry }: { onRetry: () => void }) {
   return (

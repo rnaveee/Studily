@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, Folder, FolderPlus } from "lucide-react";
+import { Check, Folder, FolderPlus } from "../../components/icons";
 import Modal from "../../components/Modal";
 import { api, ApiError } from "../../lib/api";
 import { toast } from "../../lib/toast";

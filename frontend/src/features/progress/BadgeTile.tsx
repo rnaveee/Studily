@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { Check, Coins, Lock, Pin } from "lucide-react";
+import { Check, Coins, Lock, Pin } from "../../components/icons";
 import BadgeArt from "./BadgeArt";
 import { CATEGORY_COLOR, CATEGORY_LABEL, formatAcquired, howToEarn } from "./badges";
 import type { BadgeDto } from "../../types";

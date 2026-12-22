@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Edit2, GraduationCap, BookOpen, CalendarDays, School } from "lucide-react";
+import { Edit2, GraduationCap, BookOpen, CalendarDays, School } from "../../components/icons";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import Avatar from "../../components/Avatar";

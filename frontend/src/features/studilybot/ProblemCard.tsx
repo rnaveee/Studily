@@ -1,11 +1,11 @@
-import { AlertCircle, BookOpen, CheckCircle, XCircle, type LucideIcon } from "lucide-react";
+import { AlertCircle, BookOpen, CheckCircle, XCircle, type IconType } from "../../components/icons";
 import type { Grade, Problem, Verdict } from "./api";
 import { Markdownish } from "./ChatThread";
 import CitationChip from "./CitationChip";
 
 const LABEL = "text-[11px] font-semibold uppercase tracking-wider text-fg-3";
 
-const VERDICT_PILL: Record<Verdict, { label: string; className: string; Icon: LucideIcon }> = {
+const VERDICT_PILL: Record<Verdict, { label: string; className: string; Icon: IconType }> = {
   CORRECT: { label: "Correct", className: "badge-green", Icon: CheckCircle },
   PARTIAL: { label: "Partly correct", className: "badge-yellow", Icon: AlertCircle },
   INCORRECT: { label: "Incorrect", className: "badge-red", Icon: XCircle },

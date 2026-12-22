@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, Sparkles } from "lucide-react";
+import { AlertTriangle, Sparkles } from "../../components/icons";
 import CourseForm from "./CourseForm";
 import DuplicateCoursePrompt from "./DuplicateCoursePrompt";
 import { findSimilarCourses } from "./similarCourses";

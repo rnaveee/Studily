@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontal } from "./icons";
 import GradingScaleEditor from "./GradingScaleEditor";
 import { api } from "../lib/api";
 import { GPA_SCALES, GPA_SCALE_LABELS } from "../lib/gpa";

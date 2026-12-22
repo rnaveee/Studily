@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { PartyPopper, RotateCcw } from "lucide-react";
+import { PartyPopper, RotateCcw } from "../../components/icons";
 import { buildTiles, formatClock, playableCards, splitBoards, tileTextClass } from "./gameRound";
 import type { GameCard, Tile } from "./gameRound";
 import { shuffled } from "./shuffle";

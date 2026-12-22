@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { LogOut, Maximize2, Minimize2, Settings, Square, Users, Zap } from "lucide-react";
+import { LogOut, Maximize2, Minimize2, Settings, Square, Users, Zap } from "../../../components/icons";
 import { api } from "../../../lib/api";
 import { useFullscreen } from "../../../lib/fullscreen";
 import { progressKeys } from "../../progress/useProgress";

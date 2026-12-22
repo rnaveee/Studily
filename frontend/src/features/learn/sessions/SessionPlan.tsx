@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Bell, ChevronDown, Circle, Minus, Plus, X } from "lucide-react";
+import { Bell, ChevronDown, Circle, Minus, Plus, X } from "../../../components/icons";
 import SegmentedToggle from "../../../components/SegmentedToggle";
 import { ringtoneLabel } from "../../../lib/ringtones";
 import { useSessionSounds } from "../../../lib/sessionSounds";

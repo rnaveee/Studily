@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Pencil, Plus, X } from "lucide-react";
+import { Pencil, Plus, X } from "../../components/icons";
 import { api } from "../../lib/api";
 import { useConfirm } from "../../lib/confirm";
 import type { AcademicItem, GradeCategory, GradeCategoryRequest } from "../../types";
