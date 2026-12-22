@@ -168,7 +168,7 @@ export default function IosInstallGuide({
           >
             <span
               className="block h-1.5 rounded-full transition-all"
-              style={{ width: i === index ? 20 : 6, background: i <= index ? "var(--accent)" : "var(--surface-hi)" }}
+              style={{ width: i === index ? 20 : 6, background: i <= index ? "var(--accent)" : "color-mix(in srgb, var(--fg-3) 40%, transparent)" }}
             />
           </button>
         ))}
