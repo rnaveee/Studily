@@ -2,7 +2,9 @@
 // Clips are cut from a screen recording of Safari on iOS 26, where Share sits
 // behind the ··· button next to the address bar. Each clip is H.264, 590x1194,
 // 30 fps, silent, so it can play muted, inline and looped on iOS Safari.
-// The status bar is cropped off and the share sheet's contacts are blurred.
+// The status bar is cropped off, the share sheet's contacts are blurred and the
+// Messages badge is hidden. Step 5 cuts from the icon tap straight to the app,
+// skipping the launch zoom (which shows the status bar) and the black splash.
 
 export interface IosInstallStep {
   video: string;
