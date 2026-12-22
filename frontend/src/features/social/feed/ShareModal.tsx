@@ -1,59 +1,25 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Copy, Download, Link2Off, Share2 } from "lucide-react";
+import { Copy, Link2Off, Share2 } from "lucide-react";
 import Modal from "../../../components/Modal";
 import QueryError from "../../../components/QueryError";
 import { Spinner } from "../../../components/Skeleton";
 import { api } from "../../../lib/api";
-import { isTouch } from "../../../lib/isTouch";
-import { isIos } from "../../../lib/pwa";
-import { downloadImage } from "../../../lib/shareImage";
 import { toast } from "../../../lib/toast";
 import { formatMinutes } from "../../learn/sessions/sessionFormat";
 import AppLogo, { type AppName } from "./AppLogo";
-import FormatPicker, { type FormatOption, type ShareFormat } from "./FormatPicker";
+import FormatPicker, { formatOptions, type LoadStill, type ShareFormat } from "./FormatPicker";
+import SaveButton, { MakingStory } from "./SaveButton";
+import { shareFile, useSaveFile } from "./saveFile";
 import { feedKeys, mediaKeepMs } from "./useFeed";
 import { useStoryVideo } from "./useStoryVideo";
 import type { FeedMediaKind, FeedPost } from "./types";
 
-const EXTENSIONS: Record<string, string> = {
-  "video/mp4": "mp4",
-  "video/webm": "webm",
-  "image/jpeg": "jpg",
-  "image/png": "png",
-};
 const TALL = { minHeight: 44 };
-const IOS_PHOTOS_TYPES = ["video/mp4", "image/jpeg", "image/png"];
 const LOGOS: AppName[] = ["instagram", "x", "tiktok", "whatsapp", "snapchat"];
-
-type SheetAction = "send" | "save";
-
-// One File per cached blob, shared by Download, Share and Save. Weak, so it goes when the blob leaves the cache.
-const files = new WeakMap<Blob, File>();
-
-function fileName(post: FeedPost, format: ShareFormat, type: string): string {
-  const day = new Date(post.startedAt).toLocaleDateString("en-CA");
-  return `studily-${format}-${day}.${EXTENSIONS[type] ?? (format === "photo" ? "jpg" : "mp4")}`;
-}
-
-function canSendFiles(): boolean {
-  if (typeof navigator.share !== "function") return false;
-  return navigator.canShare?.({ files: [new File(["0"], "clip.mp4", { type: "video/mp4" })] }) === true;
-}
 
 function isUpright(post: FeedPost): boolean {
   return post.hasPoster && !!post.width && !!post.height && post.height > post.width;
-}
-
-function formatsOf(post: FeedPost): FormatOption[] {
-  const upright = isUpright(post);
-  return [
-    ...(post.hasVideo && !upright ? [{ value: "story" as const, label: "Story video", hint: "Vertical, fits stories" }] : []),
-    ...(post.hasVideo
-      ? [{ value: "video" as const, label: upright ? "Video" : "Original video", hint: "As you recorded it" }]
-      : []),
-    ...(post.hasPhoto ? [{ value: "photo" as const, label: "Photo", hint: "From this session" }] : []),
-  ];
 }
 
 function webLinks(post: FeedPost, url: string): { app: AppName; label: string; href: string }[] {
@@ -75,19 +41,11 @@ export default function ShareModal({ post, onClose }: { post: FeedPost; onClose:
     staleTime: Infinity,
   });
   const url = link.data ? `${window.location.origin}/share/${link.data.token}` : "";
-  const formats = formatsOf(post);
+  const formats = formatOptions({ video: post.hasVideo, photo: post.hasPhoto, upright: isUpright(post) });
   const [format, setFormat] = useState<ShareFormat>(formats[0].value);
   const [canShareLink, setCanShareLink] = useState(false);
-  const [sendsFiles, setSendsFiles] = useState(false);
   const [showApps, setShowApps] = useState(false);
-  const [savesFromSheet, setSavesFromSheet] = useState(false);
-  const [ready, setReady] = useState<{ file: File; action: SheetAction } | null>(null);
-  useEffect(() => {
-    const files = canSendFiles();
-    setCanShareLink(typeof navigator.share === "function");
-    setSendsFiles(files);
-    setSavesFromSheet(files && isIos());
-  }, []);
+  useEffect(() => setCanShareLink(typeof navigator.share === "function"), []);
 
   function load(kind: FeedMediaKind) {
     return qc.fetchQuery({
@@ -98,52 +56,24 @@ export default function ShareModal({ post, onClose }: { post: FeedPost; onClose:
     });
   }
 
+  const loadStill: LoadStill = async (kind) => {
+    if (kind === "photo") return load("photo");
+    if (post.hasPoster) return load("poster");
+    const [clip, { clipStill }] = await Promise.all([load("video"), import("../recording/story")]);
+    return clipStill(clip);
+  };
+
   const { story, make } = useStoryVideo(() => load("video"), feedKeys.story(post.id));
   const chosen = formats.find((option) => option.value === format) ?? formats[0];
   const chosenName = chosen.label.toLowerCase();
 
   async function chosenFile(): Promise<File | null> {
     const blob = format === "story" ? await make() : await load(format);
-    if (!blob) return null;
-    const name = fileName(post, format, blob.type);
-    let file = files.get(blob);
-    if (file?.name !== name) {
-      file = new File([blob], name, { type: blob.type });
-      files.set(blob, file);
-    }
-    return file;
+    return blob && shareFile(blob, format, post.startedAt);
   }
 
-  const download = useMutation({
-    mutationFn: async () => {
-      const file = await chosenFile();
-      if (!file) return;
-      if (savesFromSheet && IOS_PHOTOS_TYPES.includes(file.type)) {
-        // Not awaited: iOS can leave share() pending after "Save Video", which would keep the buttons disabled.
-        void openSheet(file, "save");
-        return;
-      }
-      downloadImage(file, file.name);
-      toast.success(isTouch && !isIos() ? "Downloaded. Find it in your gallery under Downloads." : "Saved to your downloads");
-    },
-    onError: () =>
-      toast.error(format === "story" ? "Couldn't make the story video. Try the original instead." : "Couldn't download that. Try again."),
-  });
-
-  async function openSheet(file: File, action: SheetAction) {
-    if (!navigator.canShare({ files: [file] })) {
-      toast.error("This device can't send that file to other apps. Try downloading it.");
-      return;
-    }
-    try {
-      await navigator.share({ files: [file] });
-      setReady(null);
-    } catch (error) {
-      const name = error instanceof DOMException ? error.name : "";
-      if (name === "NotAllowedError") setReady({ file, action });
-      else if (name !== "AbortError") toast.error("Sharing didn't work. Try downloading instead.");
-    }
-  }
+  const saver = useSaveFile({ chosenFile, format });
+  const { sendsFiles, ready, setReady, openSheet, once } = saver;
 
   const sendChosen = useMutation({
     mutationFn: async () => {
@@ -171,28 +101,13 @@ export default function ShareModal({ post, onClose }: { post: FeedPost; onClose:
     }
   }
 
-  // Set on the tap itself, before React re-renders the buttons as disabled, so a double tap can't start two jobs.
-  const starting = useRef(false);
-  function once(run: () => Promise<unknown>) {
-    if (starting.current) return;
-    starting.current = true;
-    void run()
-      .catch(() => {})
-      .finally(() => (starting.current = false));
-  }
-
   function shareToApps() {
     if (!sendsFiles) setShowApps((open) => !open);
     else if (ready?.action === "send") void openSheet(ready.file, "send");
     else once(() => sendChosen.mutateAsync());
   }
 
-  function save() {
-    if (ready?.action === "save") void openSheet(ready.file, "save");
-    else once(() => download.mutateAsync());
-  }
-
-  const busy = download.isPending || sendChosen.isPending;
+  const busy = saver.saving || sendChosen.isPending;
 
   return (
     <Modal onClose={onClose} title="Share post" variant="sheet" size="md" solid>
@@ -238,19 +153,19 @@ export default function ShareModal({ post, onClose }: { post: FeedPost; onClose:
 
       <Part title={formats.length > 1 ? "Choose what to share" : chosen.label}>
         <FormatPicker
-          post={post}
+          stillKey={["feed", "still", post.id]}
           options={formats}
           value={format}
           onChange={(next) => {
             setFormat(next);
             setReady(null);
           }}
-          load={load}
+          loadStill={loadStill}
           disabled={busy}
         />
       </Part>
 
-      {story.status === "making" && <Making fraction={story.fraction} />}
+      {story.status === "making" && <MakingStory fraction={story.fraction} />}
 
       <div className="space-y-2">
         <button
@@ -302,18 +217,7 @@ export default function ShareModal({ post, onClose }: { post: FeedPost; onClose:
             </p>
           </div>
         )}
-        <button type="button" onClick={save} disabled={busy} className="btn btn-ghost w-full" style={TALL}>
-          <Download size={15} aria-hidden />
-          {ready?.action === "save"
-            ? "Ready. Tap to save or copy"
-            : `${savesFromSheet ? "Save or copy" : "Download"} ${chosenName}`}
-        </button>
-        {savesFromSheet && (
-          <p className="text-[12px] leading-relaxed text-fg-2">
-            In the menu that opens, {format === "photo" ? "Save Image" : "Save Video"} puts it in your camera roll and
-            Copy puts it on your clipboard.
-          </p>
-        )}
+        <SaveButton saver={saver} format={format} label={chosen.label} disabled={busy} />
       </div>
 
       {link.data && (
@@ -338,29 +242,5 @@ function Part({ title, children }: { title: string; children: ReactNode }) {
       <h3 className="text-[13px] font-semibold text-fg">{title}</h3>
       {children}
     </section>
-  );
-}
-
-function Making({ fraction }: { fraction: number }) {
-  const percent = Math.round(fraction * 100);
-  return (
-    <div className="rounded-xl bg-surface-hi px-4 py-3">
-      <div className="mb-2 flex items-baseline justify-between text-[13px]">
-        <span className="font-medium text-fg">Making your story video</span>
-        <span className="tabular-nums text-fg-2">{percent}%</span>
-      </div>
-      <div
-        role="progressbar"
-        aria-label="Making your story video"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={percent}
-        className="h-2 overflow-hidden rounded-full bg-surface"
-        style={{ boxShadow: "var(--control-inset)" }}
-      >
-        <div className="h-full rounded-full bg-accent" style={{ width: `${percent}%` }} />
-      </div>
-      <p className="mt-2 text-[12px] text-fg-2">Keep this page open until it's done.</p>
-    </div>
   );
 }
