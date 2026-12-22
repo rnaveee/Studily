@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Copy, Download, Link2Off, Share2 } from "lucide-react";
 import Modal from "../../../components/Modal";
@@ -13,7 +13,7 @@ import { formatMinutes } from "../../learn/sessions/sessionFormat";
 import AppLogo, { type AppName } from "./AppLogo";
 import FormatPicker, { type FormatOption, type ShareFormat } from "./FormatPicker";
 import { feedKeys } from "./useFeed";
-import { useStoryVideo } from "./useStoryVideo";
+import { STORY_KEEP_MS, useStoryVideo } from "./useStoryVideo";
 import type { FeedMediaKind, FeedPost } from "./types";
 
 const EXTENSIONS: Record<string, string> = {
@@ -27,6 +27,9 @@ const IOS_PHOTOS_TYPES = ["video/mp4", "image/jpeg", "image/png"];
 const LOGOS: AppName[] = ["instagram", "x", "tiktok", "whatsapp", "snapchat"];
 
 type SheetAction = "send" | "save";
+
+// One File per cached blob, shared by Download, Share and Save. Weak, so it goes when the blob leaves the cache.
+const files = new WeakMap<Blob, File>();
 
 function fileName(post: FeedPost, format: ShareFormat, type: string): string {
   const day = new Date(post.startedAt).toLocaleDateString("en-CA");
@@ -91,16 +94,24 @@ export default function ShareModal({ post, onClose }: { post: FeedPost; onClose:
       queryKey: feedKeys.media(post.id, kind),
       queryFn: () => api.getBlob(`/feed/posts/${post.id}/${kind}`),
       staleTime: Infinity,
+      gcTime: STORY_KEEP_MS,
     });
   }
 
-  const { story, make } = useStoryVideo(() => load("video"));
+  const { story, make } = useStoryVideo(() => load("video"), feedKeys.story(post.id));
   const chosen = formats.find((option) => option.value === format) ?? formats[0];
   const chosenName = chosen.label.toLowerCase();
 
   async function chosenFile(): Promise<File | null> {
     const blob = format === "story" ? await make() : await load(format);
-    return blob && new File([blob], fileName(post, format, blob.type), { type: blob.type });
+    if (!blob) return null;
+    const name = fileName(post, format, blob.type);
+    let file = files.get(blob);
+    if (file?.name !== name) {
+      file = new File([blob], name, { type: blob.type });
+      files.set(blob, file);
+    }
+    return file;
   }
 
   const download = useMutation({
@@ -160,15 +171,25 @@ export default function ShareModal({ post, onClose }: { post: FeedPost; onClose:
     }
   }
 
+  // Set on the tap itself, before React re-renders the buttons as disabled, so a double tap can't start two jobs.
+  const starting = useRef(false);
+  function once(run: () => Promise<unknown>) {
+    if (starting.current) return;
+    starting.current = true;
+    void run()
+      .catch(() => {})
+      .finally(() => (starting.current = false));
+  }
+
   function shareToApps() {
     if (!sendsFiles) setShowApps((open) => !open);
     else if (ready?.action === "send") void openSheet(ready.file, "send");
-    else sendChosen.mutate();
+    else once(() => sendChosen.mutateAsync());
   }
 
   function save() {
     if (ready?.action === "save") void openSheet(ready.file, "save");
-    else download.mutate();
+    else once(() => download.mutateAsync());
   }
 
   const busy = download.isPending || sendChosen.isPending;

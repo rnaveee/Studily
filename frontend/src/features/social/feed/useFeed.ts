@@ -24,6 +24,7 @@ export const feedKeys = {
   post: (id: number) => ["feed", "post", id] as const,
   comments: (id: number) => ["feed", "comments", id] as const,
   media: (id: number, kind: FeedMediaKind | null) => ["feed", "media", id, kind] as const,
+  story: (id: number) => ["feed", "media", id, "story"] as const,
 };
 
 export function isGone(error: unknown): boolean {
@@ -214,6 +215,7 @@ export function useDeletePost() {
       for (const kind of ["video", "poster", "photo"] as const) {
         qc.removeQueries({ queryKey: feedKeys.media(postId, kind) });
       }
+      qc.removeQueries({ queryKey: feedKeys.story(postId) });
       toast.success("Post deleted");
     },
     onError: (error) => {
