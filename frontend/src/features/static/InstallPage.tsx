@@ -4,12 +4,7 @@ import { useInstallPrompt } from "../../lib/pwa";
 import IosInstallGuide from "./IosInstallGuide";
 
 export default function InstallPage() {
-  const { prompt: installPrompt, installed } = useInstallPrompt();
-
-  async function install() {
-    if (!installPrompt) return;
-    await installPrompt.prompt();
-  }
+  const { prompt: installPrompt, installed, install } = useInstallPrompt();
 
   return (
     <Page

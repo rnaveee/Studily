@@ -158,7 +158,7 @@ function LaterButton({ onClick, label = "Set up later" }: { onClick: () => void;
 }
 
 function AppSlide({ onNext }: { onNext: () => void }) {
-  const { prompt, installed } = useInstallPrompt();
+  const { prompt, installed, install } = useInstallPrompt();
   const ios = isIos();
   const safari = isIosSafari();
 
@@ -168,11 +168,6 @@ function AppSlide({ onNext }: { onNext: () => void }) {
     rememberAppSlide();
     onNext();
   };
-
-  async function install() {
-    if (!prompt) return;
-    await prompt.prompt();
-  }
 
   async function copyLink() {
     try {
