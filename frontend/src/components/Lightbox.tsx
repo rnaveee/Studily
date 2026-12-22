@@ -1,6 +1,6 @@
 import { useEffect, type SyntheticEvent } from "react";
 import { createPortal } from "react-dom";
-import { X } from "lucide-react";
+import { X } from "./icons";
 
 const stop = (e: SyntheticEvent) => e.stopPropagation();
 

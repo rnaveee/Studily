@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { Sparkles } from "lucide-react";
+import { Sparkles } from "../../components/icons";
 import BackButton from "../../components/BackButton";
 import ParseDropzone, { appendFiles, invalidPageRange } from "./ParseDropzone";
 import ScheduleDraftReview from "./ScheduleDraftReview";

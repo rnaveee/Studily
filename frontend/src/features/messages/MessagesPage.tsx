@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, MessageSquare, Plus, Users2 } from "lucide-react";
+import { ArrowLeft, MessageSquare, Plus, Users2 } from "../../components/icons";
 import { api } from "../../lib/api";
 import { useAuth, useRequireAuth } from "../../lib/auth";
 import { queryClient } from "../../lib/queryClient";

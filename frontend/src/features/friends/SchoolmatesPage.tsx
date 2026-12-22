@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { School, UserPlus, Check, Clock } from "lucide-react";
+import { School, UserPlus, Check, Clock } from "../../components/icons";
 import { api } from "../../lib/api";
 import { queryClient } from "../../lib/queryClient";
 import Avatar from "../../components/Avatar";

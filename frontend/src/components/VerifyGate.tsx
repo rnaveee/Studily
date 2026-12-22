@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { MailWarning } from "lucide-react";
+import { MailWarning } from "./icons";
 import { useAuth } from "../lib/auth";
 import { rememberRoom } from "../lib/next";
 import { welcomeTour } from "../lib/welcomeTour";

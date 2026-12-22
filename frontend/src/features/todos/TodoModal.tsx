@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Plus, X } from "lucide-react";
+import { Plus, X } from "../../components/icons";
 import DateTimeSelect from "../../components/DateTimeSelect";
 import Modal from "../../components/Modal";
 import SegmentedToggle from "../../components/SegmentedToggle";

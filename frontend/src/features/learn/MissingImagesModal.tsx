@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2 } from "../../components/icons";
 import Modal, { useModalClose } from "../../components/Modal";
 import CardFace from "./CardFace";
 import { SideField, cardIsComplete } from "./CardEditor";

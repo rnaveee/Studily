@@ -1,4 +1,4 @@
-import { Bell } from "lucide-react";
+import { Bell } from "./icons";
 import { useUnreadTotal } from "../features/notifications/useNotifications";
 
 export default function NotificationBell({

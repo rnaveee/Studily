@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { LineChart } from "lucide-react";
+import { LineChart } from "../../components/icons";
 import { api } from "../../lib/api";
 import { formatGpa } from "../../lib/gpa";
 import { formatPercent, gradeColor } from "../../lib/grades";

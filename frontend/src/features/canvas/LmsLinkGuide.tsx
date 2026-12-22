@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown, CircleHelp } from "lucide-react";
+import { ChevronDown, CircleHelp } from "../../components/icons";
 
 const GUIDES: { id: string; name: string; steps: string[] }[] = [
   {

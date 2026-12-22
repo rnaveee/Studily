@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Copy, Search, X } from "lucide-react";
+import { Copy, Search, X } from "../../components/icons";
 import { api, ApiError } from "../../lib/api";
 import { toast } from "../../lib/toast";
 import { useConfirm } from "../../lib/confirm";

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FileText, RotateCw, Trash2, Upload } from "lucide-react";
+import { FileText, RotateCw, Trash2, Upload } from "../../components/icons";
 import QueryError from "../../components/QueryError";
 import { Skeleton } from "../../components/Skeleton";
 import { ApiError, isGuestMode } from "../../lib/api";

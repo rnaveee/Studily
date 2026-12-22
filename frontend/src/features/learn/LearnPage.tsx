@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Atom, Calculator, Percent, Timer, type LucideIcon } from "lucide-react";
+import { Atom, Calculator, Percent, Timer, type IconType } from "../../components/icons";
 import { formatMs, pomodoroColor, usePomodoro } from "../../lib/pomodoro";
 import TodoQuickView from "../todos/TodoQuickView";
 import Mascot from "../studilybot/Mascot";
@@ -10,7 +10,7 @@ import StudySessionsPanel from "./sessions/StudySessionsPanel";
 
 type Tool = {
   to: string;
-  icon?: LucideIcon;
+  icon?: IconType;
   mascot?: boolean;
   title: string;
   label: string;

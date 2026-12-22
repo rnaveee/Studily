@@ -7,11 +7,11 @@ import {
   Lightbulb,
   Pencil,
   Sigma,
-  type LucideIcon,
-} from "lucide-react";
+  type IconType,
+} from "../../components/icons";
 
 interface Doodle {
-  Icon: LucideIcon;
+  Icon: IconType;
   left: string;
   top: string;
   size: number;

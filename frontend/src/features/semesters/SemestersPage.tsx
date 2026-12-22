@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { BookOpen, Edit2, LineChart, Plus, Trash2 } from "lucide-react";
+import { BookOpen, Edit2, LineChart, Plus, Trash2 } from "../../components/icons";
 import { SkeletonList } from "../../components/Skeleton";
 import { api } from "../../lib/api";
 import { useRequireAuth } from "../../lib/auth";

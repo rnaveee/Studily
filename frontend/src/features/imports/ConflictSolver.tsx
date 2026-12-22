@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "../../components/icons";
 import { api } from "../../lib/api";
 import { formatDateTime } from "../../lib/format";
 import type { AcademicItem, CalendarEvent, ImportConflict, ItemChoice, ItemDecision } from "../../types";

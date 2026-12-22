@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { ImagePlus, Loader2, X } from "lucide-react";
+import { ImagePlus, Loader2, X } from "../../components/icons";
 import { ApiError } from "../../lib/api";
 import { useRequireAuth } from "../../lib/auth";
 import { imagesFrom, pastedImages } from "../../lib/clipboardImages";

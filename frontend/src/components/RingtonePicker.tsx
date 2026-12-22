@@ -1,4 +1,4 @@
-import { Check, Play, Volume1, Volume2, VolumeX } from "lucide-react";
+import { Check, Play, Volume1, Volume2, VolumeX } from "./icons";
 import { playRingtone, RINGTONES, unlockAudio, type RingtoneId } from "../lib/ringtones";
 
 export function RingtoneGrid({

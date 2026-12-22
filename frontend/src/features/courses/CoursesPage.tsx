@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { CalendarDays, Plus } from "lucide-react";
+import { CalendarDays, Plus } from "../../components/icons";
 import { api } from "../../lib/api";
 import BackButton from "../../components/BackButton";
 import { SkeletonCards } from "../../components/Skeleton";

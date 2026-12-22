@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Copy, Download, Link2Off, Share2 } from "lucide-react";
+import { Copy, Download, Link2Off, Share2 } from "../../../components/icons";
 import Modal from "../../../components/Modal";
 import QueryError from "../../../components/QueryError";
 import { Spinner } from "../../../components/Skeleton";

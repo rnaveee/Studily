@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Plus, RotateCcw, Trash2, UserPlus } from "lucide-react";
+import { Plus, RotateCcw, Trash2, UserPlus } from "../../components/icons";
 import BackButton from "../../components/BackButton";
 import { useHydrated } from "../../components/ClientOnly";
 import { useAuth } from "../../lib/auth";

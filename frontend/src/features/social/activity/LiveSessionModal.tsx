@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { ListChecks } from "lucide-react";
+import { ListChecks } from "../../../components/icons";
 import Avatar from "../../../components/Avatar";
 import Modal from "../../../components/Modal";
 import QueryError from "../../../components/QueryError";

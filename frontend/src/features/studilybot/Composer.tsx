@@ -1,5 +1,5 @@
 import { useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode } from "react";
-import { Camera, FileText, Paperclip, Send, X } from "lucide-react";
+import { Camera, FileText, Paperclip, Send, X } from "../../components/icons";
 
 export interface ComposerAttachment {
   id: string;

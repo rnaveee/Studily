@@ -1,10 +1,10 @@
 import { useSearchParams } from "react-router-dom";
-import { Brain, GraduationCap, Layers, LayoutGrid, Lock, Zap } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { Brain, GraduationCap, Layers, LayoutGrid, Lock, Zap } from "../../components/icons";
+import type { IconType } from "../../components/icons";
 
 export type StudyMode = "flashcards" | "study" | "learn" | "memory" | "match";
 
-const MODES: { mode: StudyMode; label: string; icon: LucideIcon }[] = [
+const MODES: { mode: StudyMode; label: string; icon: IconType }[] = [
   { mode: "flashcards", label: "Flashcards", icon: Layers },
   { mode: "study",      label: "Study",      icon: GraduationCap },
   { mode: "learn",      label: "Learn",      icon: Brain },

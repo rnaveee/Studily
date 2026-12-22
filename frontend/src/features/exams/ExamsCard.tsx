@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { GraduationCap } from "lucide-react";
+import { GraduationCap } from "../../components/icons";
 import { api } from "../../lib/api";
 import { describeExamNeeded, formatPercent, gradeColor } from "../../lib/grades";
 import { dayCountLabel } from "./examFormat";

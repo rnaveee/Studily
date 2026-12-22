@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "../../components/icons";
 import { ARTICLES, type Article } from "./articles";
 
 function ArticleCardBody({ article }: { article: Article }) {

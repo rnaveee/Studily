@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CheckCircle2, Download, MonitorDown, Share, Smartphone } from "lucide-react";
+import { CheckCircle2, Download, MonitorDown, Share, Smartphone } from "../../components/icons";
 import { Page, Section } from "./shell";
 import { isStandalone } from "../../lib/pwa";
 

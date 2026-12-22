@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { History } from "lucide-react";
+import { History } from "../../../components/icons";
 import BackButton from "../../../components/BackButton";
 import { SkeletonList } from "../../../components/Skeleton";
 import { useProgressEnabled, useSessionHistory } from "../../progress/useProgress";

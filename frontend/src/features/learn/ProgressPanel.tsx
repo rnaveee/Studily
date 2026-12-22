@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ChevronRight, Coins, ShoppingBag } from "lucide-react";
+import { ChevronRight, Coins, ShoppingBag } from "../../components/icons";
 import { Skeleton } from "../../components/Skeleton";
 import { offerChests } from "../../lib/progressDelta";
 import ChestIcon from "../progress/ChestIcon";

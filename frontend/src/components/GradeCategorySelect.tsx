@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Check, Plus } from "lucide-react";
+import { Check, Plus } from "./icons";
 import { api } from "../lib/api";
 import { WeightForm, trimPercent, useGradeCategories, weightsKey } from "../features/courses/weights";
 import type { GradeCategory, GradeCategoryRequest } from "../types";

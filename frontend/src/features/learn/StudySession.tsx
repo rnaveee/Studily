@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { PartyPopper } from "lucide-react";
+import { PartyPopper } from "../../components/icons";
 import { api } from "../../lib/api";
 import { toast } from "../../lib/toast";
 import { intervalLabel, isDue, nextIntervalDays } from "./sm2";

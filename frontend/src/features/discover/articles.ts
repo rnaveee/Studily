@@ -1,10 +1,10 @@
-import { Sparkles, type LucideIcon } from "lucide-react";
+import { Sparkles, type IconType } from "../../components/icons";
 
 export interface Article {
   slug: string;
   title: string;
   summary: string;
-  icon: LucideIcon;
+  icon: IconType;
 }
 
 export const ARTICLES: Article[] = [

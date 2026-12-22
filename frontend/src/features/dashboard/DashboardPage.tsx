@@ -12,7 +12,7 @@ import {
   ArrowRight,
   Pencil,
   Percent,
-} from "lucide-react";
+} from "../../components/icons";
 import { api } from "../../lib/api";
 import { useAuth, useRequireAuth } from "../../lib/auth";
 import { dueUrgency, formatDateTime, hhmm } from "../../lib/format";

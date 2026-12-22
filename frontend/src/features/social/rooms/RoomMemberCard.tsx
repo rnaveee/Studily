@@ -1,4 +1,4 @@
-import { Check, Circle } from "lucide-react";
+import { Check, Circle } from "../../../components/icons";
 import Avatar from "../../../components/Avatar";
 import { useNow } from "../../../lib/clock";
 import { BlockRow } from "../../learn/sessions/SessionParts";

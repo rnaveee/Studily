@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "../../components/icons";
 import ExamPlanPanel from "./ExamPlanPanel";
 import { dayCountLabel } from "./examFormat";
 import type { AcademicItem } from "../../types";

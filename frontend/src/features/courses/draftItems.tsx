@@ -1,4 +1,4 @@
-import { X } from "lucide-react";
+import { X } from "../../components/icons";
 import DateTimeSelect from "../../components/DateTimeSelect";
 import { api } from "../../lib/api";
 import { key, type CategoryRow } from "./draftCategories";

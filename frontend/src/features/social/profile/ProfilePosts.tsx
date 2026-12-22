@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { Clapperboard, Film, Images } from "lucide-react";
+import { Clapperboard, Film, Images } from "../../../components/icons";
 import QueryError from "../../../components/QueryError";
 import { useObjectUrl } from "../../../lib/useObjectUrl";
 import { formatMinutes, sessionDate } from "../../learn/sessions/sessionFormat";

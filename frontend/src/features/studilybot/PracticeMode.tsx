@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type MouseEvent, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, Eye, MessageSquare } from "lucide-react";
+import { ArrowRight, Eye, MessageSquare } from "../../components/icons";
 import QueryError from "../../components/QueryError";
 import SegmentedToggle from "../../components/SegmentedToggle";
 import { Skeleton } from "../../components/Skeleton";

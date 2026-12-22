@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Lock } from "lucide-react";
+import { Lock } from "../../components/icons";
 import { CATEGORY_COLOR, badgeGlow } from "./badges";
 import type { BadgeDto } from "../../types";
 

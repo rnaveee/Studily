@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
-import { ArrowRight, Brain, Film, MessageSquare, UserPlus } from "lucide-react";
+import { ArrowRight, Brain, Film, MessageSquare, UserPlus } from "../../../components/icons";
 import QueryError from "../../../components/QueryError";
 import { Skeleton, Spinner } from "../../../components/Skeleton";
 import { useAuth } from "../../../lib/auth";

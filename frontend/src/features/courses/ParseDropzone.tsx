@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { FileText, Image as ImageIcon, Upload, X } from "lucide-react";
+import { FileText, Image as ImageIcon, Upload, X } from "../../components/icons";
 import { formatBytes } from "../../lib/format";
 import { countPages } from "./pageCount";
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { createPortal } from "react-dom";
-import { Maximize2, Minimize2, Pause, Play, RotateCcw, SkipForward } from "lucide-react";
+import { Maximize2, Minimize2, Pause, Play, RotateCcw, SkipForward } from "../../components/icons";
 import {
   formatMs,
   phaseDurationMs,

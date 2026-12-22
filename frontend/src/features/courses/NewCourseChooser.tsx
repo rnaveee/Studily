@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { PencilLine, Sparkles } from "lucide-react";
+import { PencilLine, Sparkles } from "../../components/icons";
 import Modal from "../../components/Modal";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";

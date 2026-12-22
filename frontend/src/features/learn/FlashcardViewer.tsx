@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Check, ChevronLeft, ChevronRight, PartyPopper, Pencil, RotateCcw, Shuffle, Target, Undo2, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, PartyPopper, Pencil, RotateCcw, Shuffle, Target, Undo2, X } from "../../components/icons";
 import Toggle from "../../components/Toggle";
 import { toast } from "../../lib/toast";
 import { shuffled } from "./shuffle";

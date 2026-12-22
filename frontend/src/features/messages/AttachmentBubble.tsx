@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { FileText } from "lucide-react";
+import { FileText } from "../../components/icons";
 import Lightbox from "../../components/Lightbox";
 import { api } from "../../lib/api";
 import { formatBytes } from "../../lib/format";

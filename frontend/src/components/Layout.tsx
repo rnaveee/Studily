@@ -12,7 +12,7 @@ import {
   LogOut,
   LogIn,
   Compass,
-} from "lucide-react";
+} from "./icons";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useKeyboardViewport } from "../lib/keyboardDock";

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { UserPlus } from "lucide-react";
+import { UserPlus } from "../../../components/icons";
 import { Skeleton } from "../../../components/Skeleton";
 import { useAuth } from "../../../lib/auth";
 import LiveSessionModal from "./LiveSessionModal";
