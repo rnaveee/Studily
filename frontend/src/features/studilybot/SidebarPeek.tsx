@@ -7,7 +7,8 @@ import Mascot from "./Mascot";
 const SIZE = 84;
 const SLOT = 54;
 const FIGURE = Math.round((SIZE * 312) / 240);
-const FOOTER_HIDDEN_ON = ["/study/studilybot", "/messages"];
+// Pages whose content reaches the bottom-right corner, where the mascot would cover it.
+const FOOTER_HIDDEN_ON = ["/study/studilybot", "/messages", "/install"];
 const TAP_HOLD_MS = 3000;
 
 export default function SidebarPeek({
