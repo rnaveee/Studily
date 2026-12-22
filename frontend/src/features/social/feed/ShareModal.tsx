@@ -12,8 +12,8 @@ import { toast } from "../../../lib/toast";
 import { formatMinutes } from "../../learn/sessions/sessionFormat";
 import AppLogo, { type AppName } from "./AppLogo";
 import FormatPicker, { type FormatOption, type ShareFormat } from "./FormatPicker";
-import { feedKeys } from "./useFeed";
-import { STORY_KEEP_MS, useStoryVideo } from "./useStoryVideo";
+import { feedKeys, mediaKeepMs } from "./useFeed";
+import { useStoryVideo } from "./useStoryVideo";
 import type { FeedMediaKind, FeedPost } from "./types";
 
 const EXTENSIONS: Record<string, string> = {
@@ -94,7 +94,7 @@ export default function ShareModal({ post, onClose }: { post: FeedPost; onClose:
       queryKey: feedKeys.media(post.id, kind),
       queryFn: () => api.getBlob(`/feed/posts/${post.id}/${kind}`),
       staleTime: Infinity,
-      gcTime: STORY_KEEP_MS,
+      gcTime: mediaKeepMs(kind),
     });
   }
 
