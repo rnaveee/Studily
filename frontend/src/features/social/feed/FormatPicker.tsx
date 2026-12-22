@@ -1,8 +1,7 @@
 import { useId } from "react";
 import { ImageOff } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, type QueryKey } from "@tanstack/react-query";
 import { useObjectUrl } from "../../../lib/useObjectUrl";
-import type { FeedMediaKind, FeedPost } from "./types";
 
 export type ShareFormat = "story" | "video" | "photo";
 
@@ -12,21 +11,34 @@ export interface FormatOption {
   hint: string;
 }
 
+/** Loads the still a format's preview starts from: the photo, or a frame of the clip. */
+export type LoadStill = (kind: "photo" | "clip") => Promise<Blob>;
+
+/** Story video only when the clip isn't already vertical, since then it would be the same video. */
+export function formatOptions({ video, photo, upright }: { video: boolean; photo: boolean; upright: boolean }): FormatOption[] {
+  return [
+    ...(video && !upright ? [{ value: "story" as const, label: "Story video", hint: "Vertical, fits stories" }] : []),
+    ...(video ? [{ value: "video" as const, label: upright ? "Video" : "Original video", hint: "As you recorded it" }] : []),
+    ...(photo ? [{ value: "photo" as const, label: "Photo", hint: "From this session" }] : []),
+  ];
+}
+
 const SLIDE = "transition-transform duration-300 ease-out motion-reduce:transition-none";
 
 export default function FormatPicker({
-  post,
+  stillKey,
   options,
   value,
   onChange,
-  load,
+  loadStill,
   disabled,
 }: {
-  post: FeedPost;
+  /** Prefix for the preview stills' query keys, unique to this clip and photo. */
+  stillKey: QueryKey;
   options: FormatOption[];
   value: ShareFormat;
   onChange: (value: ShareFormat) => void;
-  load: (kind: FeedMediaKind) => Promise<Blob>;
+  loadStill: LoadStill;
   disabled: boolean;
 }) {
   const name = useId();
@@ -39,7 +51,7 @@ export default function FormatPicker({
         <div className={`h-full ${SLIDE}`} style={{ transform: `translateY(-${index * 100}%)` }}>
           {options.map((option, i) => (
             <div key={option.value} aria-hidden={i !== index} className="grid h-full place-items-center p-2.5">
-              <Preview post={post} option={option} load={load} />
+              <Preview stillKey={stillKey} option={option} loadStill={loadStill} />
             </div>
           ))}
         </div>
@@ -85,29 +97,16 @@ export default function FormatPicker({
   );
 }
 
-function Preview({
-  post,
-  option,
-  load,
-}: {
-  post: FeedPost;
-  option: FormatOption;
-  load: (kind: FeedMediaKind) => Promise<Blob>;
-}) {
+function Preview({ stillKey, option, loadStill }: { stillKey: QueryKey; option: FormatOption; loadStill: LoadStill }) {
   const photo = option.value === "photo";
   const still = useQuery({
-    queryKey: ["feed", "still", post.id, photo ? "photo" : "clip"],
-    queryFn: async () => {
-      if (photo) return load("photo");
-      if (post.hasPoster) return load("poster");
-      const [clip, { clipStill }] = await Promise.all([load("video"), import("../recording/story")]);
-      return clipStill(clip);
-    },
+    queryKey: [...stillKey, photo ? "photo" : "clip"],
+    queryFn: () => loadStill(photo ? "photo" : "clip"),
     staleTime: Infinity,
     retry: 1,
   });
   const story = useQuery({
-    queryKey: ["feed", "still", post.id, "story"],
+    queryKey: [...stillKey, "story"],
     queryFn: async () => (await import("../recording/story")).storyStill(still.data!),
     enabled: option.value === "story" && !!still.data,
     staleTime: Infinity,

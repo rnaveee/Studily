@@ -1,14 +1,17 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Download, RotateCcw, Share2, Trash2 } from "lucide-react";
+import { RotateCcw, Share2, Trash2 } from "lucide-react";
 import Modal, { useModalClose } from "../../../components/Modal";
 import { api } from "../../../lib/api";
 import { useAuth } from "../../../lib/auth";
 import { useConfirm } from "../../../lib/confirm";
 import { prefersReducedMotion } from "../../../lib/motion";
-import { downloadImage } from "../../../lib/shareImage";
 import { toast } from "../../../lib/toast";
 import { formatMinutes } from "../../learn/sessions/sessionFormat";
+import FormatPicker, { formatOptions, type LoadStill, type ShareFormat } from "../feed/FormatPicker";
+import SaveButton, { MakingStory } from "../feed/SaveButton";
+import { shareFile, useSaveFile } from "../feed/saveFile";
+import { useStoryVideo } from "../feed/useStoryVideo";
 import PhotoCapture from "./PhotoCapture";
 import {
   discardRecording,
@@ -86,13 +89,8 @@ function startLabel(iso: string | undefined): string | null {
   });
 }
 
-function fileName(meta: RecordingMeta, kind: "timelapse" | "photo", type: string): string {
-  const started = new Date(meta.startedAt);
-  const day = Number.isNaN(started.getTime()) ? new Date() : started;
-  const stamp = [day.getFullYear(), day.getMonth() + 1, day.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
-  const extension = type.includes("mp4") ? "mp4" : type.includes("webm") ? "webm" : "jpg";
-  return `studily-${kind}-${stamp}.${extension}`;
-}
+// Everything this window caches (preview stills, the story video) lives under this key and goes when it closes.
+const recordingKey = (sessionId: number) => ["recording", sessionId] as const;
 
 function useObjectUrl(blob: Blob | null): string | null {
   const [url, setUrl] = useState<string | null>(null);
@@ -126,6 +124,9 @@ function FinishBody({
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [sharing, setSharing] = useState(false);
+  const [format, setFormat] = useState<ShareFormat | null>(null);
+  // Bumped when the photo changes, so the previews don't show the old one.
+  const [photoVersion, setPhotoVersion] = useState(0);
   const person = useRef({ name: user?.name || user?.username || "", avatarUrl: user?.avatarUrl ?? null });
 
   useEffect(() => {
@@ -173,6 +174,7 @@ function FinishBody({
     const next = { ...(getFinishedMedia(sessionId) ?? NO_MEDIA), photo };
     setFinishedMedia(sessionId, next);
     setMedia(next);
+    setPhotoVersion((n) => n + 1);
   }
 
   const video = media?.video ?? null;
@@ -183,18 +185,54 @@ function FinishBody({
 
   const files = useMemo(
     () => [
-      ...(video ? [new File([video], fileName(meta, "timelapse", video.type), { type: video.type })] : []),
-      ...(photo ? [new File([photo], fileName(meta, "photo", photo.type), { type: photo.type })] : []),
+      ...(video ? [shareFile(video, "video", meta.startedAt)] : []),
+      ...(photo ? [shareFile(photo, "photo", meta.startedAt)] : []),
     ],
     [video, photo, meta],
   );
   const canShare =
     files.length > 0 && typeof navigator.share === "function" && navigator.canShare?.({ files }) === true;
 
-  function download(blob: Blob, kind: "timelapse" | "photo") {
-    downloadImage(blob, fileName(meta, kind, blob.type));
-    markMediaSaved(sessionId);
+  const formats = formatOptions({
+    video: video !== null,
+    photo: photo !== null,
+    upright: !!media && media.height > media.width,
+  });
+  const chosen = formats.find((option) => option.value === format) ?? formats[0];
+
+  const loadStill: LoadStill = async (kind) => {
+    if (kind === "photo" && photo) return photo;
+    if (media?.poster) return media.poster;
+    if (!video) throw new Error("No clip yet");
+    return (await import("./story")).clipStill(video);
+  };
+
+  const { story, make } = useStoryVideo(async () => {
+    if (!video) throw new Error("No clip yet");
+    return video;
+  }, [...recordingKey(sessionId), "story"]);
+
+  // Drops the story video and previews (several MB) when the window closes or the recording is discarded.
+  useEffect(
+    () => () => {
+      void qc.cancelQueries({ queryKey: recordingKey(sessionId) });
+      qc.removeQueries({ queryKey: recordingKey(sessionId) });
+    },
+    [qc, sessionId],
+  );
+
+  async function chosenFile(): Promise<File | null> {
+    if (!chosen) return null;
+    const blob = chosen.value === "story" ? await make() : chosen.value === "video" ? video : photo;
+    return blob && shareFile(blob, chosen.value, meta.startedAt);
   }
+
+  const saver = useSaveFile({
+    chosenFile,
+    format: chosen?.value ?? "video",
+    onSaved: () => markMediaSaved(sessionId),
+  });
+  const busy = saver.saving || sharing;
 
   async function share() {
     setSharing(true);
@@ -294,45 +332,39 @@ function FinishBody({
         </section>
       )}
 
-      {files.length > 0 && (
+      {chosen && (
         <div className="space-y-2">
           {actions}
-          <div className="flex flex-wrap gap-2">
-            {video && (
-              <button
-                type="button"
-                onClick={() => download(video, "timelapse")}
-                className={`btn min-w-[calc(50%-4px)] flex-1 ${actions ? "btn-ghost" : "btn-primary"}`}
-                style={{ minHeight: 44 }}
-              >
-                <Download size={15} aria-hidden />
-                {photo ? "Download clip" : "Download"}
-              </button>
-            )}
-            {photo && (
-              <button
-                type="button"
-                onClick={() => download(photo, "photo")}
-                className={`btn min-w-[calc(50%-4px)] flex-1 ${video || actions ? "btn-ghost" : "btn-primary"}`}
-                style={{ minHeight: 44 }}
-              >
-                <Download size={15} aria-hidden />
-                Download photo
-              </button>
-            )}
-            {canShare && (
-              <button
-                type="button"
-                onClick={() => void share()}
-                disabled={sharing}
-                className="btn btn-ghost min-w-[calc(50%-4px)] flex-1"
-                style={{ minHeight: 44 }}
-              >
-                <Share2 size={15} aria-hidden />
-                Share
-              </button>
-            )}
-          </div>
+          <section className="space-y-2">
+            <h3 className="text-[13px] font-semibold text-fg">
+              {formats.length > 1 ? "Choose what to download" : chosen.label}
+            </h3>
+            <FormatPicker
+              stillKey={[...recordingKey(sessionId), "still", photoVersion]}
+              options={formats}
+              value={chosen.value}
+              onChange={(next) => {
+                setFormat(next);
+                saver.setReady(null);
+              }}
+              loadStill={loadStill}
+              disabled={busy}
+            />
+          </section>
+          {story.status === "making" && <MakingStory fraction={story.fraction} />}
+          <SaveButton saver={saver} format={chosen.value} label={chosen.label} disabled={busy} primary={!actions} />
+          {canShare && (
+            <button
+              type="button"
+              onClick={() => void share()}
+              disabled={busy}
+              className="btn btn-ghost w-full"
+              style={{ minHeight: 44 }}
+            >
+              <Share2 size={15} aria-hidden />
+              Share
+            </button>
+          )}
         </div>
       )}
 
