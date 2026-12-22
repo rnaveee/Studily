@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { BellRing, Check, ChevronLeft, ChevronRight, Coins, Gift, Layers, ListChecks, Timer, Users, X } from "lucide-react";
+import { BellRing, Check, ChevronLeft, ChevronRight, Coins, Gift, Layers, ListChecks, Timer, Users, X } from "../../components/icons";
 import Modal, { useModalClose } from "../../components/Modal";
 import Avatar from "../../components/Avatar";
 import { useAuth } from "../../lib/auth";

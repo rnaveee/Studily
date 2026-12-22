@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
-import { Check, Clock, Heart, MessageCircle, Play, Zap } from "lucide-react";
+import { Check, Clock, Heart, MessageCircle, Play, Zap } from "../../components/icons";
 import Avatar from "../../components/Avatar";
 import Modal from "../../components/Modal";
 import WhatsNewSlides, { type WhatsNewAction, type WhatsNewSlide } from "../../components/WhatsNewSlides";

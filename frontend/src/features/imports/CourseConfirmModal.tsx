@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronDown, ChevronLeft, ChevronRight, Pencil } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Pencil } from "../../components/icons";
 import Modal from "../../components/Modal";
 import CourseCard from "../courses/CourseCard";
 import CourseForm from "../courses/CourseForm";

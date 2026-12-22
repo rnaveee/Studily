@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Users } from "lucide-react";
+import { Users } from "../../../components/icons";
 import { unlockAudio } from "../../../lib/ringtones";
 import SessionPlanFields, { useSessionPlan, type SessionPlanDefaults } from "../../learn/sessions/SessionPlan";
 import { useActiveSession } from "../../progress/useProgress";

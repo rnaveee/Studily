@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Check, Send } from "lucide-react";
+import { Check, Send } from "../../components/icons";
 import { api, ApiError } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { toast } from "../../lib/toast";

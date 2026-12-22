@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { Layers } from "lucide-react";
+import { Layers } from "../../components/icons";
 import { api } from "../../lib/api";
 import { VisibilityBadge } from "./visibility";
 import type { FlashcardSetSummary } from "../../types";

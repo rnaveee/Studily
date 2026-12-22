@@ -1,4 +1,4 @@
-import { Repeat } from "lucide-react";
+import { Repeat } from "../../components/icons";
 import type { SeriesScope } from "../../types";
 
 export default function ScopeChoice({

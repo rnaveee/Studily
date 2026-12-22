@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check } from "lucide-react";
+import { Check } from "../../components/icons";
 import BackButton from "../../components/BackButton";
 import { Spinner } from "../../components/Skeleton";
 import { api, ApiError } from "../../lib/api";

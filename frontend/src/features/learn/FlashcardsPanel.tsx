@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { ArrowRight, Layers, Plus } from "lucide-react";
+import { ArrowRight, Layers, Plus } from "../../components/icons";
 import { api } from "../../lib/api";
 import { Skeleton } from "../../components/Skeleton";
 import type { Course, FlashcardSet } from "../../types";

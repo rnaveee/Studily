@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { CalendarPlus, ChevronRight, Download, Upload } from "lucide-react";
+import { CalendarPlus, ChevronRight, Download, Upload } from "../../components/icons";
 import { api } from "../../lib/api";
 import { useRequireAuth } from "../../lib/auth";
 import { toast } from "../../lib/toast";

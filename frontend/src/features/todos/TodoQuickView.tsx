@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { Check, ChevronRight, ListChecks } from "lucide-react";
+import { Check, ChevronRight, ListChecks } from "../../components/icons";
 import { api } from "../../lib/api";
 import { useRequireAuth } from "../../lib/auth";
 import { dueUrgency, formatDateTime } from "../../lib/format";

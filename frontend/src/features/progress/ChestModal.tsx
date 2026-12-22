@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Check, Coins, Gift, Sparkles } from "lucide-react";
+import { Check, Coins, Gift, Sparkles } from "../../components/icons";
 import Avatar from "../../components/Avatar";
 import Modal, { useModalClose } from "../../components/Modal";
 import { api } from "../../lib/api";

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, LayoutGrid, PartyPopper, RotateCcw, X, Zap } from "lucide-react";
+import { Check, LayoutGrid, PartyPopper, RotateCcw, X, Zap } from "../../components/icons";
 import {
   buildQuestion,
   gradeWritten,

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ChevronRight, Play } from "lucide-react";
+import { ChevronRight, Play } from "../../../components/icons";
 import { Skeleton } from "../../../components/Skeleton";
 import { unlockAudio } from "../../../lib/ringtones";
 import StreakFlame from "../../progress/StreakFlame";

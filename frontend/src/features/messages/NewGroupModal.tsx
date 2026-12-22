@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { Check } from "lucide-react";
+import { Check } from "../../components/icons";
 import { api } from "../../lib/api";
 import { queryClient } from "../../lib/queryClient";
 import { toast } from "../../lib/toast";

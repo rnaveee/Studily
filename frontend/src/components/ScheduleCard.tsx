@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays } from "./icons";
 import ScheduleList from "./ScheduleList";
 import SegmentedToggle from "./SegmentedToggle";
 import WeekGrid, { coursesToDays } from "./WeekGrid";

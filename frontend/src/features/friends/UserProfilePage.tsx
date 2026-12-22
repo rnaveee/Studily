@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
-import { UserPlus, Check, Clock, School, GraduationCap, BookOpen, CalendarDays, Lock, MessageSquare, MoreVertical, Flag } from "lucide-react";
+import { UserPlus, Check, Clock, School, GraduationCap, BookOpen, CalendarDays, Lock, MessageSquare, MoreVertical, Flag } from "../../components/icons";
 import { api, ApiError } from "../../lib/api";
 import { queryClient } from "../../lib/queryClient";
 import { useAuth } from "../../lib/auth";

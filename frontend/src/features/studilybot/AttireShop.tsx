@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft, Check, ChevronRight, Coins, Gift, Lock, RotateCcw } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight, Coins, Gift, Lock, RotateCcw } from "../../components/icons";
 import { botOutfit, type BotGroup } from "../../lib/botArt";
 import { useConfirm } from "../../lib/confirm";
 import { RARITY_COLOR, RARITY_LABEL } from "../../lib/flairs";

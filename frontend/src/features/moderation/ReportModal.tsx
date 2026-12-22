@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Check } from "lucide-react";
+import { Check } from "../../components/icons";
 import Modal, { useModalClose } from "../../components/Modal";
 import { api } from "../../lib/api";
 import { reasonsFor } from "../../lib/moderation";

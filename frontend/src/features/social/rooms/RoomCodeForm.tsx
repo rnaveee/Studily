@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "../../../components/icons";
 import { cleanRoomCode, ROOM_CODE_LENGTH, roomCodeFrom } from "./roomCode";
 
 export default function RoomCodeForm({ onOpen }: { onOpen: (code: string) => void }) {

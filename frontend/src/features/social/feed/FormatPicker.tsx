@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { ImageOff } from "lucide-react";
+import { ImageOff } from "../../../components/icons";
 import { useQuery } from "@tanstack/react-query";
 import { useObjectUrl } from "../../../lib/useObjectUrl";
 import type { FeedMediaKind, FeedPost } from "./types";

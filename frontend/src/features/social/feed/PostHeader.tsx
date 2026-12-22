@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Flag, Globe, Trash2 } from "lucide-react";
+import { Flag, Globe, Trash2 } from "../../../components/icons";
 import Avatar from "../../../components/Avatar";
 import { useConfirm } from "../../../lib/confirm";
 import { sessionDate } from "../../learn/sessions/sessionFormat";

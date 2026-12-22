@@ -10,7 +10,7 @@ import {
   Timer,
   UserRound,
   Users,
-} from "lucide-react";
+} from "../../../components/icons";
 import ArticlePage, { type ArticleSection } from "../ArticlePage";
 import Screenshot from "../Screenshot";
 import { Points, SideBySide, TextColumns } from "../layouts";

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Download, Plus, Users2, X } from "lucide-react";
+import { Download, Plus, Users2, X } from "../../components/icons";
 import {
   DAYS,
   MEETING_KINDS,

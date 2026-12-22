@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { ChevronRight, Plus, X } from "lucide-react";
+import { ChevronRight, Plus, X } from "../../components/icons";
 import { api } from "../../lib/api";
 import { formatTime } from "../../lib/format";
 import DateTimeSelect from "../../components/DateTimeSelect";

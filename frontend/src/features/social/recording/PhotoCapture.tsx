@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Camera, ImagePlus, RefreshCw, X } from "lucide-react";
+import { Camera, ImagePlus, RefreshCw, X } from "../../../components/icons";
 import { downscalePhoto, isImageFile } from "../../studilybot/photo";
 import CameraPreview from "./CameraPreview";
 import {

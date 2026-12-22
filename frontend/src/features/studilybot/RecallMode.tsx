@@ -1,7 +1,7 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FileText, MessagesSquare, PanelRightClose, Trash2, Upload, X } from "lucide-react";
+import { FileText, MessagesSquare, PanelRightClose, Trash2, Upload, X } from "../../components/icons";
 import QueryError from "../../components/QueryError";
 import { Skeleton } from "../../components/Skeleton";
 import { api, ApiError } from "../../lib/api";

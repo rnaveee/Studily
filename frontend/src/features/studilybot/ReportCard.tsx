@@ -1,4 +1,4 @@
-import { AlertCircle, CheckCircle } from "lucide-react";
+import { AlertCircle, CheckCircle } from "../../components/icons";
 import { gradeColor } from "../../lib/grades";
 import type { FeynmanReport } from "../feynman/feynmanApi";
 

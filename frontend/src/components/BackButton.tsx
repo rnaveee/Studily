@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "./icons";
 
 export function useGoBack(fallback = "/") {
   const navigate = useNavigate();

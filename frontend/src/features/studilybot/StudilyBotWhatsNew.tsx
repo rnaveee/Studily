@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "../../components/icons";
 import Modal, { useModalClose } from "../../components/Modal";
 import { useAuth } from "../../lib/auth";
 import Mascot, { type MascotState } from "./Mascot";

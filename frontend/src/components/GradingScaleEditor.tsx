@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, Plus, Trash2, X } from "lucide-react";
+import { AlertCircle, Plus, Trash2, X } from "./icons";
 import Modal from "./Modal";
 import { api } from "../lib/api";
 import { useConfirm } from "../lib/confirm";

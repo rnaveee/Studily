@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, RotateCcw, Zap } from "lucide-react";
+import { Check, RotateCcw, Zap } from "../../../components/icons";
 import { Skeleton } from "../../../components/Skeleton";
 import StreakFlame, { flameTint } from "../../progress/StreakFlame";
 import StreakRestoreModal from "../../progress/StreakRestoreModal";

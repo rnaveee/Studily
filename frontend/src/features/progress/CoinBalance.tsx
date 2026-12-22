@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Coins } from "lucide-react";
+import { Coins } from "../../components/icons";
 import { useMyProgress, useProgressEnabled } from "./useProgress";
 
 const CHIP_MIN_W = 64;

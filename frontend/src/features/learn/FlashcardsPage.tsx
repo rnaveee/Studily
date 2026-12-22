@@ -14,7 +14,7 @@ import {
   Plus,
   Trash2,
   X,
-} from "lucide-react";
+} from "../../components/icons";
 import { api, ApiError } from "../../lib/api";
 import BackButton from "../../components/BackButton";
 import SegmentedToggle from "../../components/SegmentedToggle";

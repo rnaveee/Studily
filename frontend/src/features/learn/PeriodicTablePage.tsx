@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Search, X } from "lucide-react";
+import { Search, X } from "../../components/icons";
 import elements from "./elements.json";
 import BackButton from "../../components/BackButton";
 import { useAuth } from "../../lib/auth";

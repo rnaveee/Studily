@@ -1,4 +1,4 @@
-import { Camera, Check, Coins, Flame, Gift, Lock, ShoppingBag } from "lucide-react";
+import { Camera, Check, Coins, Flame, Gift, Lock, ShoppingBag } from "../../components/icons";
 import Avatar from "../../components/Avatar";
 import { Skeleton } from "../../components/Skeleton";
 import { useAuth } from "../../lib/auth";

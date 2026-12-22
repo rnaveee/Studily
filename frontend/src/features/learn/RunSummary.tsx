@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Check, Info, RotateCcw, Sparkles, Trophy, X } from "lucide-react";
+import { Check, Info, RotateCcw, Sparkles, Trophy, X } from "../../components/icons";
 import { Skeleton } from "../../components/Skeleton";
 import { flashcardImageUrl } from "../../lib/flashcardImages";
 import type { FlashcardRunMode, FlashcardRunResult, XpReason } from "../../types";

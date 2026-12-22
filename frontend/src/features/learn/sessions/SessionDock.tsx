@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronUp } from "../../../components/icons";
 import { useIsDesktop } from "../../../lib/useIsDesktop";
 import { releaseProgressMoments } from "../../../lib/progressDelta";
 import { useActiveSession, useProgressEnabled } from "../../progress/useProgress";

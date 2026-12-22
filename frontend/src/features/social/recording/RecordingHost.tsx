@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { CameraOff, Film, Pause, Square, X } from "lucide-react";
+import { CameraOff, Film, Pause, Square, X } from "../../../components/icons";
 import { getToken } from "../../../lib/api";
 import { useAuth } from "../../../lib/auth";
 import { useConfirm } from "../../../lib/confirm";
