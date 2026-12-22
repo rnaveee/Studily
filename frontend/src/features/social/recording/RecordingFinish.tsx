@@ -175,6 +175,7 @@ function FinishBody({
     setFinishedMedia(sessionId, next);
     setMedia(next);
     setPhotoVersion((n) => n + 1);
+    saver.setReady(null);
   }
 
   const video = media?.video ?? null;
@@ -213,10 +214,12 @@ function FinishBody({
   }, [...recordingKey(sessionId), "story"]);
 
   // Drops the story video and previews (several MB) when the window closes or the recording is discarded.
+  // Removal waits a tick: the preview observers in child components unsubscribe after this cleanup,
+  // and removing first would let them re-arm a 5-minute gc timer that keeps the blobs alive.
   useEffect(
     () => () => {
       void qc.cancelQueries({ queryKey: recordingKey(sessionId) });
-      qc.removeQueries({ queryKey: recordingKey(sessionId) });
+      setTimeout(() => qc.removeQueries({ queryKey: recordingKey(sessionId) }), 0);
     },
     [qc, sessionId],
   );
