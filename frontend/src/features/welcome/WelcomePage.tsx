@@ -79,6 +79,9 @@ export default function WelcomePage() {
   if (!user) return <Navigate to="/login" replace />;
 
   const go = (next: Slide) => setParams({ step: next }, { replace: false });
+  // Leaving the app slide replaces its history entry, so Back from the profile
+  // slide doesn't bring the "Download the app!" prompt back.
+  const leaveApp = () => setParams({ step: "profile" }, { replace: true });
   const startTour = () => {
     welcomeTour.start();
     navigate("/study");
@@ -100,7 +103,7 @@ export default function WelcomePage() {
         </div>
         <Dots order={order} position={order.indexOf(slide)} />
         <div key={slide} className="mt-6 flex flex-1 flex-col animate-in">
-          {slide === "app" && <AppSlide onNext={() => go("profile")} />}
+          {slide === "app" && <AppSlide onNext={leaveApp} />}
           {slide === "profile" && <ProfileSlide onNext={() => go("semester")} />}
           {slide === "semester" && <SemesterSlide onBack={() => go("profile")} onNext={() => go("courses")} />}
           {slide === "courses" && <CoursesSlide onBack={() => go("semester")} onNext={startTour} />}
@@ -161,6 +164,9 @@ function AppSlide({ onNext }: { onNext: () => void }) {
   const { prompt, installed, install } = useInstallPrompt();
   const ios = isIos();
   const safari = isIosSafari();
+  // With the step-by-step guide on screen, its Next button is the one primary
+  // action, so the benefits and the footer step back to keep it above the fold.
+  const guide = !installed && ios && safari;
 
   useEffect(() => markInstallPrompted(), []);
 
@@ -184,20 +190,26 @@ function AppSlide({ onNext }: { onNext: () => void }) {
         title="Download the app! 📲"
         body="Studily works best from your home screen. It's free and takes about 20 seconds."
       />
-      <div className="grid grid-cols-2 gap-2 pb-5">
-        {INSTALL_BENEFITS.map((b) => (
-          <div key={b.title} className="flex items-center gap-2 rounded-lg border border-line px-3 py-2" style={{ background: "var(--surface)" }}>
-            <span className="shrink-0 text-accent">{b.icon}</span>
-            <span className="text-[12.5px] font-semibold text-fg">{b.title}</span>
-          </div>
-        ))}
-      </div>
+      {!guide && (
+        <div className="grid grid-cols-2 gap-2 pb-5">
+          {INSTALL_BENEFITS.map((b) => (
+            <div key={b.title} className="flex items-center gap-2 rounded-lg border border-line px-3 py-2" style={{ background: "var(--surface)" }}>
+              <span className="shrink-0 text-accent">{b.icon}</span>
+              <span className="text-[12.5px] font-semibold text-fg">{b.title}</span>
+            </div>
+          ))}
+        </div>
+      )}
 
       <div className="pb-4">
         {installed ? (
           <ReadyRow title="Studily is installed" body="Open it from your home screen any time." />
-        ) : ios && safari ? (
-          <IosInstallGuide onDone={next} doneLabel="I've added it" frameHeight="min(48vh, 420px)" />
+        ) : guide ? (
+          <IosInstallGuide
+            onDone={next}
+            doneLabel="I've added it"
+            frameHeight="clamp(200px, calc(var(--app-height, 100dvh) - 470px), 360px)"
+          />
         ) : ios ? (
           <div className="card space-y-3 p-4 text-[13px] leading-relaxed text-fg-2">
             <p className="text-[14px] font-semibold text-fg">Open Studily in Safari first</p>
@@ -235,13 +247,21 @@ function AppSlide({ onNext }: { onNext: () => void }) {
         )}
       </div>
 
-      <SlideFooter>
-        <LaterButton onClick={next} label="Skip for now" />
-        <button type="button" onClick={next} className="btn btn-primary">
-          Continue
-          <ArrowRight size={14} />
-        </button>
-      </SlideFooter>
+      {guide ? (
+        <SlideFooter>
+          <button type="button" onClick={next} className="btn btn-ghost mx-auto">
+            I'll do it later
+          </button>
+        </SlideFooter>
+      ) : (
+        <SlideFooter>
+          <LaterButton onClick={next} label="Skip for now" />
+          <button type="button" onClick={next} className="btn btn-primary">
+            Continue
+            <ArrowRight size={14} />
+          </button>
+        </SlideFooter>
+      )}
     </>
   );
 }
