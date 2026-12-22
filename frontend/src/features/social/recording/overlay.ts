@@ -79,9 +79,9 @@ export async function buildOverlay(width: number, height: number, label: ClipLab
   // The logo's artwork fills only the box (36,30)-(164,158) of its 200x200 viewBox, so scale and
   // place it by that box, not the padded viewBox.
   const art = 78 * unit;
-  const scale = art / 128;
+  const logoScale = art / 128;
   const brandY = cy - column / 2 - 14 * unit - art / 2;
-  if (logo) context.drawImage(logo, cx - 100 * scale, brandY - 94 * scale, 200 * scale, 200 * scale);
+  if (logo) context.drawImage(logo, cx - 100 * logoScale, brandY - 94 * logoScale, 200 * logoScale, 200 * logoScale);
   context.textBaseline = "middle";
   context.font = `800 ${38 * unit}px ${MONO}`;
   context.fillText("Studily", logo ? left : pad, brandY);
