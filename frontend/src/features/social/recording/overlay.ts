@@ -67,20 +67,27 @@ export async function buildOverlay(width: number, height: number, label: ClipLab
   context.fillStyle = "#ffffff";
   context.textAlign = "left";
 
+  // Logo and avatar share one icon column (the avatar's ringed circle), so their centres line up
+  // and both text lines start at the same x.
   const size = 84 * unit;
-  const cx = pad + size / 2;
-  const cy = height - pad - size / 2;
-  const left = pad + size + 20 * unit;
+  const ring = 3 * unit;
+  const column = size + ring * 2;
+  const cx = pad + column / 2;
+  const cy = height - pad - column / 2;
+  const left = pad + column + 18 * unit;
 
-  const mark = 88 * unit;
-  const brandY = cy - size / 2 - 40 * unit;
-  if (logo) context.drawImage(logo, cx - mark / 2, brandY - mark / 2, mark, mark);
+  // The logo's artwork fills only the box (36,30)-(164,158) of its 200x200 viewBox, so scale and
+  // place it by that box, not the padded viewBox.
+  const art = 78 * unit;
+  const logoScale = art / 128;
+  const brandY = cy - column / 2 - 14 * unit - art / 2;
+  if (logo) context.drawImage(logo, cx - 100 * logoScale, brandY - 94 * logoScale, 200 * logoScale, 200 * logoScale);
   context.textBaseline = "middle";
   context.font = `800 ${38 * unit}px ${MONO}`;
   context.fillText("Studily", logo ? left : pad, brandY);
 
   context.beginPath();
-  context.arc(cx, cy, size / 2 + 3 * unit, 0, Math.PI * 2);
+  context.arc(cx, cy, column / 2, 0, Math.PI * 2);
   context.fill();
   context.shadowColor = "transparent";
   context.save();
