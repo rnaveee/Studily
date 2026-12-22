@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, CalendarDays, Camera, Check, ChevronDown, Globe, PencilLine } from "lucide-react";
+import { ArrowRight, CalendarDays, Camera, Check, ChevronDown, Copy, Download, Globe, PencilLine } from "lucide-react";
+import { INSTALL_BENEFITS, markInstallPrompted } from "../../components/InstallPrompt";
 import Modal from "../../components/Modal";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { takeNext } from "../../lib/next";
+import { isTouch } from "../../lib/isTouch";
 import { applyDelta } from "../../lib/progressDelta";
+import { isIos, isIosSafari, isStandalone, useInstallPrompt } from "../../lib/pwa";
+import { toast } from "../../lib/toast";
 import { welcomeTour } from "../../lib/welcomeTour";
 import CanvasImportForm from "../canvas/CanvasImportForm";
 import LmsLinkGuide from "../canvas/LmsLinkGuide";
@@ -17,11 +21,32 @@ import { currentTerm } from "../onboarding/OnboardingPage";
 import ProfileForm from "../profile/ProfileForm";
 import ChestIcon from "../progress/ChestIcon";
 import ProgressHost from "../progress/ProgressHost";
+import IosInstallGuide from "../static/IosInstallGuide";
 import type { Course, CourseRequest, ProgressDelta, ScheduleDraft, Semester, SemesterTerm } from "../../types";
 
-type Slide = "profile" | "semester" | "courses" | "finish";
+type Slide = "app" | "profile" | "semester" | "courses" | "finish";
 
 const ORDER: Slide[] = ["profile", "semester", "courses", "finish"];
+const APP_ORDER: Slide[] = ["app", ...ORDER];
+const APP_PROMPT_KEY = "studily.install.welcomePrompt";
+
+// Phone browsers that aren't already running Studily as an installed app see the
+// "Download the app!" slide once, before the rest of the welcome flow.
+function wantsAppSlide(): boolean {
+  if (typeof window === "undefined" || !isTouch || isStandalone()) return false;
+  try {
+    return localStorage.getItem(APP_PROMPT_KEY) !== "1";
+  } catch {
+    return false;
+  }
+}
+
+function rememberAppSlide() {
+  try {
+    localStorage.setItem(APP_PROMPT_KEY, "1");
+  } catch {
+  }
+}
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const TERMS: { value: SemesterTerm; label: string; months: [number, number] }[] = [
   { value: "FALL", label: "Fall", months: [8, 11] },
@@ -35,11 +60,12 @@ export default function WelcomePage() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const raw = params.get("step");
+  const [order] = useState(() => (wantsAppSlide() ? APP_ORDER : ORDER));
   const slide: Slide = welcomeTour.finishPending()
     ? "finish"
-    : ORDER.includes(raw as Slide)
+    : order.includes(raw as Slide)
       ? (raw as Slide)
-      : "profile";
+      : order[0];
   const scroller = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -72,8 +98,9 @@ export default function WelcomePage() {
           <img src="/studily-3a.svg" alt="" className="h-7 w-7" />
           <span className="font-mono text-[15px] font-bold text-fg">Studily</span>
         </div>
-        <Dots position={ORDER.indexOf(slide)} />
+        <Dots order={order} position={order.indexOf(slide)} />
         <div key={slide} className="mt-6 flex flex-1 flex-col animate-in">
+          {slide === "app" && <AppSlide onNext={() => go("profile")} />}
           {slide === "profile" && <ProfileSlide onNext={() => go("semester")} />}
           {slide === "semester" && <SemesterSlide onBack={() => go("profile")} onNext={() => go("courses")} />}
           {slide === "courses" && <CoursesSlide onBack={() => go("semester")} onNext={startTour} />}
@@ -85,10 +112,10 @@ export default function WelcomePage() {
   );
 }
 
-function Dots({ position }: { position: number }) {
+function Dots({ order, position }: { order: Slide[]; position: number }) {
   return (
     <div className="flex justify-center gap-1.5" aria-hidden>
-      {ORDER.map((s, i) => (
+      {order.map((s, i) => (
         <span
           key={s}
           className="h-1.5 rounded-full transition-all"
@@ -127,6 +154,95 @@ function LaterButton({ onClick, label = "Set up later" }: { onClick: () => void;
     <button type="button" onClick={onClick} className="ml-auto whitespace-nowrap px-2 py-2 text-[12.5px] font-medium text-fg-3 hover:text-fg">
       {label}
     </button>
+  );
+}
+
+function AppSlide({ onNext }: { onNext: () => void }) {
+  const { prompt, installed, install } = useInstallPrompt();
+  const ios = isIos();
+  const safari = isIosSafari();
+
+  useEffect(() => markInstallPrompted(), []);
+
+  const next = () => {
+    rememberAppSlide();
+    onNext();
+  };
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.origin);
+      toast.success("Link copied. Paste it into Safari.");
+    } catch {
+      toast.error("Couldn't copy. Type studily.ca into Safari instead.");
+    }
+  }
+
+  return (
+    <>
+      <SlideHeader
+        title="Download the app! 📲"
+        body="Studily works best from your home screen. It's free and takes about 20 seconds."
+      />
+      <div className="grid grid-cols-2 gap-2 pb-5">
+        {INSTALL_BENEFITS.map((b) => (
+          <div key={b.title} className="flex items-center gap-2 rounded-lg border border-line px-3 py-2" style={{ background: "var(--surface)" }}>
+            <span className="shrink-0 text-accent">{b.icon}</span>
+            <span className="text-[12.5px] font-semibold text-fg">{b.title}</span>
+          </div>
+        ))}
+      </div>
+
+      <div className="pb-4">
+        {installed ? (
+          <ReadyRow title="Studily is installed" body="Open it from your home screen any time." />
+        ) : ios && safari ? (
+          <IosInstallGuide onDone={next} doneLabel="I've added it" frameHeight="min(48vh, 420px)" />
+        ) : ios ? (
+          <div className="card space-y-3 p-4 text-[13px] leading-relaxed text-fg-2">
+            <p className="text-[14px] font-semibold text-fg">Open Studily in Safari first</p>
+            <p>
+              On iPhone, apps like Studily are added to the home screen from Safari. Open{" "}
+              <span className="font-medium text-fg">studily.ca</span> in Safari, sign in, and we'll show you how in a few
+              taps.
+            </p>
+            <button type="button" onClick={() => void copyLink()} className="btn btn-ghost">
+              <Copy size={13} />
+              Copy link
+            </button>
+          </div>
+        ) : prompt ? (
+          <div className="card p-4 text-center">
+            <p className="text-[13px] leading-relaxed text-fg-2">Your browser can install Studily in one tap.</p>
+            <button type="button" onClick={() => void install()} className="btn btn-primary btn-lg mt-3 w-full" style={{ minHeight: 48 }}>
+              <Download size={15} />
+              Install Studily
+            </button>
+          </div>
+        ) : (
+          <div className="card p-4">
+            <ol className="list-decimal space-y-1.5 pl-5 text-[13px] leading-relaxed text-fg-2">
+              <li>
+                Tap the <span className="font-medium text-fg">⋮ menu</span> in the top-right corner of your browser.
+              </li>
+              <li>
+                Tap <span className="font-medium text-fg">Add to Home screen</span> or{" "}
+                <span className="font-medium text-fg">Install app</span>.
+              </li>
+              <li>Confirm, and Studily lands on your home screen.</li>
+            </ol>
+          </div>
+        )}
+      </div>
+
+      <SlideFooter>
+        <LaterButton onClick={next} label="Skip for now" />
+        <button type="button" onClick={next} className="btn btn-primary">
+          Continue
+          <ArrowRight size={14} />
+        </button>
+      </SlideFooter>
+    </>
   );
 }
 

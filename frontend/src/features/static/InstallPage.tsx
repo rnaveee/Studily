@@ -1,38 +1,10 @@
-import { useEffect, useState } from "react";
 import { CheckCircle2, Download, MonitorDown, Share, Smartphone } from "lucide-react";
 import { Page, Section } from "./shell";
-import { isStandalone } from "../../lib/pwa";
+import { useInstallPrompt } from "../../lib/pwa";
+import IosInstallGuide from "./IosInstallGuide";
 
 export default function InstallPage() {
-  const [installPrompt, setInstallPrompt] = useState<Event | null>(null);
-  const [installed, setInstalled] = useState(false);
-
-  useEffect(() => {
-    setInstalled(isStandalone());
-    setInstallPrompt(
-      (window as unknown as { deferredInstallPrompt?: Event }).deferredInstallPrompt ?? null,
-    );
-    const onReady = () =>
-      setInstallPrompt(
-        (window as unknown as { deferredInstallPrompt?: Event }).deferredInstallPrompt ?? null,
-      );
-    const onInstalled = () => {
-      setInstalled(true);
-      setInstallPrompt(null);
-    };
-    window.addEventListener("studily:install-ready", onReady);
-    window.addEventListener("appinstalled", onInstalled);
-    return () => {
-      window.removeEventListener("studily:install-ready", onReady);
-      window.removeEventListener("appinstalled", onInstalled);
-    };
-  }, []);
-
-  async function install() {
-    const prompt = installPrompt as (Event & { prompt: () => Promise<void> }) | null;
-    if (!prompt) return;
-    await prompt.prompt();
-  }
+  const { prompt: installPrompt, installed, install } = useInstallPrompt();
 
   return (
     <Page
@@ -59,15 +31,15 @@ export default function InstallPage() {
       )}
 
       <Section title="iPhone & iPad (Safari)">
-        <ol className="list-decimal space-y-1.5 pl-5">
-          <li>Open Studily in <span className="font-medium text-fg">Safari</span>.</li>
-          <li>
-            Tap the <span className="font-medium text-fg">Share</span> button{" "}
-            <Share size={13} className="inline align-[-2px]" /> at the bottom of the screen.
-          </li>
-          <li>Scroll down and tap <span className="font-medium text-fg">Add to Home Screen</span>.</li>
-          <li>Tap <span className="font-medium text-fg">Add</span>. Studily now opens from your home screen like any other app.</li>
-        </ol>
+        <p>
+          Open Studily in <span className="font-medium text-fg">Safari</span>, then follow these steps.
+        </p>
+        <IosInstallGuide className="pt-1" />
+        <p className="text-[12px] text-fg-3">
+          On older versions of iOS, the Share button{" "}
+          <Share size={12} className="inline align-[-2px]" /> sits right in the bottom toolbar, so
+          skip the ··· step.
+        </p>
       </Section>
 
       <Section title="Android (Chrome)">

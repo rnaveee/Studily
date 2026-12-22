@@ -12,7 +12,7 @@ const PROMPTED_KEY = "studily.install.prompted";
 const QUIET_PATHS = ["/install", "/survey", "/onboarding", "/profile/setup", "/welcome"];
 const CHECK_MS = 1500;
 
-const BENEFITS: { icon: ReactNode; title: string; body: string }[] = [
+export const INSTALL_BENEFITS: { icon: ReactNode; title: string; body: string }[] = [
   { icon: <BellRing size={16} />, title: "Notifications", body: "Reminders for deadlines, classes and exams." },
   { icon: <Maximize2 size={16} />, title: "Full screen", body: "No address bar or tabs, just Studily." },
   { icon: <Zap size={16} />, title: "One tap away", body: "Opens straight to your dashboard." },
@@ -27,7 +27,7 @@ function wasPrompted(): boolean {
   }
 }
 
-function markPrompted() {
+export function markInstallPrompted() {
   try {
     sessionStorage.setItem(PROMPTED_KEY, "1");
   } catch {
@@ -60,7 +60,7 @@ export default function InstallPrompt() {
     if (open || !eligible || isStandalone() || wasPrompted()) return;
     const id = window.setInterval(() => {
       if (!whatsNewSeen() || hasOpenModal() || wasPrompted()) return;
-      markPrompted();
+      markInstallPrompted();
       setOpen(true);
     }, CHECK_MS);
     return () => window.clearInterval(id);
@@ -102,7 +102,7 @@ function Body() {
         Add it to your home screen in a few taps.
       </p>
       <div className="mt-4 grid grid-cols-2 gap-2 text-left">
-        {BENEFITS.map((b) => (
+        {INSTALL_BENEFITS.map((b) => (
           <div
             key={b.title}
             className="rounded-lg border border-line p-3"
