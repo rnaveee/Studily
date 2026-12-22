@@ -14,6 +14,10 @@ const COMMENT_PAGE_SIZE = 20;
 const STILL_KEEP_MS = 10 * 60_000;
 const CLIP_KEEP_MS = 60_000;
 
+export function mediaKeepMs(kind: FeedMediaKind | null): number {
+  return kind === "video" ? CLIP_KEEP_MS : STILL_KEEP_MS;
+}
+
 type FeedPages = InfiniteData<Page<FeedPost>, number | null>;
 type CommentPages = InfiniteData<Page<FeedComment>, number | null>;
 
@@ -24,6 +28,7 @@ export const feedKeys = {
   post: (id: number) => ["feed", "post", id] as const,
   comments: (id: number) => ["feed", "comments", id] as const,
   media: (id: number, kind: FeedMediaKind | null) => ["feed", "media", id, kind] as const,
+  story: (id: number) => ["feed", "media", id, "story"] as const,
 };
 
 export function isGone(error: unknown): boolean {
@@ -194,7 +199,7 @@ export function useFeedMedia(postId: number, kind: FeedMediaKind | null) {
     queryFn: () => api.getBlob(`${base}/${kind}`),
     enabled: kind !== null,
     staleTime: Infinity,
-    gcTime: kind === "video" ? CLIP_KEEP_MS : STILL_KEEP_MS,
+    gcTime: mediaKeepMs(kind),
     retry: (count, error) => !isGone(error) && count < 1,
   });
 }
@@ -214,6 +219,7 @@ export function useDeletePost() {
       for (const kind of ["video", "poster", "photo"] as const) {
         qc.removeQueries({ queryKey: feedKeys.media(postId, kind) });
       }
+      qc.removeQueries({ queryKey: feedKeys.story(postId) });
       toast.success("Post deleted");
     },
     onError: (error) => {
