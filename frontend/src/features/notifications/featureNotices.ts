@@ -1,6 +1,6 @@
 import { useMemo, useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { FileText, Gift, Percent, Trophy, Users, type LucideIcon } from "lucide-react";
+import { FileText, Gift, Percent, Trophy, Users, type IconType } from "../../components/icons";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { openProgressWhatsNew } from "../progress/ProgressWhatsNew";
@@ -17,7 +17,7 @@ export interface FeatureNotice {
   date: string;
   title: string;
   body: string;
-  icon: LucideIcon;
+  icon: IconType;
   action: { label: string; to?: string; run?: () => void };
 }
 

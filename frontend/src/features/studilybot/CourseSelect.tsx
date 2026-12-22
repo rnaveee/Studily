@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "../../components/icons";
 import { api } from "../../lib/api";
 import type { Course } from "../../types";
 

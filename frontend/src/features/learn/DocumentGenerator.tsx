@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ClipboardType, Loader2, Sparkles } from "lucide-react";
+import { ClipboardType, Loader2, Sparkles } from "../../components/icons";
 import ParseDropzone, { appendFiles, invalidPageRange } from "../courses/ParseDropzone";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";

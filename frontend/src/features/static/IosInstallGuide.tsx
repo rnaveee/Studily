@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type TouchEvent } from "react";
-import { ArrowLeft, ArrowRight, Check, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Play } from "../../components/icons";
 import { useHydrated } from "../../components/ClientOnly";
 import { prefersReducedMotion } from "../../lib/motion";
 import { IOS_INSTALL_STEPS } from "./iosInstallSteps";

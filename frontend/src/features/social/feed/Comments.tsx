@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
-import { Flag, Send, Trash2 } from "lucide-react";
+import { Flag, Send, Trash2 } from "../../../components/icons";
 import Avatar from "../../../components/Avatar";
 import QueryError from "../../../components/QueryError";
 import { Skeleton } from "../../../components/Skeleton";

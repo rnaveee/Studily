@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Check, Copy, DoorClosed, ImageDown, Link2, Share2, Users, Zap } from "lucide-react";
+import { Check, Copy, DoorClosed, ImageDown, Link2, Share2, Users, Zap } from "../../../components/icons";
 import Avatar from "../../../components/Avatar";
 import QueryError from "../../../components/QueryError";
 import { Skeleton } from "../../../components/Skeleton";

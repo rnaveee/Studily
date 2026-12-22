@@ -1,8 +1,8 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
-import type { LucideIcon } from "lucide-react";
+import type { IconType } from "./icons";
 import { isAt } from "../lib/paths";
 
-type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean; also?: string[] };
+type NavItem = { to: string; label: string; icon: IconType; end?: boolean; also?: string[] };
 type SubLink = { label: string; to: string };
 
 export default function MobileFooter({

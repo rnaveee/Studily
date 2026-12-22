@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Play, User, Users } from "lucide-react";
+import { Play, User, Users } from "../../../components/icons";
 import Modal, { useModalClose } from "../../../components/Modal";
 import SegmentedToggle from "../../../components/SegmentedToggle";
 import { api, ApiError } from "../../../lib/api";

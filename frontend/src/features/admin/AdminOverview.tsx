@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowUp } from "../../components/icons";
 import { api } from "../../lib/api";
 import type { AdminGrowthPoint, AdminOverview as Overview, AdminParseSpend } from "../../types";
 

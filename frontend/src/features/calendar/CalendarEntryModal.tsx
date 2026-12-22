@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "../../components/icons";
 import { api } from "../../lib/api";
 import { formatDateTime, toLocalInput } from "../../lib/format";
 import { useConfirm } from "../../lib/confirm";

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, CalendarDays, Camera, Check, ChevronDown, Copy, Download, Globe, PencilLine } from "lucide-react";
+import { ArrowRight, CalendarDays, Camera, Check, ChevronDown, Copy, Download, Globe, PencilLine } from "../../components/icons";
 import { INSTALL_BENEFITS, markInstallPrompted } from "../../components/InstallPrompt";
 import Modal from "../../components/Modal";
 import { api } from "../../lib/api";

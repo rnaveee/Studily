@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Bell, CalendarDays, Coins, FileText, MessagesSquare } from "lucide-react";
+import { ArrowRight, Bell, CalendarDays, Coins, FileText, MessagesSquare } from "../../components/icons";
 import Avatar from "../../components/Avatar";
 import ClientOnly, { useHydrated } from "../../components/ClientOnly";
 import { demoCourseGrades, demoCourses, demoFlashcardSets, demoItems, demoWeek } from "../../lib/demo";

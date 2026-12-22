@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { Calculator } from "lucide-react";
+import { Calculator } from "../../components/icons";
 import BackButton from "../../components/BackButton";
 import GpaScalePicker from "../../components/GpaScalePicker";
 import { GradingFields, NeededGradeText } from "../../components/NeededGrade";

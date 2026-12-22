@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Check, Copy, Download, Share2 } from "lucide-react";
+import { Check, Copy, Download, Share2 } from "../../components/icons";
 import ClientOnly from "../../components/ClientOnly";
 import Lightbox from "../../components/Lightbox";
 import { api } from "../../lib/api";

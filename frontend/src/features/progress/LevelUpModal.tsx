@@ -1,4 +1,4 @@
-import { Coins, Gift } from "lucide-react";
+import { Coins, Gift } from "../../components/icons";
 import Modal, { useModalClose } from "../../components/Modal";
 
 export default function LevelUpModal({

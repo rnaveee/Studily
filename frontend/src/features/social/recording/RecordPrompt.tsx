@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { CameraOff, Video } from "lucide-react";
+import { CameraOff, Video } from "../../../components/icons";
 import SegmentedToggle from "../../../components/SegmentedToggle";
 import CameraPreview from "./CameraPreview";
 import {

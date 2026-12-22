@@ -1,4 +1,4 @@
-import { Clock } from "lucide-react";
+import { Clock } from "../../../components/icons";
 import { formatMinutes } from "../../learn/sessions/sessionFormat";
 import { slidesOf } from "./PostMedia";
 import type { FeedPost } from "./types";

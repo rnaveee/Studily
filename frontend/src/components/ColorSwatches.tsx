@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { Check, Dices } from "lucide-react";
+import { Check, Dices } from "./icons";
 import { COURSE_COLORS, readableOn } from "../lib/courseColors";
 
 export default function ColorSwatches({

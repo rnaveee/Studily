@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { Moon, Sun } from "lucide-react";
+import { Moon, Sun } from "../../components/icons";
 import { useTheme } from "../../lib/theme";
 
 const FOOTER_LINKS = [

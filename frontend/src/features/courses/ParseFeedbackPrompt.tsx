@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CircleCheck, CirclePlus, CircleX } from "lucide-react";
+import { CircleCheck, CirclePlus, CircleX } from "../../components/icons";
 import Modal from "../../components/Modal";
 import { api } from "../../lib/api";
 import type { ParseRating } from "../../types";

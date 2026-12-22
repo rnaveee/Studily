@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
-import { Download, Save, X } from "lucide-react";
+import { Download, Save, X } from "../../components/icons";
 import { api } from "../../lib/api";
 import { invalidateItemQueries } from "../../lib/invalidateItems";
 import { toast } from "../../lib/toast";

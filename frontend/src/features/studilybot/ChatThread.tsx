@@ -1,6 +1,6 @@
 import { Fragment, Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { FileText } from "lucide-react";
+import { FileText } from "../../components/icons";
 import Lightbox from "../../components/Lightbox";
 import { botApi } from "./api";
 import { usePresence } from "../../lib/motion";

@@ -1,4 +1,4 @@
-import { Zap } from "lucide-react";
+import { Zap } from "../../../components/icons";
 import Avatar from "../../../components/Avatar";
 import { useAuth } from "../../../lib/auth";
 import { flairRef } from "../../../lib/flairs";

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useLocation } from "react-router-dom";
-import { CameraOff, Eye, EyeOff, Pause } from "lucide-react";
+import { CameraOff, Eye, EyeOff, Pause } from "../../../components/icons";
 import type { StudySessionDto } from "../../../types";
 import { useIsDesktop } from "../../../lib/useIsDesktop";
 import CameraBubble from "./CameraBubble";

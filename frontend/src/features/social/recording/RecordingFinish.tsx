@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { RotateCcw, Share2, Trash2 } from "lucide-react";
+import { RotateCcw, Share2, Trash2 } from "../../../components/icons";
 import Modal, { useModalClose } from "../../../components/Modal";
 import { api } from "../../../lib/api";
 import { useAuth } from "../../../lib/auth";

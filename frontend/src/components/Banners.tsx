@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Eye, MailWarning, Timer, X } from "lucide-react";
+import { Eye, MailWarning, Timer, X } from "./icons";
 import { useAuth } from "../lib/auth";
 import { formatMs, pomodoroColor, usePomodoro } from "../lib/pomodoro";
 

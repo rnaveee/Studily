@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FileText } from "lucide-react";
+import { FileText } from "../../components/icons";
 import Modal from "../../components/Modal";
 import { api } from "../../lib/api";
 import { useIsDesktop } from "../../lib/useIsDesktop";

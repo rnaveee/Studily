@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Brain, Hourglass, Timer } from "lucide-react";
+import { Brain, Hourglass, Timer } from "../../../components/icons";
 import QueryError from "../../../components/QueryError";
 import { formatMinutes, MODE_LABEL, sessionDate } from "../../learn/sessions/sessionFormat";
 import SessionHistoryList from "../../learn/sessions/SessionHistoryList";

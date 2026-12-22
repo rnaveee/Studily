@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, Play, Table2, Trash2, X } from "lucide-react";
+import { Download, Play, Table2, Trash2, X } from "../../components/icons";
 import { api, ApiError, getAdminToken, getToken } from "../../lib/api";
 import { toast } from "../../lib/toast";
 import { useConfirm } from "../../lib/confirm";

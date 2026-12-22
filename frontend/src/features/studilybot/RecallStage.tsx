@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "../../components/icons";
 import { useTyped } from "../../lib/motion";
 import { parseReport, type FeynmanMessage, type FeynmanReport, type FeynmanSlide } from "../feynman/feynmanApi";
 import { SlideFigure } from "./CitationChip";

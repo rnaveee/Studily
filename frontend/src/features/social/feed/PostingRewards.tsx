@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from "react";
-import { Check, Zap } from "lucide-react";
+import { Check, Zap } from "../../../components/icons";
 import Avatar from "../../../components/Avatar";
 import { useAuth } from "../../../lib/auth";
 import ChestIcon from "../../progress/ChestIcon";

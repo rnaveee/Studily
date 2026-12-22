@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { AlertTriangle, Sparkles, X } from "lucide-react";
+import { AlertTriangle, Sparkles, X } from "../../components/icons";
 import { SideField, cardIsComplete } from "./CardEditor";
 import type { Flashcard, GeneratedDeck } from "../../types";
 

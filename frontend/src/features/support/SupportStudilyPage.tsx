@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle, Globe, HardDrive, Info, Loader2, Rocket, Sparkles, type LucideIcon } from "lucide-react";
+import { CheckCircle, Globe, HardDrive, Info, Loader2, Rocket, Sparkles, type IconType } from "../../components/icons";
 import ClientOnly from "../../components/ClientOnly";
 import SegmentedToggle from "../../components/SegmentedToggle";
 import { api } from "../../lib/api";
@@ -18,7 +18,7 @@ const INTRO: string[] = [
   "However, providing these tools also costs us a lot to run! We kindly ask for any donations to help Studily keep running, so we can keep developing this app, provide more learning tools and make your school life easier.",
 ];
 
-const COVERS: { icon: LucideIcon; title: string; text: string }[] = [
+const COVERS: { icon: IconType; title: string; text: string }[] = [
   {
     icon: Globe,
     title: "Keeping Studily online",

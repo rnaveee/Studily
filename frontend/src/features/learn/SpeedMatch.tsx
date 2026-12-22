@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { RotateCcw, Trophy, Zap } from "lucide-react";
+import { RotateCcw, Trophy, Zap } from "../../components/icons";
 import { buildTiles, playableCards, ROUND_SIZE, tileTextClass } from "./gameRound";
 import type { GameCard, Tile } from "./gameRound";
 import { shuffled } from "./shuffle";

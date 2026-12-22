@@ -1,4 +1,4 @@
-import { Globe, Users } from "lucide-react";
+import { Globe, Users } from "../../../components/icons";
 import type { FeedVisibility } from "./types";
 
 export const VISIBILITY_OPTIONS: { value: FeedVisibility; label: string }[] = [

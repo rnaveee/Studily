@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ChevronDown, ChevronUp, Plus, Sparkles } from "lucide-react";
+import { ChevronDown, ChevronUp, Plus, Sparkles } from "../../components/icons";
 import SegmentedToggle from "../../components/SegmentedToggle";
 import { useRequireAuth } from "../../lib/auth";
 import { useWelcomeTourStep } from "../../lib/welcomeTour";

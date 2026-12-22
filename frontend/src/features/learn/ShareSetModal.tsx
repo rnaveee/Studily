@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Check, Link2 } from "lucide-react";
+import { Check, Link2 } from "../../components/icons";
 import Modal from "../../components/Modal";
 import SegmentedToggle from "../../components/SegmentedToggle";
 import { api } from "../../lib/api";

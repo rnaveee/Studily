@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarSync, Copy } from "lucide-react";
+import { CalendarSync, Copy } from "../../components/icons";
 import { api } from "../../lib/api";
 import { useRequireAuth } from "../../lib/auth";
 import { toast } from "../../lib/toast";

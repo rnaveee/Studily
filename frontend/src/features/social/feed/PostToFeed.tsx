@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle, Send } from "lucide-react";
+import { CheckCircle, Send } from "../../../components/icons";
 import { api, ApiError } from "../../../lib/api";
 import SegmentedToggle from "../../../components/SegmentedToggle";
 import { useAuth } from "../../../lib/auth";
